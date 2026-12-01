@@ -1,0 +1,388 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Header -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">إدارة خطوط السير</h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        إدارة مسارات النقل، محطات التوقف، المسافات والأزمنة التقديرية
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <nz-input-group [nzPrefix]="searchIcon" class="w-60">
+        <input
+          nz-input
+          type="text"
+          [value]="filter()"
+          placeholder="ابحث باسم الخط أو الكود..."
+          (input)="onSearchChange($any($event.target).value)"
+        />
+      </nz-input-group>
+      <ng-template #searchIcon>
+        <nz-icon nzType="search" class="text-slate-400" />
+      </ng-template>
+
+      <button
+        *abpPermission="'Operations.Routes.Create'"
+        nz-button
+        nzType="primary"
+        type="button"
+        class="inline-flex items-center gap-1.5"
+        (click)="openWizard()"
+      >
+        <nz-icon nzType="plus" />
+        <span>إنشاء خط جديد</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Card Grid -->
+  <nz-spin [nzSpinning]="loading()">
+    @if (routes().length === 0 && !loading()) {
+      <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <nz-empty nzNotFoundContent="لا توجد خطوط سير مضافة حالياً" />
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @for (route of routes(); track route.id) {
+          <div
+            (click)="openRouteDetails(route)"
+            class="cursor-pointer rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-400 hover:shadow-md"
+          >
+            <div class="mb-3 flex items-start justify-between">
+              <div class="flex items-center gap-2">
+                <span
+                  class="rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700"
+                >
+                  {{ route.shortName }}
+                </span>
+                <nz-tag [nzColor]="route.isActive ? 'success' : 'default'">
+                  {{ route.isActive ? 'نشط' : 'غير نشط' }}
+                </nz-tag>
+              </div>
+              <nz-icon nzType="eye" class="text-slate-400" />
+            </div>
+
+            <h3 class="mb-4 text-base font-bold text-slate-800">{{ route.name }}</h3>
+
+            <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm">
+              <div class="flex items-center gap-2 text-slate-600">
+                <nz-icon nzType="environment" class="text-blue-500" />
+                <span>المحطات: <strong>{{ route.stationCount }}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-600">
+                <nz-icon nzType="car" class="text-emerald-500" />
+                <span>الرحلات النشطة: <strong>{{ route.activeTripsCount }}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-600">
+                <span class="text-xs text-slate-400">المسافة:</span>
+                <strong>{{ route.totalDistanceKm }} كم</strong>
+              </div>
+              <div class="flex items-center gap-2 text-slate-600">
+                <nz-icon nzType="clock-circle" class="text-amber-500" />
+                <span>المدة: <strong>{{ route.estimatedDurationMinutes }} دقيقة</strong></span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </nz-spin>
+</div>
+
+<!-- Route Details Drawer -->
+<nz-drawer
+  [nzVisible]="isDrawerOpen()"
+  [nzWidth]="540"
+  nzPlacement="left"
+  nzTitle="تفاصيل خط السير"
+  (nzOnClose)="closeDrawer()"
+>
+  <ng-container *nzDrawerContent>
+    <nz-spin [nzSpinning]="loadingDetail()">
+      @if (selectedRoute(); as detail) {
+        <div class="space-y-5" dir="rtl">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="rounded bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800">
+                {{ detail.shortName }}
+              </span>
+              <nz-tag [nzColor]="detail.isActive ? 'success' : 'default'">
+                {{ detail.isActive ? 'نشط' : 'غير نشط' }}
+              </nz-tag>
+            </div>
+            <h3 class="mb-3 text-lg font-bold text-slate-800">{{ detail.name }}</h3>
+            <div class="grid grid-cols-2 gap-2 text-sm text-slate-600">
+              <div>إجمالي المسافة: <strong>{{ detail.totalDistanceKm }} كم</strong></div>
+              <div>المدة التقديرية: <strong>{{ detail.estimatedDurationMinutes }} دقيقة</strong></div>
+            </div>
+
+            <div class="mt-4 flex justify-end border-t border-slate-200 pt-3">
+              <button
+                *abpPermission="'Operations.Routes.ToggleActive'"
+                nz-button
+                [nzType]="detail.isActive ? 'default' : 'primary'"
+                [nzDanger]="detail.isActive"
+                [nzLoading]="togglingActive()"
+                type="button"
+                (click)="toggleRouteActive(detail)"
+              >
+                <nz-icon nzType="poweroff" />
+                <span>{{ detail.isActive ? 'إلغاء التفعيل' : 'تفعيل' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="mb-3 text-base font-bold text-slate-800">
+              محطات التوقف المرتبة ({{ detail.stops.length }})
+            </h4>
+            <div class="space-y-3">
+              @for (stop of detail.stops; track stop.id) {
+                <div
+                  class="flex items-start justify-between rounded-lg border border-slate-200 bg-white p-3.5 shadow-2xs"
+                >
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white"
+                    >
+                      {{ stop.stopOrder }}
+                    </span>
+                    <div>
+                      <div class="font-bold text-slate-800">
+                        {{ stop.stationName }}
+                        <span class="text-xs font-normal text-slate-500">({{ stop.city }})</span>
+                      </div>
+                      <div class="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
+                        <span>المسافة: {{ stop.distanceFromOriginKm }} كم</span>
+                        <span>•</span>
+                        <span>وصول: +{{ stop.arrivalOffsetMinutes }} د</span>
+                        <span>•</span>
+                        <span>مغادرة: +{{ stop.departureOffsetMinutes }} د</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    @if (stop.allowPickup) {
+                      <nz-tag nzColor="blue" class="m-0">صعود</nz-tag>
+                    }
+                    @if (stop.allowDropoff) {
+                      <nz-tag nzColor="green" class="m-0">نزول</nz-tag>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </nz-spin>
+  </ng-container>
+</nz-drawer>
+
+<!-- Route Creation Wizard Modal -->
+<nz-modal
+  [nzVisible]="isWizardOpen()"
+  (nzVisibleChange)="isWizardOpen.set($event)"
+  [nzWidth]="760"
+  nzTitle="إنشاء خط سير جديد"
+  [nzFooter]="wizardFooter"
+  (nzOnCancel)="closeWizard()"
+>
+  <ng-container *nzModalContent>
+    <div class="space-y-5" dir="rtl">
+      <nz-steps [nzCurrent]="wizardStep()" nzSize="small">
+        <nz-step nzTitle="المعلومات الأساسية" />
+        <nz-step nzTitle="محطات التوقف" />
+        <nz-step nzTitle="المراجعة والتأكيد" />
+      </nz-steps>
+
+      <!-- Step 0: Basic Info -->
+      @if (wizardStep() === 0) {
+        <form nz-form nzLayout="vertical" [formGroup]="basicForm" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <nz-form-item>
+            <nz-form-label nzRequired>الكود المختصر للخط</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="shortName" placeholder="مثال: CAI-ALX" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>اسم خط السير</nz-form-label>
+            <nz-form-control>
+              <input nz-input formControlName="name" placeholder="مثال: القاهرة - الإسكندرية السريع" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>المسافة الإجمالية (كم)</nz-form-label>
+            <nz-form-control>
+              <nz-input-number class="w-full" formControlName="totalDistanceKm" [nzMin]="1" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzRequired>المدة التقديرية (بالدقائق)</nz-form-label>
+            <nz-form-control>
+              <nz-input-number class="w-full" formControlName="estimatedDurationMinutes" [nzMin]="1" />
+            </nz-form-control>
+          </nz-form-item>
+        </form>
+      }
+
+      <!-- Step 1: Stops -->
+      @if (wizardStep() === 1) {
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-slate-600">حدد محطات التوقف بالترتيب (الحد الأدنى محطتان)</span>
+            <button nz-button nzType="dashed" type="button" (click)="addStopRow()">
+              <nz-icon nzType="plus" />
+              <span>إضافة محطة</span>
+            </button>
+          </div>
+
+          <div class="max-h-96 space-y-3 overflow-y-auto pr-1">
+            @for (stop of wizardStops(); track $index; let i = $index) {
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div class="mb-2 flex items-center justify-between">
+                  <span class="font-bold text-blue-700">المحطة رقم {{ i + 1 }}</span>
+                  @if (wizardStops().length > 2) {
+                    <button
+                      nz-button
+                      nzType="text"
+                      nzDanger
+                      nzSize="small"
+                      type="button"
+                      (click)="removeStopRow(i)"
+                    >
+                      <nz-icon nzType="delete" />
+                    </button>
+                  }
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">المحطة</label>
+                    <nz-select
+                      class="w-full"
+                      nzPlaceHolder="اختر المحطة"
+                      [ngModel]="stop.stationId"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="updateStopField(i, 'stationId', $event)"
+                    >
+                      @for (st of stations(); track st.id) {
+                        <nz-option [nzValue]="st.id" [nzLabel]="st.name + ' (' + st.city + ')'" />
+                      }
+                    </nz-select>
+                  </div>
+
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">المسافة من البداية (كم)</label>
+                    <nz-input-number
+                      class="w-full"
+                      [nzMin]="0"
+                      [ngModel]="stop.distanceFromOriginKm"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="updateStopField(i, 'distanceFromOriginKm', $event)"
+                    />
+                  </div>
+
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">زمن الوصول (دقيقة)</label>
+                    <nz-input-number
+                      class="w-full"
+                      [nzMin]="0"
+                      [ngModel]="stop.arrivalOffsetMinutes"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="updateStopField(i, 'arrivalOffsetMinutes', $event)"
+                    />
+                  </div>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center gap-6">
+                  <label class="flex items-center gap-2 text-xs">
+                    <nz-switch
+                      nzSize="small"
+                      [ngModel]="stop.allowPickup"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="updateStopField(i, 'allowPickup', $event)"
+                    />
+                    <span>السماح بالصعود</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-xs">
+                    <nz-switch
+                      nzSize="small"
+                      [ngModel]="stop.allowDropoff"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="updateStopField(i, 'allowDropoff', $event)"
+                    />
+                    <span>السماح بالنزول</span>
+                  </label>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Step 2: Review -->
+      @if (wizardStep() === 2) {
+        <div class="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div>الكود: <strong>{{ basicForm.value.shortName }}</strong></div>
+            <div>الاسم: <strong>{{ basicForm.value.name }}</strong></div>
+            <div>المسافة: <strong>{{ basicForm.value.totalDistanceKm }} كم</strong></div>
+            <div>المدة: <strong>{{ basicForm.value.estimatedDurationMinutes }} دقيقة</strong></div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-3">
+            <div class="mb-2 text-sm font-bold text-slate-700">ملخص المحطات ({{ wizardStops().length }}):</div>
+            <ul class="m-0 list-none space-y-1 p-0 text-sm">
+              @for (s of wizardStops(); track $index; let i = $index) {
+                <li class="flex items-center justify-between rounded bg-white px-3 py-1.5">
+                  <span>{{ i + 1 }}. {{ getStationLabel(s.stationId) }}</span>
+                  <div class="flex gap-1">
+                    @if (s.allowPickup) {
+                      <nz-tag nzColor="blue">صعود</nz-tag>
+                    }
+                    @if (s.allowDropoff) {
+                      <nz-tag nzColor="green">نزول</nz-tag>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    </div>
+  </ng-container>
+
+  <ng-template #wizardFooter>
+    <div class="flex justify-between" dir="rtl">
+      <div>
+        @if (wizardStep() > 0) {
+          <button nz-button type="button" (click)="prevWizardStep()">السابق</button>
+        }
+      </div>
+      <div class="flex gap-2">
+        <button nz-button type="button" (click)="closeWizard()">إلغاء</button>
+        @if (wizardStep() < 2) {
+          <button nz-button nzType="primary" type="button" (click)="nextWizardStep()">التالي</button>
+        } @else {
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            [nzLoading]="isSaving()"
+            (click)="submitWizard()"
+          >
+            حفظ وإنشاء الخط
+          </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</nz-modal>

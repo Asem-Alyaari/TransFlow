@@ -1,0 +1,147 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Header & Selector -->
+  <div
+    class="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">كشف الركاب (المانيفست)</h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        إدارة صعود الركاب، التحقق من التذاكر، وطباعة الكشف الرسمي للرحلة
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <nz-select
+        class="w-80"
+        nzShowSearch
+        nzPlaceHolder="اختر الرحلة..."
+        [ngModel]="selectedTripId()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="onTripSelected($event)"
+      >
+        @for (t of tripsLookup(); track t.id) {
+          <nz-option
+            [nzValue]="t.id"
+            [nzLabel]="t.tripCode + ' | ' + t.routeName + ' (' + t.tripDate + ' ' + t.departureTime + ') - ' + getStatusLabel(t.status)"
+          />
+        }
+      </nz-select>
+
+      <button
+        *abpPermission="'Operations.Manifest.CheckIn'"
+        nz-button
+        nzType="primary"
+        type="button"
+        [disabled]="!manifest() || manifest()!.notCheckedInCount === 0"
+        [nzLoading]="checkingAll()"
+        class="inline-flex items-center gap-1.5"
+        (click)="checkInAll()"
+      >
+        <nz-icon nzType="check-circle" />
+        <span>تسجيل صعود الجميع</span>
+      </button>
+
+      <button
+        *abpPermission="'Operations.Manifest.Print'"
+        nz-button
+        nzType="default"
+        type="button"
+        [disabled]="!manifest()"
+        class="inline-flex items-center gap-1.5"
+        (click)="printManifest()"
+      >
+        <nz-icon nzType="printer" />
+        <span>طباعة الكشف</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Print Only Header -->
+  @if (manifest(); as data) {
+    <div class="print-only-header mb-6 border-b-2 border-slate-800 pb-4">
+      <h1 class="text-2xl font-bold">كشف ركاب الرحلة الرسمي - TransFlow</h1>
+      <div class="mt-2 grid grid-cols-3 gap-4 text-sm">
+        <div>رقم الرحلة: <strong>{{ data.tripCode }}</strong></div>
+        <div>الخط: <strong>{{ data.routeName }}</strong></div>
+        <div>التاريخ والوقت: <strong>{{ data.tripDate }} - {{ data.departureTime }}</strong></div>
+        <div>المركبة: <strong>{{ data.vehiclePlate || '---' }}</strong></div>
+        <div>السائق: <strong>{{ data.driverName || '---' }}</strong></div>
+        <div>إجمالي الركاب: <strong>{{ data.totalCount }}</strong></div>
+      </div>
+    </div>
+  }
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (manifest(); as data) {
+      <!-- 3 Stats Cards -->
+      <div class="no-print mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+          <div class="text-sm text-emerald-700">تم الصعود</div>
+          <div class="mt-2 text-2xl font-bold text-emerald-700">{{ data.checkedInCount }}</div>
+        </div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
+          <div class="text-sm text-amber-700">لم يتم الصعود بعد</div>
+          <div class="mt-2 text-2xl font-bold text-amber-700">{{ data.notCheckedInCount }}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-sm text-slate-500">إجمالي الركاب في الكشف</div>
+          <div class="mt-2 text-2xl font-bold text-slate-800">{{ data.totalCount }}</div>
+        </div>
+      </div>
+
+      <!-- Passenger Table -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        @if (data.passengers.length === 0) {
+          <nz-empty nzNotFoundContent="لا يوجد ركاب مسجلين على هذه الرحلة حتى الآن" />
+        } @else {
+          <nz-table #manifestTable [nzData]="data.passengers" [nzFrontPagination]="false" [nzShowPagination]="false">
+            <thead>
+              <tr>
+                <th>المقعد</th>
+                <th>اسم الراكب</th>
+                <th>رقم الهوية / جواز السفر</th>
+                <th>كود الحجز (PNR)</th>
+                <th>محطة الصعود</th>
+                <th>محطة النزول</th>
+                <th class="text-center">حالة الصعود</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of manifestTable.data; track p.id) {
+                <tr>
+                  <td>
+                    <span class="rounded bg-blue-50 px-2 py-0.5 font-mono text-xs font-bold text-blue-700">
+                      {{ p.seatNumber }}
+                    </span>
+                  </td>
+                  <td class="font-bold text-slate-800">{{ p.passengerName }}</td>
+                  <td class="font-mono text-xs">{{ p.idNumber }}</td>
+                  <td class="font-mono text-xs text-slate-600">{{ p.pnr }}</td>
+                  <td>{{ p.pickupStationName }}</td>
+                  <td>{{ p.dropoffStationName }}</td>
+                  <td class="text-center">
+                    <div class="inline-flex items-center gap-2">
+                      <nz-switch
+                        *abpPermission="'Operations.Manifest.CheckIn'"
+                        [ngModel]="p.isCheckedIn"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="toggleCheckIn(p)"
+                      />
+                      <nz-tag [nzColor]="p.isCheckedIn ? 'success' : 'default'">
+                        {{ p.isCheckedIn ? 'تم الصعود' : 'في الانتظار' }}
+                      </nz-tag>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
+      </div>
+    } @else if (!loading()) {
+      <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <nz-empty nzNotFoundContent="يرجى اختيار رحلة لعرض كشف الركاب" />
+      </div>
+    }
+  </nz-spin>
+</div>

@@ -13,6 +13,7 @@ using Volo.Abp.TenantManagement;
 using Volo.Abp.Validation.Localization;
 using Volo.Abp.VirtualFileSystem;
 using TransFlow.Fleet;
+using TransFlow.Operations;
 
 namespace TransFlow;
 
@@ -27,6 +28,7 @@ namespace TransFlow;
     typeof(AbpTenantManagementDomainSharedModule)    
     )]
 [DependsOn(typeof(FleetDomainSharedModule))]
+    [DependsOn(typeof(OperationsDomainSharedModule))]
     public class TransFlowDomainSharedModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

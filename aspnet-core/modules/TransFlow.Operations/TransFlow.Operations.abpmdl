@@ -1,0 +1,111 @@
+{
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {},
+      "host": {}
+    }
+  },
+  "packages": {
+    "TransFlow.Operations.Domain.Shared": {
+      "path": "src/TransFlow.Operations.Domain.Shared/TransFlow.Operations.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Domain": {
+      "path": "src/TransFlow.Operations.Domain/TransFlow.Operations.Domain.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Application.Contracts": {
+      "path": "src/TransFlow.Operations.Application.Contracts/TransFlow.Operations.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Application": {
+      "path": "src/TransFlow.Operations.Application/TransFlow.Operations.Application.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.EntityFrameworkCore": {
+      "path": "src/TransFlow.Operations.EntityFrameworkCore/TransFlow.Operations.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.MongoDB": {
+      "path": "src/TransFlow.Operations.MongoDB/TransFlow.Operations.MongoDB.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.HttpApi": {
+      "path": "src/TransFlow.Operations.HttpApi/TransFlow.Operations.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.HttpApi.Client": {
+      "path": "src/TransFlow.Operations.HttpApi.Client/TransFlow.Operations.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.TestBase": {
+      "path": "test/TransFlow.Operations.TestBase/TransFlow.Operations.TestBase.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.EntityFrameworkCore.Tests": {
+      "path": "test/TransFlow.Operations.EntityFrameworkCore.Tests/TransFlow.Operations.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.MongoDB.Tests": {
+      "path": "test/TransFlow.Operations.MongoDB.Tests/TransFlow.Operations.MongoDB.Tests.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.Domain.Tests": {
+      "path": "test/TransFlow.Operations.Domain.Tests/TransFlow.Operations.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.Application.Tests": {
+      "path": "test/TransFlow.Operations.Application.Tests/TransFlow.Operations.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.HttpApi.Host": {
+      "path": "host/TransFlow.Operations.HttpApi.Host/TransFlow.Operations.HttpApi.Host.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.Web": {
+      "path": "src/TransFlow.Operations.Web/TransFlow.Operations.Web.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/TransFlow.Operations.HttpApi.Client.ConsoleTestApp/TransFlow.Operations.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "TransFlow.Operations.Web.Host": {
+      "path": "host/TransFlow.Operations.Web.Host/TransFlow.Operations.Web.Host.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.AuthServer": {
+      "path": "host/TransFlow.Operations.AuthServer/TransFlow.Operations.AuthServer.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.Host.Shared": {
+      "path": "host/TransFlow.Operations.Host.Shared/TransFlow.Operations.Host.Shared.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.Web.Unified": {
+      "path": "host/TransFlow.Operations.Web.Unified/TransFlow.Operations.Web.Unified.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.Blazor": {
+      "path": "src/TransFlow.Operations.Blazor/TransFlow.Operations.Blazor.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Blazor.Host": {
+      "path": "host/TransFlow.Operations.Blazor.Host/TransFlow.Operations.Blazor.Host.abppkg",
+      "folder": "host"
+    },
+    "TransFlow.Operations.Blazor.Server": {
+      "path": "src/TransFlow.Operations.Blazor.Server/TransFlow.Operations.Blazor.Server.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Blazor.WebAssembly": {
+      "path": "src/TransFlow.Operations.Blazor.WebAssembly/TransFlow.Operations.Blazor.WebAssembly.abppkg",
+      "folder": "src"
+    },
+    "TransFlow.Operations.Blazor.Server.Host": {
+      "path": "host/TransFlow.Operations.Blazor.Server.Host/TransFlow.Operations.Blazor.Server.Host.abppkg",
+      "folder": "host"
+    }
+  }
+}

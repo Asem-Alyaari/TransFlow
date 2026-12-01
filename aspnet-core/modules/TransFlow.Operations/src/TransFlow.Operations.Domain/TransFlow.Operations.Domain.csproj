@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TransFlow.Operations</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="10.6.0" />
+    <ProjectReference Include="..\TransFlow.Operations.Domain.Shared\TransFlow.Operations.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\TransFlow.Fleet\src\TransFlow.Fleet.Application.Contracts\TransFlow.Fleet.Application.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

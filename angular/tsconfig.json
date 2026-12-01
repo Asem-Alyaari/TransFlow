@@ -23,6 +23,12 @@
       ],
       "@trans-flow/fleet/config": [
         "./projects/fleet/config/src/public-api.ts"
+      ],
+      "@trans-flow/operations": [
+        "./projects/operations/src/public-api.ts"
+      ],
+      "@trans-flow/operations/config": [
+        "./projects/operations/config/src/public-api.ts"
       ]
     },
     "useDefineForClassFields": false

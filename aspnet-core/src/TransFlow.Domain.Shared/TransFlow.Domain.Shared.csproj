@@ -18,7 +18,9 @@
     <PackageReference Include="Volo.Abp.PermissionManagement.Domain.Shared" Version="10.6.0" />
     <PackageReference Include="Volo.Abp.SettingManagement.Domain.Shared" Version="10.6.0" />
     <PackageReference Include="Volo.Abp.OpenIddict.Domain.Shared" Version="10.6.0" />
-  <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.Domain.Shared\TransFlow.Fleet.Domain.Shared.csproj" /></ItemGroup>
+    <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.Domain.Shared\TransFlow.Fleet.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.Domain.Shared\TransFlow.Operations.Domain.Shared.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Localization\TransFlow\*.json" />

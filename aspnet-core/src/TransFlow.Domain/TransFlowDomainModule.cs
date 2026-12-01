@@ -15,6 +15,7 @@ using Volo.Abp.PermissionManagement.OpenIddict;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.TenantManagement;
 using TransFlow.Fleet;
+using TransFlow.Operations;
 
 namespace TransFlow;
 
@@ -32,6 +33,7 @@ namespace TransFlow;
     typeof(AbpEmailingModule)
 )]
 [DependsOn(typeof(FleetDomainModule))]
+    [DependsOn(typeof(OperationsDomainModule))]
     public class TransFlowDomainModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

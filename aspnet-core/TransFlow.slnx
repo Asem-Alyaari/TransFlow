@@ -11,6 +11,17 @@
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.HttpApi/TransFlow.Fleet.HttpApi.csproj" />
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Installer/TransFlow.Fleet.Installer.csproj" />
   </Folder>
+  <Folder Name="/modules/TransFlow.Operations/">
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Application.Contracts/TransFlow.Operations.Application.Contracts.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Application/TransFlow.Operations.Application.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Blazor.WebAssembly.Bundling/TransFlow.Operations.Blazor.WebAssembly.Bundling.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Domain.Shared/TransFlow.Operations.Domain.Shared.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Domain/TransFlow.Operations.Domain.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.EntityFrameworkCore/TransFlow.Operations.EntityFrameworkCore.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.HttpApi.Client/TransFlow.Operations.HttpApi.Client.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.HttpApi/TransFlow.Operations.HttpApi.csproj" />
+    <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Installer/TransFlow.Operations.Installer.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/TransFlow.Application.Contracts/TransFlow.Application.Contracts.csproj" />
     <Project Path="src/TransFlow.Application/TransFlow.Application.csproj" />

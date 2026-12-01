@@ -8,6 +8,7 @@ using Volo.Abp.TenantManagement;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.VirtualFileSystem;
 using TransFlow.Fleet;
+using TransFlow.Operations;
 
 namespace TransFlow;
 
@@ -21,6 +22,7 @@ namespace TransFlow;
     typeof(AbpSettingManagementHttpApiClientModule)
 )]
 [DependsOn(typeof(FleetHttpApiClientModule))]
+    [DependsOn(typeof(OperationsHttpApiClientModule))]
     public class TransFlowHttpApiClientModule : AbpModule
 {
     public const string RemoteServiceName = "Default";

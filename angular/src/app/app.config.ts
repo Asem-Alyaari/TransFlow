@@ -10,15 +10,28 @@ import { provideRouter } from '@angular/router';
 import { en_US, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import {
+  CalendarOutline,
+  CarOutline,
   CheckCircleOutline,
+  ClockCircleOutline,
+  CloseCircleOutline,
   DeleteOutline,
   EditOutline,
+  EnvironmentOutline,
+  EyeOutline,
+  PlayCircleOutline,
   PlusOutline,
+  PoweroffOutline,
+  PrinterOutline,
   SearchOutline,
   StopOutline,
   SwapOutline,
+  TeamOutline,
+  UserOutline,
+  WarningOutline,
 } from '@ant-design/icons-angular/icons';
 import { provideFleetConfig } from '@trans-flow/fleet/config';
+import { provideOperationsConfig } from '@trans-flow/operations/config';
 
 import { appRoutes } from './app.routes';
 import { APP_ROUTE_PROVIDER } from './route.provider';
@@ -47,8 +60,21 @@ export const appConfig: ApplicationConfig = {
       SwapOutline,
       CheckCircleOutline,
       StopOutline,
+      EyeOutline,
+      PlayCircleOutline,
+      CloseCircleOutline,
+      WarningOutline,
+      PrinterOutline,
+      EnvironmentOutline,
+      ClockCircleOutline,
+      CarOutline,
+      UserOutline,
+      CalendarOutline,
+      TeamOutline,
+      PoweroffOutline,
     ]),
     provideFleetConfig(),
+    provideOperationsConfig(),
     APP_ROUTE_PROVIDER,
     provideAbpCore(
       withOptions({

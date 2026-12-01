@@ -15,18 +15,24 @@ using Volo.Abp.TenantManagement.EntityFrameworkCore;
 using TransFlow.Fleet.Drivers;
 using TransFlow.Fleet.EntityFrameworkCore;
 using TransFlow.Fleet.Vehicles;
+using TransFlow.Operations.EntityFrameworkCore;
+using TransFlow.Operations.Routes;
+using TransFlow.Operations.Stations;
+using TransFlow.Operations.Trips;
 
 namespace TransFlow.EntityFrameworkCore;
 
 [ReplaceDbContext(typeof(IIdentityDbContext))]
 [ReplaceDbContext(typeof(ITenantManagementDbContext))]
 [ReplaceDbContext(typeof(IFleetDbContext))]
+[ReplaceDbContext(typeof(IOperationsDbContext))]
 [ConnectionStringName("Default")]
 public class TransFlowDbContext :
     AbpDbContext<TransFlowDbContext>,
     IIdentityDbContext,
     ITenantManagementDbContext,
-    IFleetDbContext
+    IFleetDbContext,
+    IOperationsDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
@@ -60,6 +66,16 @@ public class TransFlowDbContext :
     public DbSet<Vehicle> Vehicles { get; set; }
     public DbSet<Driver> Drivers { get; set; }
 
+    // Operations
+    public DbSet<Station> Stations { get; set; }
+    public DbSet<Route> Routes { get; set; }
+    public DbSet<RouteStop> RouteStops { get; set; }
+    public DbSet<Trip> Trips { get; set; }
+    public DbSet<TripStopTime> TripStopTimes { get; set; }
+    public DbSet<TripSeatReservation> TripSeatReservations { get; set; }
+    public DbSet<TripIssue> TripIssues { get; set; }
+    public DbSet<TripManifestPassenger> TripManifestPassengers { get; set; }
+
     #endregion
 
     public TransFlowDbContext(DbContextOptions<TransFlowDbContext> options)
@@ -92,5 +108,6 @@ public class TransFlowDbContext :
         //    //...
         //});
         builder.ConfigureFleet();
+        builder.ConfigureOperations();
         }
 }

@@ -1,0 +1,348 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Top Bar -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">إدارة الرحلات</h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        جدولة الرحلات، تعيين المركبات والسائقين، والتوليد الجماعي للجداول
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        *abpPermission="'Operations.Trips.BulkGenerate'"
+        nz-button
+        nzType="default"
+        type="button"
+        class="inline-flex items-center gap-1.5"
+        (click)="openBulkModal()"
+      >
+        <nz-icon nzType="calendar" />
+        <span>توليد جماعي</span>
+      </button>
+
+      <button
+        *abpPermission="'Operations.Trips.Create'"
+        nz-button
+        nzType="primary"
+        type="button"
+        class="inline-flex items-center gap-1.5"
+        (click)="openCreateModal()"
+      >
+        <nz-icon nzType="plus" />
+        <span>رحلة جديدة</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters & Table -->
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-slate-600">تصفية بالتاريخ:</span>
+          <input
+            type="date"
+            class="rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+            [value]="tripDateFilter()"
+            (change)="onDateFilterChange($any($event.target).value)"
+          />
+          @if (tripDateFilter()) {
+            <button nz-button nzType="text" nzSize="small" type="button" (click)="clearDateFilter()">
+              مسح
+            </button>
+          }
+        </div>
+
+        <nz-select
+          class="w-52"
+          nzAllowClear
+          nzPlaceHolder="كل خطوط السير"
+          [ngModel]="selectedRouteFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onRouteFilterChange($event)"
+        >
+          @for (r of routesLookup(); track r.id) {
+            <nz-option [nzValue]="r.id" [nzLabel]="r.shortName + ' - ' + r.name" />
+          }
+        </nz-select>
+
+        <nz-select
+          class="w-40"
+          nzAllowClear
+          nzPlaceHolder="كل الحالات"
+          [ngModel]="selectedStatusFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onStatusFilterChange($event)"
+        >
+          <nz-option [nzValue]="0" nzLabel="مجدولة" />
+          <nz-option [nzValue]="1" nzLabel="جارية" />
+          <nz-option [nzValue]="2" nzLabel="مكتملة" />
+          <nz-option [nzValue]="3" nzLabel="ملغاة" />
+        </nz-select>
+      </div>
+
+      <span class="text-sm text-slate-500">الإجمالي: {{ totalCount() }} رحلة</span>
+    </div>
+
+    <nz-table
+      #tripsTable
+      nzShowSizeChanger
+      [nzData]="trips()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th>رقم الرحلة</th>
+          <th>الخط</th>
+          <th>التاريخ</th>
+          <th>المغادرة</th>
+          <th>المركبة</th>
+          <th>السائق</th>
+          <th>المقاعد</th>
+          <th>الحالة</th>
+          <th class="text-center">الإجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (trip of tripsTable.data; track trip.id) {
+          <tr>
+            <td class="font-mono text-xs font-bold text-slate-800">{{ trip.tripCode }}</td>
+            <td class="font-medium text-slate-700">{{ trip.routeName }}</td>
+            <td>{{ trip.tripDate }}</td>
+            <td class="font-bold text-blue-700">{{ trip.departureTime }}</td>
+            <td>
+              @if (trip.vehiclePlateSnapshot) {
+                <span>{{ trip.vehicleModelSnapshot }} ({{ trip.vehiclePlateSnapshot }})</span>
+              } @else {
+                <span class="text-xs text-slate-400">غير معينة</span>
+              }
+            </td>
+            <td>
+              @if (trip.driverNameSnapshot) {
+                <span>{{ trip.driverNameSnapshot }}</span>
+              } @else {
+                <span class="text-xs text-slate-400">غير معين</span>
+              }
+            </td>
+            <td>
+              <span class="font-semibold">{{ trip.bookedSeats }}</span>
+              <span class="text-slate-400"> / {{ trip.totalSeats }}</span>
+            </td>
+            <td>
+              @let meta = getStatusMeta(trip.status);
+              <nz-tag [nzColor]="meta.color">{{ meta.label }}</nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1.5">
+                @if (trip.status === tripStatus.Scheduled) {
+                  <button
+                    *abpPermission="'Operations.Trips.ChangeStatus'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="startTrip(trip)"
+                  >
+                    بدء
+                  </button>
+                  <button
+                    *abpPermission="'Operations.Trips.ChangeStatus'"
+                    nz-button
+                    nzType="default"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-popconfirm
+                    nzPopconfirmTitle="هل أنت متأكد من إلغاء هذه الرحلة؟"
+                    (nzOnConfirm)="cancelTrip(trip)"
+                  >
+                    إلغاء
+                  </button>
+                }
+                @if (trip.status === tripStatus.Running) {
+                  <button
+                    *abpPermission="'Operations.Trips.ChangeStatus'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="completeTrip(trip)"
+                  >
+                    إكمال
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<!-- Add Trip Modal -->
+<nz-modal
+  [nzVisible]="isCreateModalOpen()"
+  (nzVisibleChange)="isCreateModalOpen.set($event)"
+  nzTitle="إضافة رحلة جديدة"
+  [nzOkLoading]="isSaving()"
+  nzOkText="حفظ"
+  nzCancelText="إلغاء"
+  (nzOnCancel)="isCreateModalOpen.set(false)"
+  (nzOnOk)="saveCreate()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="createForm" class="space-y-2" dir="rtl">
+      <nz-form-item>
+        <nz-form-label nzRequired>خط السير</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="routeId" nzPlaceHolder="اختر خط السير" class="w-full">
+            @for (r of routesLookup(); track r.id) {
+              <nz-option [nzValue]="r.id" [nzLabel]="r.shortName + ' - ' + r.name" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="grid grid-cols-2 gap-3">
+        <nz-form-item>
+          <nz-form-label nzRequired>تاريخ الرحلة</nz-form-label>
+          <nz-form-control>
+            <input nz-input type="date" formControlName="tripDate" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>وقت المغادرة</nz-form-label>
+          <nz-form-control>
+            <input nz-input type="time" formControlName="departureTime" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>درجة الرحلة (Fare Class)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="fareClass" class="w-full">
+            @for (fc of fareClassOptions; track fc.value) {
+              <nz-option [nzValue]="fc.value" [nzLabel]="fc.label" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>المركبة (اختياري)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="vehicleId" nzAllowClear nzPlaceHolder="اختر مركبة" class="w-full">
+            @for (v of vehiclesLookup(); track v.id) {
+              <nz-option [nzValue]="v.id" [nzLabel]="v.type + ' - ' + v.plateNumber + ' (' + v.capacity + ' مقعد)'" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>السائق (اختياري)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="driverId" nzAllowClear nzPlaceHolder="اختر سائق" class="w-full">
+            @for (d of driversLookup(); track d.id) {
+              <nz-option [nzValue]="d.id" [nzLabel]="d.name" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>
+
+<!-- Bulk Generate Modal -->
+<nz-modal
+  [nzVisible]="isBulkModalOpen()"
+  (nzVisibleChange)="isBulkModalOpen.set($event)"
+  nzTitle="توليد جماعي للرحلات"
+  [nzOkLoading]="isSaving()"
+  nzOkText="توليد الرحلات"
+  nzCancelText="إلغاء"
+  (nzOnCancel)="isBulkModalOpen.set(false)"
+  (nzOnOk)="saveBulk()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="bulkForm" class="space-y-2" dir="rtl">
+      <nz-form-item>
+        <nz-form-label nzRequired>خط السير</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="routeId" nzPlaceHolder="اختر خط السير" class="w-full">
+            @for (r of routesLookup(); track r.id) {
+              <nz-option [nzValue]="r.id" [nzLabel]="r.shortName + ' - ' + r.name" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="grid grid-cols-2 gap-3">
+        <nz-form-item>
+          <nz-form-label nzRequired>من تاريخ</nz-form-label>
+          <nz-form-control>
+            <input nz-input type="date" formControlName="startDate" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>إلى تاريخ</nz-form-label>
+          <nz-form-control>
+            <input nz-input type="date" formControlName="endDate" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>أوقات المغادرة (مفصولة بفاصلة)</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="departureTimes" placeholder="08:00, 12:00, 16:00, 20:00" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>درجة الرحلة (Fare Class)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="fareClass" class="w-full">
+            @for (fc of fareClassOptions; track fc.value) {
+              <nz-option [nzValue]="fc.value" [nzLabel]="fc.label" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>المركبة (اختياري)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="vehicleId" nzAllowClear nzPlaceHolder="اختر مركبة" class="w-full">
+            @for (v of vehiclesLookup(); track v.id) {
+              <nz-option [nzValue]="v.id" [nzLabel]="v.type + ' - ' + v.plateNumber" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>السائق (اختياري)</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="driverId" nzAllowClear nzPlaceHolder="اختر سائق" class="w-full">
+            @for (d of driversLookup(); track d.id) {
+              <nz-option [nzValue]="d.id" [nzLabel]="d.name" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

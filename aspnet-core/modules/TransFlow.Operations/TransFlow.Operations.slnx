@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/host/">
+    <Project Path="host/TransFlow.Operations.AuthServer/TransFlow.Operations.AuthServer.csproj" />
+    <Project Path="host/TransFlow.Operations.Blazor.Host.Client/TransFlow.Operations.Blazor.Host.Client.csproj" />
+    <Project Path="host/TransFlow.Operations.Blazor.Host/TransFlow.Operations.Blazor.Host.csproj" />
+    <Project Path="host/TransFlow.Operations.Blazor.Server.Host/TransFlow.Operations.Blazor.Server.Host.csproj" />
+    <Project Path="host/TransFlow.Operations.Host.Shared/TransFlow.Operations.Host.Shared.csproj" />
+    <Project Path="host/TransFlow.Operations.HttpApi.Host/TransFlow.Operations.HttpApi.Host.csproj" />
+    <Project Path="host/TransFlow.Operations.Web.Host/TransFlow.Operations.Web.Host.csproj" />
+    <Project Path="host/TransFlow.Operations.Web.Unified/TransFlow.Operations.Web.Unified.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TransFlow.Operations.Application.Contracts/TransFlow.Operations.Application.Contracts.csproj" />
+    <Project Path="src/TransFlow.Operations.Application/TransFlow.Operations.Application.csproj" />
+    <Project Path="src/TransFlow.Operations.Blazor.Server/TransFlow.Operations.Blazor.Server.csproj" />
+    <Project Path="src/TransFlow.Operations.Blazor.WebAssembly.Bundling/TransFlow.Operations.Blazor.WebAssembly.Bundling.csproj" />
+    <Project Path="src/TransFlow.Operations.Blazor.WebAssembly/TransFlow.Operations.Blazor.WebAssembly.csproj" />
+    <Project Path="src/TransFlow.Operations.Blazor/TransFlow.Operations.Blazor.csproj" />
+    <Project Path="src/TransFlow.Operations.Domain.Shared/TransFlow.Operations.Domain.Shared.csproj" />
+    <Project Path="src/TransFlow.Operations.Domain/TransFlow.Operations.Domain.csproj" />
+    <Project Path="src/TransFlow.Operations.EntityFrameworkCore/TransFlow.Operations.EntityFrameworkCore.csproj" />
+    <Project Path="src/TransFlow.Operations.HttpApi.Client/TransFlow.Operations.HttpApi.Client.csproj" />
+    <Project Path="src/TransFlow.Operations.HttpApi/TransFlow.Operations.HttpApi.csproj" />
+    <Project Path="src/TransFlow.Operations.Installer/TransFlow.Operations.Installer.csproj" />
+    <Project Path="src/TransFlow.Operations.MongoDB/TransFlow.Operations.MongoDB.csproj" />
+    <Project Path="src/TransFlow.Operations.Web/TransFlow.Operations.Web.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/TransFlow.Operations.Application.Tests/TransFlow.Operations.Application.Tests.csproj" />
+    <Project Path="test/TransFlow.Operations.Domain.Tests/TransFlow.Operations.Domain.Tests.csproj" />
+    <Project Path="test/TransFlow.Operations.EntityFrameworkCore.Tests/TransFlow.Operations.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/TransFlow.Operations.HttpApi.Client.ConsoleTestApp/TransFlow.Operations.HttpApi.Client.ConsoleTestApp.csproj" />
+    <Project Path="test/TransFlow.Operations.MongoDB.Tests/TransFlow.Operations.MongoDB.Tests.csproj" />
+    <Project Path="test/TransFlow.Operations.TestBase/TransFlow.Operations.TestBase.csproj" />
+  </Folder>
+</Solution>

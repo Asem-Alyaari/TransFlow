@@ -10,7 +10,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TransFlow.Application.Contracts\TransFlow.Application.Contracts.csproj" />
-  <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.HttpApi\TransFlow.Fleet.HttpApi.csproj" /></ItemGroup>
+    <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.HttpApi\TransFlow.Fleet.HttpApi.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.HttpApi\TransFlow.Operations.HttpApi.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Account.HttpApi" Version="10.6.0" />

@@ -28,4 +28,8 @@ export const appRoutes: Routes = [
     path: 'fleet',
     loadChildren: () => import('@trans-flow/fleet').then(m => m.fleetRoutes),
   },
+  {
+    path: 'operator',
+    loadChildren: () => import('@trans-flow/operations').then(m => m.operationsRoutes),
+  },
 ];

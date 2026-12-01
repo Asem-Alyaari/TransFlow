@@ -19,7 +19,9 @@
     <PackageReference Include="Volo.Abp.TenantManagement.EntityFrameworkCore" Version="10.6.0" />
     <PackageReference Include="Volo.Abp.FeatureManagement.EntityFrameworkCore" Version="10.6.0" />
     <PackageReference Include="Volo.Abp.OpenIddict.EntityFrameworkCore" Version="10.6.0" />
-  <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.EntityFrameworkCore\TransFlow.Fleet.EntityFrameworkCore.csproj" /></ItemGroup>
+    <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.EntityFrameworkCore\TransFlow.Fleet.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.EntityFrameworkCore\TransFlow.Operations.EntityFrameworkCore.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9">
