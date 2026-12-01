@@ -1,4 +1,4 @@
-﻿using TransFlow.Operations.Localization;
+using TransFlow.Operations.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
 
