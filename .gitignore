@@ -1,0 +1,26 @@
+# Logs
+Logs/
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs & dependencies (fallbacks)
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/cache/

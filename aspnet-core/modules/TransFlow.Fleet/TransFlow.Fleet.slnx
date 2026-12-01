@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TransFlow.Fleet.Application.Contracts/TransFlow.Fleet.Application.Contracts.csproj" />
+    <Project Path="src/TransFlow.Fleet.Application/TransFlow.Fleet.Application.csproj" />
+    <Project Path="src/TransFlow.Fleet.Blazor.WebAssembly.Bundling/TransFlow.Fleet.Blazor.WebAssembly.Bundling.csproj" />
+    <Project Path="src/TransFlow.Fleet.Domain.Shared/TransFlow.Fleet.Domain.Shared.csproj" />
+    <Project Path="src/TransFlow.Fleet.Domain/TransFlow.Fleet.Domain.csproj" />
+    <Project Path="src/TransFlow.Fleet.EntityFrameworkCore/TransFlow.Fleet.EntityFrameworkCore.csproj" />
+    <Project Path="src/TransFlow.Fleet.HttpApi.Client/TransFlow.Fleet.HttpApi.Client.csproj" />
+    <Project Path="src/TransFlow.Fleet.HttpApi/TransFlow.Fleet.HttpApi.csproj" />
+    <Project Path="src/TransFlow.Fleet.Installer/TransFlow.Fleet.Installer.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/TransFlow.Fleet.Application.Tests/TransFlow.Fleet.Application.Tests.csproj" />
+    <Project Path="test/TransFlow.Fleet.Domain.Tests/TransFlow.Fleet.Domain.Tests.csproj" />
+    <Project Path="test/TransFlow.Fleet.EntityFrameworkCore.Tests/TransFlow.Fleet.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/TransFlow.Fleet.HttpApi.Client.ConsoleTestApp/TransFlow.Fleet.HttpApi.Client.ConsoleTestApp.csproj" />
+    <Project Path="test/TransFlow.Fleet.TestBase/TransFlow.Fleet.TestBase.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,208 @@
+<div class="space-y-4">
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-semibold text-slate-800">
+        {{ 'Fleet::Drivers' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Fleet::DriversSubtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <button
+      *abpPermission="'Fleet.Drivers.Create'"
+      nz-button
+      nzType="primary"
+      type="button"
+      class="inline-flex items-center gap-1.5"
+      (click)="openCreateModal()"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Fleet::NewDriver' | abpLocalization }}</span>
+    </button>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <nz-input-group [nzPrefix]="searchIcon" class="max-w-xs">
+          <input
+            nz-input
+            type="text"
+            [value]="filter()"
+            [placeholder]="'Fleet::Search' | abpLocalization"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </nz-input-group>
+        <ng-template #searchIcon>
+          <nz-icon nzType="search" class="text-slate-400" />
+        </ng-template>
+
+        <nz-select
+          class="w-full sm:w-48"
+          nzAllowClear
+          [nzPlaceHolder]="'Fleet::AllStatuses' | abpLocalization"
+          [ngModel]="selectedStatus()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onStatusFilterChange($event)"
+        >
+          @for (opt of statusOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+          }
+        </nz-select>
+      </div>
+
+      <span class="text-sm text-slate-500">
+        {{ 'Fleet::TotalCount' | abpLocalization : totalCount().toString() }}
+      </span>
+    </div>
+
+    <nz-table
+      #driversTable
+      nzShowSizeChanger
+      [nzData]="drivers()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="name" [nzSortFn]="true">
+            {{ 'Fleet::DriverName' | abpLocalization }}
+          </th>
+          <th nzColumnKey="phoneNumber" [nzSortFn]="true">
+            {{ 'Fleet::PhoneNumber' | abpLocalization }}
+          </th>
+          <th nzColumnKey="licenseNumber" [nzSortFn]="true">
+            {{ 'Fleet::LicenseNumber' | abpLocalization }}
+          </th>
+          <th nzColumnKey="status" [nzSortFn]="true">
+            {{ 'Fleet::Status' | abpLocalization }}
+          </th>
+          <th class="w-40 text-center">
+            {{ 'Fleet::Actions' | abpLocalization }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (driver of driversTable.data; track driver.id) {
+          <tr>
+            <td class="font-medium text-slate-800">{{ driver.name }}</td>
+            <td dir="ltr" class="text-start">{{ driver.phoneNumber }}</td>
+            <td>{{ driver.licenseNumber }}</td>
+            <td>
+              @let statusMeta = getStatusMeta(driver.status);
+              <nz-tag [nzColor]="statusMeta.color">
+                {{ statusMeta.labelKey | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  *abpPermission="'Fleet.Drivers.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Fleet::Edit' | abpLocalization"
+                  (click)="openEditModal(driver)"
+                >
+                  <nz-icon nzType="edit" />
+                </button>
+
+                <button
+                  *abpPermission="'Fleet.Drivers.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Fleet::ChangeStatus' | abpLocalization"
+                  (click)="toggleStatus(driver)"
+                >
+                  <nz-icon
+                    [nzType]="
+                      driver.status === driverStatus.Active ? 'stop' : 'check-circle'
+                    "
+                  />
+                </button>
+
+                <button
+                  *abpPermission="'Fleet.Drivers.Delete'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="
+                    'Fleet::DriverDeletionConfirmationMessage'
+                      | abpLocalization : driver.name
+                  "
+                  (nzOnConfirm)="delete(driver)"
+                >
+                  <nz-icon nzType="delete" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<nz-modal
+  [nzVisible]="isModalOpen()"
+  (nzVisibleChange)="isModalOpen.set($event)"
+  [nzTitle]="
+    (editingDriverId() ? 'Fleet::EditDriver' : 'Fleet::NewDriver') | abpLocalization
+  "
+  [nzOkLoading]="isSaving()"
+  [nzOkText]="'Fleet::Save' | abpLocalization"
+  [nzCancelText]="'Fleet::Cancel' | abpLocalization"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-2">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::DriverName' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="name" maxlength="128" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::PhoneNumber' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="phoneNumber" maxlength="32" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::LicenseNumber' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="licenseNumber" maxlength="64" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::Status' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="status" class="w-full">
+            @for (opt of statusOptions; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

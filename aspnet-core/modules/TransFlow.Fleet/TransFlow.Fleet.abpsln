@@ -1,0 +1,7 @@
+{
+  "modules": {
+    "TransFlow.Fleet": {
+      "path": "TransFlow.Fleet.abpmdl"
+    }
+  }
+}

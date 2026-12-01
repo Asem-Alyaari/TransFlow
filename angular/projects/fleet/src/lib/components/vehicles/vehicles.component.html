@@ -1,0 +1,223 @@
+<div class="space-y-4">
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-semibold text-slate-800">
+        {{ 'Fleet::Vehicles' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Fleet::VehiclesSubtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <button
+      *abpPermission="'Fleet.Vehicles.Create'"
+      nz-button
+      nzType="primary"
+      type="button"
+      class="inline-flex items-center gap-1.5"
+      (click)="openCreateModal()"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Fleet::NewVehicle' | abpLocalization }}</span>
+    </button>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <nz-input-group [nzPrefix]="searchIcon" class="max-w-xs">
+          <input
+            nz-input
+            type="text"
+            [value]="filter()"
+            [placeholder]="'Fleet::Search' | abpLocalization"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </nz-input-group>
+        <ng-template #searchIcon>
+          <nz-icon nzType="search" class="text-slate-400" />
+        </ng-template>
+
+        <nz-select
+          class="w-full sm:w-48"
+          nzAllowClear
+          [nzPlaceHolder]="'Fleet::AllStatuses' | abpLocalization"
+          [ngModel]="selectedStatus()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onStatusFilterChange($event)"
+        >
+          @for (opt of statusOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+          }
+        </nz-select>
+      </div>
+
+      <span class="text-sm text-slate-500">
+        {{ 'Fleet::TotalCount' | abpLocalization : totalCount().toString() }}
+      </span>
+    </div>
+
+    <nz-table
+      #vehiclesTable
+      nzShowSizeChanger
+      [nzData]="vehicles()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="plateNumber" [nzSortFn]="true">
+            {{ 'Fleet::PlateNumber' | abpLocalization }}
+          </th>
+          <th nzColumnKey="type" [nzSortFn]="true">
+            {{ 'Fleet::VehicleType' | abpLocalization }}
+          </th>
+          <th nzColumnKey="capacity" [nzSortFn]="true">
+            {{ 'Fleet::Capacity' | abpLocalization }}
+          </th>
+          <th nzColumnKey="status" [nzSortFn]="true">
+            {{ 'Fleet::Status' | abpLocalization }}
+          </th>
+          <th class="w-44 text-center">
+            {{ 'Fleet::Actions' | abpLocalization }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (vehicle of vehiclesTable.data; track vehicle.id) {
+          <tr>
+            <td class="font-medium text-slate-800">{{ vehicle.plateNumber }}</td>
+            <td>{{ vehicle.type }}</td>
+            <td>{{ vehicle.capacity }}</td>
+            <td>
+              @let statusMeta = getStatusMeta(vehicle.status);
+              <nz-tag [nzColor]="statusMeta.color">
+                {{ statusMeta.labelKey | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  *abpPermission="'Fleet.Vehicles.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Fleet::Edit' | abpLocalization"
+                  (click)="openEditModal(vehicle)"
+                >
+                  <nz-icon nzType="edit" />
+                </button>
+
+                <button
+                  *abpPermission="'Fleet.Vehicles.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-dropdown
+                  [nzDropdownMenu]="statusMenu"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Fleet::ChangeStatus' | abpLocalization"
+                >
+                  <nz-icon nzType="swap" />
+                </button>
+                <nz-dropdown-menu #statusMenu="nzDropdownMenu">
+                  <ul nz-menu>
+                    @for (opt of statusOptions; track opt.value) {
+                      <li
+                        nz-menu-item
+                        [nzDisabled]="vehicle.status === opt.value"
+                        (click)="changeStatus(vehicle, opt.value)"
+                      >
+                        {{ opt.labelKey | abpLocalization }}
+                      </li>
+                    }
+                  </ul>
+                </nz-dropdown-menu>
+
+                <button
+                  *abpPermission="'Fleet.Vehicles.Delete'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="
+                    'Fleet::VehicleDeletionConfirmationMessage'
+                      | abpLocalization : vehicle.plateNumber
+                  "
+                  (nzOnConfirm)="delete(vehicle)"
+                >
+                  <nz-icon nzType="delete" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<nz-modal
+  [nzVisible]="isModalOpen()"
+  (nzVisibleChange)="isModalOpen.set($event)"
+  [nzTitle]="
+    (editingVehicleId() ? 'Fleet::EditVehicle' : 'Fleet::NewVehicle') | abpLocalization
+  "
+  [nzOkLoading]="isSaving()"
+  [nzOkText]="'Fleet::Save' | abpLocalization"
+  [nzCancelText]="'Fleet::Cancel' | abpLocalization"
+  (nzOnCancel)="closeModal()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-2">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::PlateNumber' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="plateNumber" maxlength="32" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::VehicleType' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input formControlName="type" maxlength="64" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::Capacity' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <nz-input-number
+            class="w-full"
+            formControlName="capacity"
+            [nzMin]="0.01"
+            [nzStep]="1"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'Fleet::Status' | abpLocalization }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="status" class="w-full">
+            @for (opt of statusOptions; track opt.value) {
+              <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </ng-container>
+</nz-modal>

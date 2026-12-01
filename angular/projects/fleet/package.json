@@ -1,0 +1,16 @@
+{
+  "name": "@trans-flow/fleet",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@angular/common": "~22.0.1",
+    "@angular/core": "~22.0.1",
+    "@angular/forms": "~22.0.1",
+    "@abp/ng.core": "~10.6.0",
+    "@abp/ng.theme.shared": "~10.6.0",
+    "ng-zorro-antd": "^21.3.3",
+    "@ant-design/icons-angular": "^21.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.1.0"
+  }
+}

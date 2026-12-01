@@ -1,0 +1,54 @@
+<Solution>
+  <Folder Name="/modules/" />
+  <Folder Name="/modules/TransFlow.Fleet/">
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application.Contracts/TransFlow.Fleet.Application.Contracts.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application/TransFlow.Fleet.Application.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Blazor.WebAssembly.Bundling/TransFlow.Fleet.Blazor.WebAssembly.Bundling.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Domain.Shared/TransFlow.Fleet.Domain.Shared.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Domain/TransFlow.Fleet.Domain.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.EntityFrameworkCore/TransFlow.Fleet.EntityFrameworkCore.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.HttpApi.Client/TransFlow.Fleet.HttpApi.Client.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.HttpApi/TransFlow.Fleet.HttpApi.csproj" />
+    <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Installer/TransFlow.Fleet.Installer.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TransFlow.Application.Contracts/TransFlow.Application.Contracts.csproj" />
+    <Project Path="src/TransFlow.Application/TransFlow.Application.csproj" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <Project Path="src/TransFlow.DbMigrator/TransFlow.DbMigrator.csproj" />
+    <Project Path="src/TransFlow.Domain.Shared/TransFlow.Domain.Shared.csproj" />
+    <Project Path="src/TransFlow.Domain/TransFlow.Domain.csproj" />
+    <Project Path="src/TransFlow.EntityFrameworkCore/TransFlow.EntityFrameworkCore.csproj" />
+    <Project Path="src/TransFlow.HttpApi.Client/TransFlow.HttpApi.Client.csproj" />
+    
+    <Project Path="src/TransFlow.HttpApi.Host/TransFlow.HttpApi.Host.csproj" />
+    <Project Path="src/TransFlow.HttpApi/TransFlow.HttpApi.csproj" />
+    
+    
+    
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/TransFlow.Application.Tests/TransFlow.Application.Tests.csproj" />
+    <Project Path="test/TransFlow.Domain.Tests/TransFlow.Domain.Tests.csproj" />
+    <Project Path="test/TransFlow.EntityFrameworkCore.Tests/TransFlow.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/TransFlow.HttpApi.Client.ConsoleTestApp/TransFlow.HttpApi.Client.ConsoleTestApp.csproj" />
+    
+    <Project Path="test/TransFlow.TestBase/TransFlow.TestBase.csproj" />
+    
+  </Folder>
+  <Folder Name="/test/TransFlow.Fleet/">
+    <Project Path="modules/TransFlow.Fleet/test/TransFlow.Fleet.Application.Tests/TransFlow.Fleet.Application.Tests.csproj" />
+    <Project Path="modules/TransFlow.Fleet/test/TransFlow.Fleet.Domain.Tests/TransFlow.Fleet.Domain.Tests.csproj" />
+    <Project Path="modules/TransFlow.Fleet/test/TransFlow.Fleet.EntityFrameworkCore.Tests/TransFlow.Fleet.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="modules/TransFlow.Fleet/test/TransFlow.Fleet.HttpApi.Client.ConsoleTestApp/TransFlow.Fleet.HttpApi.Client.ConsoleTestApp.csproj" />
+    <Project Path="modules/TransFlow.Fleet/test/TransFlow.Fleet.TestBase/TransFlow.Fleet.TestBase.csproj" />
+  </Folder>
+</Solution>
