@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -80,6 +81,16 @@ export class VehiclesComponent implements OnInit {
 
   readonly filter = signal<string>('');
   readonly selectedStatus = signal<VehicleStatus | undefined>(undefined);
+
+  readonly availableCount = computed(
+    () => this.vehicles().filter(v => v.status === VehicleStatus.Available).length,
+  );
+  readonly onTripCount = computed(
+    () => this.vehicles().filter(v => v.status === VehicleStatus.OnTrip).length,
+  );
+  readonly maintenanceCount = computed(
+    () => this.vehicles().filter(v => v.status === VehicleStatus.Maintenance).length,
+  );
 
   readonly isModalOpen = signal<boolean>(false);
   readonly isSaving = signal<boolean>(false);
