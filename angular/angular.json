@@ -274,6 +274,45 @@
           }
         }
       }
+    },
+    "pricing": {
+      "projectType": "library",
+      "root": "projects/pricing",
+      "sourceRoot": "projects/pricing/src",
+      "prefix": "abp",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/pricing/tsconfig.lib.json",
+            "project": "projects/pricing/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/pricing/tsconfig.lib.prod.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular-builders/jest:run",
+          "options": {
+            "coverage": true,
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "projects/pricing/tsconfig.lib.json",
+              "projects/pricing/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
     }
   },
   "schematics": {

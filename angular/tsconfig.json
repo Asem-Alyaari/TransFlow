@@ -29,6 +29,12 @@
       ],
       "@trans-flow/operations/config": [
         "./projects/operations/config/src/public-api.ts"
+      ],
+      "@trans-flow/pricing": [
+        "./projects/pricing/src/public-api.ts"
+      ],
+      "@trans-flow/pricing/config": [
+        "./projects/pricing/config/src/public-api.ts"
       ]
     },
     "useDefineForClassFields": false

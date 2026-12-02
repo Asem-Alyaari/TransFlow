@@ -1,0 +1,110 @@
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" dir="rtl">
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <h3 class="m-0 text-base font-bold text-slate-800">معاينة السعر المباشر (POS)</h3>
+      <p class="mt-0.5 mb-0 text-xs text-slate-500">
+        محاكاة حساب التذكرة متضمناً معامل الموسم ورسوم الخدمة ({{ matrix()?.serviceFeePercent ?? 5 }}%)
+      </p>
+    </div>
+    <nz-tag nzColor="geekblue">حاسبة مباشرة</nz-tag>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div>
+      <label class="mb-1 block text-xs font-medium text-slate-600">من محطة</label>
+      <nz-select
+        class="w-full"
+        [ngModel]="fromStationId()"
+        (ngModelChange)="fromStationId.set($event)"
+      >
+        @for (s of orderedStations(); track s.stationId) {
+          @if (s.allowPickup) {
+            <nz-option [nzValue]="s.stationId" [nzLabel]="s.stationName" />
+          }
+        }
+      </nz-select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-medium text-slate-600">إلى محطة</label>
+      <nz-select
+        class="w-full"
+        [ngModel]="toStationId()"
+        (ngModelChange)="toStationId.set($event)"
+      >
+        @for (s of validDestinationStations(); track s.stationId) {
+          <nz-option [nzValue]="s.stationId" [nzLabel]="s.stationName" />
+        }
+      </nz-select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-medium text-slate-600">درجة الخدمة</label>
+      <nz-select
+        class="w-full"
+        [ngModel]="selectedClass()"
+        (ngModelChange)="selectedClass.set($event)"
+      >
+        @for (fc of matrix()?.enabledClasses ?? []; track fc) {
+          <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].label" />
+        }
+      </nz-select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-medium text-slate-600">العامل الموسمي</label>
+      <nz-select
+        class="w-full"
+        nzAllowClear
+        nzPlaceHolder="السعر الأساسي (1.0x)"
+        [ngModel]="selectedSeasonId()"
+        (ngModelChange)="selectedSeasonId.set($event)"
+      >
+        @for (season of seasons(); track season.id) {
+          <nz-option
+            [nzValue]="season.id"
+            [nzLabel]="season.icon + ' ' + season.label + ' (×' + season.multiplier + ')'"
+          />
+        }
+      </nz-select>
+    </div>
+
+    <div>
+      <label class="mb-1 block text-xs font-medium text-slate-600">عدد المقاعد</label>
+      <nz-input-number
+        class="w-full"
+        [nzMin]="1"
+        [nzMax]="20"
+        [ngModel]="seatCount()"
+        (ngModelChange)="seatCount.set($event || 1)"
+      />
+    </div>
+  </div>
+
+  @if (quote(); as q) {
+    <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-4">
+      <div>
+        <div class="text-xs text-slate-500">السعر الأساسي للمقعد</div>
+        <div class="mt-1 text-base font-bold text-slate-800">
+          {{ q.unitBasePrice | number: '1.0-2' }} ج.م
+        </div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">المعامل المطبق ({{ q.seasonLabel }})</div>
+        <div class="mt-1 text-base font-bold text-blue-600">×{{ q.multiplier | number: '1.2-2' }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">رسوم الخدمة ({{ q.serviceFeePercent }}%)</div>
+        <div class="mt-1 text-base font-bold text-slate-700">
+          {{ q.serviceFeeAmount | number: '1.0-2' }} ج.م
+        </div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-500">الإجمالي النهائي</div>
+        <div class="mt-1 text-lg font-extrabold text-emerald-600">
+          {{ q.grandTotal | number: '1.0-2' }} ج.م
+        </div>
+      </div>
+    </div>
+  }
+</div>

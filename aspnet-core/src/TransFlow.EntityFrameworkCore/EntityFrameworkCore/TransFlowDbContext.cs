@@ -19,6 +19,10 @@ using TransFlow.Operations.EntityFrameworkCore;
 using TransFlow.Operations.Routes;
 using TransFlow.Operations.Stations;
 using TransFlow.Operations.Trips;
+using TransFlow.Pricing.EntityFrameworkCore;
+using TransFlow.Pricing.Refunds;
+using TransFlow.Pricing.RoutePricing;
+using TransFlow.Pricing.Seasons;
 
 namespace TransFlow.EntityFrameworkCore;
 
@@ -26,13 +30,15 @@ namespace TransFlow.EntityFrameworkCore;
 [ReplaceDbContext(typeof(ITenantManagementDbContext))]
 [ReplaceDbContext(typeof(IFleetDbContext))]
 [ReplaceDbContext(typeof(IOperationsDbContext))]
+[ReplaceDbContext(typeof(IPricingDbContext))]
 [ConnectionStringName("Default")]
 public class TransFlowDbContext :
     AbpDbContext<TransFlowDbContext>,
     IIdentityDbContext,
     ITenantManagementDbContext,
     IFleetDbContext,
-    IOperationsDbContext
+    IOperationsDbContext,
+    IPricingDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
@@ -76,6 +82,13 @@ public class TransFlowDbContext :
     public DbSet<TripIssue> TripIssues { get; set; }
     public DbSet<TripManifestPassenger> TripManifestPassengers { get; set; }
 
+    // Pricing
+    public DbSet<RoutePricingConfig> RoutePricingConfigs { get; set; }
+    public DbSet<SegmentFare> SegmentFares { get; set; }
+    public DbSet<SeasonalFactor> SeasonalFactors { get; set; }
+    public DbSet<RefundPolicy> RefundPolicies { get; set; }
+    public DbSet<RefundTier> RefundTiers { get; set; }
+
     #endregion
 
     public TransFlowDbContext(DbContextOptions<TransFlowDbContext> options)
@@ -109,5 +122,6 @@ public class TransFlowDbContext :
         //});
         builder.ConfigureFleet();
         builder.ConfigureOperations();
+        builder.ConfigurePricing();
         }
 }

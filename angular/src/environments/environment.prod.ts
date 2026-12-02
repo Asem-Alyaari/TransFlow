@@ -18,6 +18,15 @@ export const environment = {
     requireHttps: true
   },
   apis: {
+    Fleet: {
+      rootNamespace: 'TransFlow.Fleet',
+    },
+    Operations: {
+      rootNamespace: 'TransFlow.Operations',
+    },
+    Pricing: {
+      rootNamespace: 'TransFlow.Pricing',
+    },
     default: {
       url: 'https://localhost:44357',
       rootNamespace: 'TransFlow',

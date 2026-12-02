@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Autofac" Version="10.6.0" />
+    <ProjectReference Include="..\TransFlow.Application\TransFlow.Application.csproj" />
     <ProjectReference Include="..\TransFlow.Application.Contracts\TransFlow.Application.Contracts.csproj" />
     <ProjectReference Include="..\TransFlow.EntityFrameworkCore\TransFlow.EntityFrameworkCore.csproj" />
   </ItemGroup>

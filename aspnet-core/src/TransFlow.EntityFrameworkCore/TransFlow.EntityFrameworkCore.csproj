@@ -21,6 +21,7 @@
     <PackageReference Include="Volo.Abp.OpenIddict.EntityFrameworkCore" Version="10.6.0" />
     <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.EntityFrameworkCore\TransFlow.Fleet.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.EntityFrameworkCore\TransFlow.Operations.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.EntityFrameworkCore\TransFlow.Pricing.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

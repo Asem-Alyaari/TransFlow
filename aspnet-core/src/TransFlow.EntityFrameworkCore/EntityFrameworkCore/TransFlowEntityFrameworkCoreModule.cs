@@ -14,6 +14,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 using TransFlow.Fleet.EntityFrameworkCore;
 using TransFlow.Operations.EntityFrameworkCore;
+using TransFlow.Pricing.EntityFrameworkCore;
 
 namespace TransFlow.EntityFrameworkCore;
 
@@ -31,6 +32,7 @@ namespace TransFlow.EntityFrameworkCore;
     )]
 [DependsOn(typeof(FleetEntityFrameworkCoreModule))]
     [DependsOn(typeof(OperationsEntityFrameworkCoreModule))]
+    [DependsOn(typeof(PricingEntityFrameworkCoreModule))]
     public class TransFlowEntityFrameworkCoreModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

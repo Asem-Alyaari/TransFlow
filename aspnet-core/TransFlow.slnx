@@ -22,6 +22,15 @@
     <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.HttpApi/TransFlow.Operations.HttpApi.csproj" />
     <Project Path="modules/TransFlow.Operations/src/TransFlow.Operations.Installer/TransFlow.Operations.Installer.csproj" />
   </Folder>
+  <Folder Name="/modules/TransFlow.Pricing/">
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.Application.Contracts/TransFlow.Pricing.Application.Contracts.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.Application/TransFlow.Pricing.Application.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.Domain.Shared/TransFlow.Pricing.Domain.Shared.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.Domain/TransFlow.Pricing.Domain.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.EntityFrameworkCore/TransFlow.Pricing.EntityFrameworkCore.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.HttpApi.Client/TransFlow.Pricing.HttpApi.Client.csproj" />
+    <Project Path="modules/TransFlow.Pricing/src/TransFlow.Pricing.HttpApi/TransFlow.Pricing.HttpApi.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/TransFlow.Application.Contracts/TransFlow.Application.Contracts.csproj" />
     <Project Path="src/TransFlow.Application/TransFlow.Application.csproj" />

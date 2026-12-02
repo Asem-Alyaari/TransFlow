@@ -1,0 +1,389 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Header -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">تسعير الخطوط</h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        معالج إعداد أسعار المقاطع، درجات الخدمة، ومعاينة التسعير الحي للخطوط المفعّلة
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      @if (!wizardMode()) {
+        <button nz-button nzType="default" type="button" (click)="openSeasonsModal()">
+          <nz-icon nzType="calendar" />
+          <span>العوامل الموسمية</span>
+        </button>
+        <button nz-button nzType="primary" type="button" (click)="startNewWizard()">
+          <nz-icon nzType="plus" />
+          <span>معالج جديد</span>
+        </button>
+      } @else if (matrixData()?.isActivated) {
+        <button nz-button nzType="default" type="button" (click)="switchToActivatedView()">
+          <nz-icon nzType="eye" />
+          <span>عرض التسعير المفعل</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (wizardMode()) {
+      <!-- 3-Step Wizard -->
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <nz-steps [nzCurrent]="wizardStep()" class="mb-6">
+          <nz-step nzTitle="اختيار الخط" nzDescription="تحديد المسار ومحطاته" />
+          <nz-step nzTitle="درجات الخدمة والتسعير" nzDescription="السعر لكل كم وتوليد الأسعار" />
+          <nz-step nzTitle="المراجعة والتفعيل" nzDescription="مراجعة المصفوفة وتفعيلها" />
+        </nz-steps>
+
+        <!-- Step 1 -->
+        @if (wizardStep() === 0) {
+          <div class="space-y-4">
+            <div>
+              <label class="mb-2 block text-sm font-semibold text-slate-700">اختر خط السير</label>
+              <nz-select
+                class="w-full max-w-xl"
+                nzShowSearch
+                nzPlaceHolder="اختر الخط المراد تسعيره..."
+                [ngModel]="selectedRouteId()"
+                (ngModelChange)="onRouteSelected($event)"
+              >
+                @for (route of routesLookup(); track route.routeId) {
+                  <nz-option
+                    [nzValue]="route.routeId"
+                    [nzLabel]="route.shortName + ' — ' + route.name"
+                  />
+                }
+              </nz-select>
+            </div>
+
+            @if (selectedRouteLookup(); as route) {
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div class="mb-2 flex items-center justify-between">
+                  <span class="text-sm font-bold text-slate-700">محطات الخط ({{ route.stations.length }})</span>
+                  <nz-tag [nzColor]="route.isPricingActivated ? 'success' : 'warning'">
+                    {{ route.isPricingActivated ? 'مفعل مسبقاً' : 'غير مفعل' }}
+                  </nz-tag>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  @for (stop of route.stations; track stop.stationId; let i = $index) {
+                    <nz-tag [nzColor]="getStationTagColor(i)">
+                      {{ stop.stopOrder }}. {{ stop.stationName }} ({{ stop.distanceFromOriginKm }} كم)
+                    </nz-tag>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="flex justify-end pt-4">
+              <button
+                nz-button
+                nzType="primary"
+                type="button"
+                [disabled]="!selectedRouteId()"
+                (click)="wizardStep.set(1)"
+              >
+                <span>التالي</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Step 2 -->
+        @if (wizardStep() === 1) {
+          <div class="space-y-5">
+            <div>
+              <label class="mb-2 block text-sm font-semibold text-slate-700">درجات الخدمة المفعلة</label>
+              <nz-select
+                class="w-full max-w-xl"
+                nzMode="multiple"
+                nzPlaceHolder="اختر درجات الخدمة..."
+                [ngModel]="selectedClasses()"
+                (ngModelChange)="onSelectedClassesChange($event)"
+              >
+                @for (fc of allFareClasses; track fc) {
+                  <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].label" />
+                }
+              </nz-select>
+            </div>
+
+            @if (selectedClasses().length > 0) {
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                @for (fc of selectedClasses(); track fc) {
+                  <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                    <div class="mb-2 flex items-center justify-between">
+                      <span class="font-bold text-slate-800">{{ fareClassMeta[fc].label }}</span>
+                      <nz-tag [nzColor]="fareClassMeta[fc].color">{{ fareClassMeta[fc].shortLabel }}</nz-tag>
+                    </div>
+                    <label class="mb-1 block text-xs text-slate-500">السعر لكل كم (ج.م)</label>
+                    <nz-input-number
+                      class="w-full"
+                      [nzMin]="0.1"
+                      [nzMax]="10"
+                      [nzStep]="0.1"
+                      [ngModel]="classRates()[fc]"
+                      (ngModelChange)="updateRate(fc, $event)"
+                    />
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50/70 p-4">
+              <div>
+                <div class="text-sm font-bold text-blue-900">توليد أسعار المقاطع تلقائياً</div>
+                <div class="text-xs text-blue-700">
+                  عدد الأسعار المحددة حالياً: <strong>{{ localFares().length }}</strong>
+                </div>
+              </div>
+              <button
+                *abpPermission="'Pricing.Matrix.Edit'"
+                nz-button
+                nzType="primary"
+                type="button"
+                [nzLoading]="saving()"
+                [disabled]="selectedClasses().length === 0"
+                (click)="autoGenerateFares()"
+              >
+                <span>توليد الأسعار تلقائياً</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-4">
+              <button nz-button nzType="default" type="button" (click)="wizardStep.set(0)">
+                <span>السابق</span>
+              </button>
+              <button
+                nz-button
+                nzType="primary"
+                type="button"
+                [disabled]="localFares().length === 0"
+                (click)="wizardStep.set(2)"
+              >
+                <span>التالي</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Step 3 -->
+        @if (wizardStep() === 2) {
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs text-slate-500">الخط المختار</div>
+                <div class="mt-1 text-base font-bold text-slate-800">{{ matrixData()?.routeName }}</div>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs text-slate-500">عدد المحطات</div>
+                <div class="mt-1 text-base font-bold text-slate-800">
+                  {{ matrixData()?.stations?.length ?? 0 }} محطات
+                </div>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <div class="text-xs text-slate-500">عدد الأسعار المحددة</div>
+                <div class="mt-1 text-base font-bold text-emerald-600">{{ localFares().length }} سعر</div>
+              </div>
+            </div>
+
+            <lib-pricing-matrix
+              [stations]="matrixData()?.stations ?? []"
+              [fares]="localFares()"
+              [enabledClasses]="selectedClasses()"
+              (fareChange)="onCellFareChange($event)"
+            />
+
+            <div class="flex items-center justify-between pt-4">
+              <button nz-button nzType="default" type="button" (click)="wizardStep.set(1)">
+                <span>السابق</span>
+              </button>
+              <button
+                *abpPermission="'Pricing.Matrix.Activate'"
+                nz-button
+                nzType="primary"
+                type="button"
+                [nzLoading]="saving()"
+                [disabled]="localFares().length === 0"
+                (click)="saveAndActivate()"
+              >
+                <nz-icon nzType="check-circle" />
+                <span>تفعيل التسعير</span>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Activated Pricing View -->
+      @if (matrixData(); as matrix) {
+        <div class="space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex flex-wrap items-center gap-3">
+                <nz-select
+                  class="w-72"
+                  [ngModel]="selectedRouteId()"
+                  (ngModelChange)="onRouteSelected($event)"
+                >
+                  @for (route of routesLookup(); track route.routeId) {
+                    <nz-option
+                      [nzValue]="route.routeId"
+                      [nzLabel]="route.shortName + ' — ' + route.name"
+                    />
+                  }
+                </nz-select>
+
+                <nz-tag nzColor="success">التسعير مفعل</nz-tag>
+                <span class="text-sm text-slate-500">
+                  {{ matrix.stations.length }} محطات • {{ localFares().length }} سعر مقطع
+                </span>
+              </div>
+
+              @if (hasUnsavedChanges()) {
+                <button
+                  *abpPermission="'Pricing.Matrix.Edit'"
+                  nz-button
+                  nzType="primary"
+                  type="button"
+                  [nzLoading]="saving()"
+                  (click)="saveActivatedChanges()"
+                >
+                  <span>حفظ التعديلات</span>
+                </button>
+              }
+            </div>
+
+            <div class="mt-4">
+              <lib-pricing-matrix
+                [stations]="matrix.stations"
+                [fares]="localFares()"
+                [enabledClasses]="matrix.enabledClasses"
+                (fareChange)="onCellFareChange($event)"
+              />
+            </div>
+          </div>
+
+          <lib-live-price-preview [matrix]="matrix" [seasons]="activeSeasons()" />
+        </div>
+      }
+    }
+  </nz-spin>
+
+  <!-- Quick Seasonal Factors Modal -->
+  <nz-modal
+    [nzVisible]="isSeasonsModalOpen()"
+    nzTitle="العوامل الموسمية السريعة"
+    [nzFooter]="null"
+    nzWidth="700px"
+    (nzOnCancel)="closeSeasonsModal()"
+  >
+    <ng-container *nzModalContent>
+      <div class="space-y-4" dir="rtl">
+        <div class="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-4">
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-600">اسم العامل الموسمي</label>
+            <input
+              nz-input
+              type="text"
+              placeholder="مثال: ذروة الصباح"
+              [ngModel]="quickSeasonName()"
+              (ngModelChange)="quickSeasonName.set($event)"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-600">المعامل</label>
+            <nz-input-number
+              class="w-full"
+              [nzMin]="0.1"
+              [nzMax]="3"
+              [nzStep]="0.05"
+              [ngModel]="quickSeasonMultiplier()"
+              (ngModelChange)="quickSeasonMultiplier.set($event ?? 1)"
+            />
+          </div>
+          <div class="flex items-end">
+            <button
+              *abpPermission="'Pricing.Seasons.Create'"
+              nz-button
+              nzType="primary"
+              type="button"
+              class="w-full"
+              [nzLoading]="seasonSaving()"
+              (click)="addQuickSeason()"
+            >
+              <span>إضافة</span>
+            </button>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-600">وقت البداية (اختياري)</label>
+            <input
+              nz-input
+              type="time"
+              [ngModel]="quickSeasonStartTime()"
+              (ngModelChange)="quickSeasonStartTime.set($event)"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-medium text-slate-600">وقت النهاية (اختياري)</label>
+            <input
+              nz-input
+              type="time"
+              [ngModel]="quickSeasonEndTime()"
+              (ngModelChange)="quickSeasonEndTime.set($event)"
+            />
+          </div>
+        </div>
+
+        <nz-table [nzData]="seasons()" [nzShowPagination]="false" nzSize="small">
+          <thead>
+            <tr>
+              <th>العامل</th>
+              <th>المعامل</th>
+              <th>الوقت</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of seasons(); track s.id) {
+              <tr>
+                <td>{{ s.icon }} {{ s.label }}</td>
+                <td>×{{ s.multiplier }}</td>
+                <td>
+                  @if (s.startTime && s.endTime) {
+                    {{ s.startTime }} - {{ s.endTime }}
+                  } @else {
+                    طوال اليوم
+                  }
+                </td>
+                <td>
+                  <nz-tag [nzColor]="s.isActive ? 'success' : 'default'">
+                    {{ s.isActive ? 'نشط' : 'متوقف' }}
+                  </nz-tag>
+                </td>
+                <td>
+                  <button
+                    *abpPermission="'Pricing.Seasons.Delete'"
+                    nz-button
+                    nzType="text"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-popconfirm
+                    nzPopconfirmTitle="هل تريد حذف هذا العامل؟"
+                    (nzOnConfirm)="deleteQuickSeason(s.id)"
+                  >
+                    <nz-icon nzType="delete" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </div>
+    </ng-container>
+  </nz-modal>
+</div>

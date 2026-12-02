@@ -1,0 +1,68 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Free cancellation banner -->
+  <div class="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3">
+    <div class="flex items-center gap-2">
+      <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+      <span class="text-sm font-semibold text-emerald-900">فترة الإلغاء المجاني الفوري</span>
+    </div>
+    <nz-tag nzColor="success">خلال {{ freeWindowMinutes() }} دقيقة من الحجز — استرجاع 100%</nz-tag>
+  </div>
+
+  <!-- Visual Tiers Timeline -->
+  <div class="space-y-3">
+    @for (tier of sortedTiers(); track tier.hoursBeforeDeparture) {
+      <div class="rounded-lg border border-slate-200 bg-white p-3">
+        <div class="mb-2 flex items-center justify-between text-sm">
+          <span class="font-semibold text-slate-700">
+            @if (tier.hoursBeforeDeparture > 0) {
+              قبل الرحلة بـ {{ tier.hoursBeforeDeparture }} ساعة أو أكثر
+            } @else {
+              أقل من أقل شريحة وحتى وقت المغادرة
+            }
+          </span>
+          <nz-tag [nzColor]="getBadgeColor(tier.refundPercent)">
+            استرجاع {{ tier.refundPercent }}%
+          </nz-tag>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            class="h-full rounded-full transition-all duration-300"
+            [class]="getBarColorClass(tier.refundPercent)"
+            [style.width.%]="tier.refundPercent"
+          ></div>
+        </div>
+      </div>
+    }
+
+    <!-- No Show -->
+    <div class="rounded-lg border border-rose-200 bg-rose-50/70 p-3">
+      <div class="flex items-center justify-between text-sm">
+        <span class="font-semibold text-rose-900">عدم الحضور (No-Show)</span>
+        <nz-tag nzColor="error">استرجاع {{ noShowPercent() }}%</nz-tag>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modification Summary -->
+  <div class="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs sm:grid-cols-4">
+    <div class="rounded-md bg-slate-50 p-2.5">
+      <div class="text-slate-400">تغيير الموعد</div>
+      <div class="mt-1 font-bold text-slate-700">{{ allowDateChange() ? 'مسموح' : 'غير مسموح' }}</div>
+    </div>
+    <div class="rounded-md bg-slate-50 p-2.5">
+      <div class="text-slate-400">تغيير المقعد</div>
+      <div class="mt-1 font-bold text-slate-700">{{ allowSeatChange() ? 'مسموح' : 'غير مسموح' }}</div>
+    </div>
+    <div class="rounded-md bg-slate-50 p-2.5">
+      <div class="text-slate-400">رسوم التعديل</div>
+      <div class="mt-1 font-bold text-slate-700">
+        {{ modFeeValue() }}
+        {{ modFeeType() === modificationFeeType.Fixed ? 'ج.م' : '%' }}
+      </div>
+    </div>
+    <div class="rounded-md bg-slate-50 p-2.5">
+      <div class="text-slate-400">الحد / المهلة</div>
+      <div class="mt-1 font-bold text-slate-700">{{ maxMods() }} تعديلات / {{ cutoffHours() }} س</div>
+    </div>
+  </div>
+</div>

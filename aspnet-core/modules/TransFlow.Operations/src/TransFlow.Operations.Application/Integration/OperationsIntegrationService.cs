@@ -49,6 +49,33 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
             (await _stationRepository.GetQueryableAsync()).Where(s => stationIds.Contains(s.Id)));
         var stationMap = stations.ToDictionary(s => s.Id);
 
+        return MapRouteDetailDto(route, stationMap);
+    }
+
+    public async Task<List<RouteDetailDto>> GetAllRoutesWithStopsAsync(bool? isActive = null)
+    {
+        var routeQuery = await _routeRepository.WithDetailsAsync(r => r.Stops);
+        if (isActive.HasValue)
+        {
+            routeQuery = routeQuery.Where(r => r.IsActive == isActive.Value);
+        }
+
+        var routes = await AsyncExecuter.ToListAsync(routeQuery.OrderBy(r => r.ShortName));
+        if (routes.Count == 0)
+        {
+            return new List<RouteDetailDto>();
+        }
+
+        var stationIds = routes.SelectMany(r => r.Stops).Select(s => s.StationId).Distinct().ToList();
+        var stations = await AsyncExecuter.ToListAsync(
+            (await _stationRepository.GetQueryableAsync()).Where(s => stationIds.Contains(s.Id)));
+        var stationMap = stations.ToDictionary(s => s.Id);
+
+        return routes.Select(r => MapRouteDetailDto(r, stationMap)).ToList();
+    }
+
+    private static RouteDetailDto MapRouteDetailDto(Route route, IReadOnlyDictionary<Guid, Station> stationMap)
+    {
         return new RouteDetailDto
         {
             Id = route.Id,

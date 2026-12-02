@@ -13,6 +13,7 @@
     <ProjectReference Include="..\TransFlow.Application.Contracts\TransFlow.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.Application\TransFlow.Fleet.Application.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.Application\TransFlow.Operations.Application.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.Application\TransFlow.Pricing.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

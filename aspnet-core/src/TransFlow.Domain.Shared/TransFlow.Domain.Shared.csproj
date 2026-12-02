@@ -20,6 +20,7 @@
     <PackageReference Include="Volo.Abp.OpenIddict.Domain.Shared" Version="10.6.0" />
     <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.Domain.Shared\TransFlow.Fleet.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.Domain.Shared\TransFlow.Operations.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.Domain.Shared\TransFlow.Pricing.Domain.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

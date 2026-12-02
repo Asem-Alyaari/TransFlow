@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TransFlow.Pricing</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="10.6.0" />
+    <ProjectReference Include="..\TransFlow.Pricing.Domain.Shared\TransFlow.Pricing.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\TransFlow.Operations\src\TransFlow.Operations.Application.Contracts\TransFlow.Operations.Application.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

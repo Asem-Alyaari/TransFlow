@@ -8,6 +8,7 @@ using Volo.Abp.SettingManagement;
 using Volo.Abp.TenantManagement;
 using TransFlow.Fleet;
 using TransFlow.Operations;
+using TransFlow.Pricing;
 
 namespace TransFlow;
 
@@ -23,6 +24,7 @@ namespace TransFlow;
 )]
 [DependsOn(typeof(FleetApplicationContractsModule))]
     [DependsOn(typeof(OperationsApplicationContractsModule))]
+    [DependsOn(typeof(PricingApplicationContractsModule))]
     public class TransFlowApplicationContractsModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

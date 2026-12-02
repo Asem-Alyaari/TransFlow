@@ -32,6 +32,7 @@ import {
 } from '@ant-design/icons-angular/icons';
 import { provideFleetConfig } from '@trans-flow/fleet/config';
 import { provideOperationsConfig } from '@trans-flow/operations/config';
+import { providePricingConfig } from '@trans-flow/pricing/config';
 
 import { appRoutes } from './app.routes';
 import { APP_ROUTE_PROVIDER } from './route.provider';
@@ -75,6 +76,7 @@ export const appConfig: ApplicationConfig = {
     ]),
     provideFleetConfig(),
     provideOperationsConfig(),
+    providePricingConfig(),
     APP_ROUTE_PROVIDER,
     provideAbpCore(
       withOptions({

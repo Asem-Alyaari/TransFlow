@@ -1,3 +1,4 @@
+import { authGuard, permissionGuard } from '@abp/ng.core';
 import { Routes } from '@angular/router';
 
 export const appRoutes: Routes = [
@@ -30,6 +31,32 @@ export const appRoutes: Routes = [
   },
   {
     path: 'operator',
-    loadChildren: () => import('@trans-flow/operations').then(m => m.operationsRoutes),
+    children: [
+      {
+        path: 'pricing',
+        loadComponent: () =>
+          import('@trans-flow/pricing').then(m => m.PricingWizardComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Pricing.Matrix' },
+      },
+      {
+        path: 'pricing-matrix',
+        loadComponent: () =>
+          import('@trans-flow/pricing').then(m => m.PricingMatrixPageComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Pricing.Matrix' },
+      },
+      {
+        path: 'refund-policies',
+        loadComponent: () =>
+          import('@trans-flow/pricing').then(m => m.RefundPoliciesComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Pricing.RefundPolicies' },
+      },
+      {
+        path: '',
+        loadChildren: () => import('@trans-flow/operations').then(m => m.operationsRoutes),
+      },
+    ],
   },
 ];
