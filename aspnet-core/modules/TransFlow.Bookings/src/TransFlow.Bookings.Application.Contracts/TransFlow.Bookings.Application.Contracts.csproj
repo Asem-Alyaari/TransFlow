@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TransFlow.Bookings</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Ddd.Application.Contracts" Version="10.6.0" />
+    <PackageReference Include="Volo.Abp.Authorization" Version="10.6.0" />
+    <ProjectReference Include="..\TransFlow.Bookings.Domain.Shared\TransFlow.Bookings.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\TransFlow.Fleet\src\TransFlow.Fleet.Application.Contracts\TransFlow.Fleet.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\TransFlow.Operations\src\TransFlow.Operations.Application.Contracts\TransFlow.Operations.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\TransFlow.Pricing\src\TransFlow.Pricing.Application.Contracts\TransFlow.Pricing.Application.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

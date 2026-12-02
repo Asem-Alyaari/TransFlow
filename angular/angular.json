@@ -313,6 +313,45 @@
           }
         }
       }
+    },
+    "bookings": {
+      "projectType": "library",
+      "root": "projects/bookings",
+      "sourceRoot": "projects/bookings/src",
+      "prefix": "abp",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "tsConfig": "projects/bookings/tsconfig.lib.json",
+            "project": "projects/bookings/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/bookings/tsconfig.lib.prod.json"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular-builders/jest:run",
+          "options": {
+            "coverage": true,
+            "passWithNoTests": true
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "projects/bookings/tsconfig.lib.json",
+              "projects/bookings/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**"
+            ]
+          }
+        }
+      }
     }
   },
   "schematics": {

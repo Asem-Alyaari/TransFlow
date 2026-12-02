@@ -1,5 +1,14 @@
 <Solution>
   <Folder Name="/modules/" />
+  <Folder Name="/modules/TransFlow.Bookings/">
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.Application.Contracts/TransFlow.Bookings.Application.Contracts.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.Application/TransFlow.Bookings.Application.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.Domain.Shared/TransFlow.Bookings.Domain.Shared.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.Domain/TransFlow.Bookings.Domain.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.EntityFrameworkCore/TransFlow.Bookings.EntityFrameworkCore.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.HttpApi.Client/TransFlow.Bookings.HttpApi.Client.csproj" />
+    <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.HttpApi/TransFlow.Bookings.HttpApi.csproj" />
+  </Folder>
   <Folder Name="/modules/TransFlow.Fleet/">
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application.Contracts/TransFlow.Fleet.Application.Contracts.csproj" />
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application/TransFlow.Fleet.Application.csproj" />

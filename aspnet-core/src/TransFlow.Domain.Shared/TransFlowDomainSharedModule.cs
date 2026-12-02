@@ -15,6 +15,7 @@ using Volo.Abp.VirtualFileSystem;
 using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
+using TransFlow.Bookings;
 
 namespace TransFlow;
 
@@ -31,6 +32,7 @@ namespace TransFlow;
 [DependsOn(typeof(FleetDomainSharedModule))]
     [DependsOn(typeof(OperationsDomainSharedModule))]
     [DependsOn(typeof(PricingDomainSharedModule))]
+    [DependsOn(typeof(BookingsDomainSharedModule))]
     public class TransFlowDomainSharedModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

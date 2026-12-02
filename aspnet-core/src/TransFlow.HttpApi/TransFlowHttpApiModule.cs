@@ -11,6 +11,7 @@ using Volo.Abp.TenantManagement;
 using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
+using TransFlow.Bookings;
 
 namespace TransFlow;
 
@@ -26,6 +27,7 @@ namespace TransFlow;
 [DependsOn(typeof(FleetHttpApiModule))]
     [DependsOn(typeof(OperationsHttpApiModule))]
     [DependsOn(typeof(PricingHttpApiModule))]
+    [DependsOn(typeof(BookingsHttpApiModule))]
     public class TransFlowHttpApiModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

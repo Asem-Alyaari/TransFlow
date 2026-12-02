@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
+using TransFlow.Bookings;
 
 namespace TransFlow;
 
@@ -26,6 +27,7 @@ namespace TransFlow;
 [DependsOn(typeof(FleetApplicationModule))]
     [DependsOn(typeof(OperationsApplicationModule))]
     [DependsOn(typeof(PricingApplicationModule))]
+    [DependsOn(typeof(BookingsApplicationModule))]
     public class TransFlowApplicationModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

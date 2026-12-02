@@ -54,6 +54,27 @@ export const appRoutes: Routes = [
         data: { requiredPolicy: 'Pricing.RefundPolicies' },
       },
       {
+        path: 'pos',
+        loadComponent: () =>
+          import('@trans-flow/bookings').then(m => m.PosComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Bookings.Pos' },
+      },
+      {
+        path: 'bookings',
+        loadComponent: () =>
+          import('@trans-flow/bookings').then(m => m.BookingsListComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Bookings.Tickets' },
+      },
+      {
+        path: 'quotes',
+        loadComponent: () =>
+          import('@trans-flow/bookings').then(m => m.RentalQuotesComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Bookings.Quotes' },
+      },
+      {
         path: '',
         loadChildren: () => import('@trans-flow/operations').then(m => m.operationsRoutes),
       },

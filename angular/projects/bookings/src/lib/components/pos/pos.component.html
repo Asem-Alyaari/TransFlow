@@ -1,0 +1,894 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Header Card -->
+  <div
+    class="no-print overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+  >
+    <div class="h-1.5 w-full bg-gradient-to-l from-blue-600 via-indigo-500 to-sky-400"></div>
+    <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <div
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100"
+        >
+          <nz-icon nzType="shopping-cart" class="text-2xl" />
+        </div>
+        <div>
+          <h2 class="m-0 text-xl font-bold text-slate-900">نقطة البيع (POS)</h2>
+          <p class="mt-1 mb-0 text-sm text-slate-500">
+            حجز وإصدار التذاكر الفورية، اختيار المقاعد، حساب الرسوم، والطباعة المباشرة
+          </p>
+        </div>
+      </div>
+
+      @if (stage() !== 'search') {
+        <button nz-button nzType="default" type="button" (click)="resetWizard()">
+          <nz-icon nzType="reload" />
+          <span>بدء حجز جديد</span>
+        </button>
+      }
+    </div>
+
+    <!-- Stepper -->
+    <div class="border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+      <nz-steps [nzCurrent]="currentStepIndex()" nzSize="small">
+        @for (step of stepsList(); track step.key) {
+          <nz-step [nzTitle]="step.title" />
+        }
+      </nz-steps>
+    </div>
+  </div>
+
+  <!-- STAGE 1: Search -->
+  @if (stage() === 'search') {
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h3 class="m-0 text-base font-bold text-slate-800">1. البحث عن الرحلات المتاحة</h3>
+
+        <nz-radio-group
+          [ngModel]="tripType()"
+          (ngModelChange)="onTripTypeChange($event)"
+          nzButtonStyle="solid"
+        >
+          <label nz-radio-button [nzValue]="tripBookingType.OneWay">ذهاب فقط</label>
+          <label nz-radio-button [nzValue]="tripBookingType.RoundTrip">ذهاب وعودة</label>
+        </nz-radio-group>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-12 items-end">
+        <div class="md:col-span-4">
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">محطة القيام</label>
+          <nz-select
+            class="w-full"
+            nzShowSearch
+            nzPlaceHolder="اختر محطة القيام..."
+            [ngModel]="fromStationId()"
+            (ngModelChange)="fromStationId.set($event)"
+          >
+            @for (st of stations(); track st.id) {
+              <nz-option [nzValue]="st.id" [nzLabel]="st.city + ' — ' + st.name" />
+            }
+          </nz-select>
+        </div>
+
+        <div class="flex justify-center md:col-span-1">
+          <button
+            nz-button
+            nzType="default"
+            type="button"
+            title="تبديل المحطات"
+            (click)="swapStations()"
+          >
+            <nz-icon nzType="swap" />
+          </button>
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">محطة الوصول</label>
+          <nz-select
+            class="w-full"
+            nzShowSearch
+            nzPlaceHolder="اختر محطة الوصول..."
+            [ngModel]="toStationId()"
+            (ngModelChange)="toStationId.set($event)"
+          >
+            @for (st of stations(); track st.id) {
+              <nz-option [nzValue]="st.id" [nzLabel]="st.city + ' — ' + st.name" />
+            }
+          </nz-select>
+        </div>
+
+        <div class="md:col-span-3">
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">تاريخ الذهاب</label>
+          <input
+            type="date"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+            [ngModel]="outboundDate()"
+            (ngModelChange)="outboundDate.set($event)"
+          />
+        </div>
+
+        @if (tripType() === tripBookingType.RoundTrip) {
+          <div class="md:col-span-3">
+            <label class="mb-1.5 block text-xs font-semibold text-slate-600">تاريخ العودة</label>
+            <input
+              type="date"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+              [min]="outboundDate()"
+              [ngModel]="returnDate()"
+              (ngModelChange)="returnDate.set($event)"
+            />
+          </div>
+        }
+
+        <div class="md:col-span-3">
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            class="w-full"
+            [nzLoading]="searchingOutbound()"
+            (click)="searchOutboundTrips()"
+          >
+            <nz-icon nzType="search" />
+            <span>بحث عن الرحلات</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Results -->
+      <nz-spin [nzSpinning]="searchingOutbound()">
+        @if (outboundSearched()) {
+          @if (outboundTrips().length === 0) {
+            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+              <nz-empty nzNotFoundContent="لا توجد رحلات مجدولة متاحة بين المحطتين في هذا التاريخ" />
+            </div>
+          } @else {
+            <div class="space-y-3 pt-2">
+              <div class="text-xs font-semibold text-slate-500">
+                الرحلات المتاحة ({{ outboundTrips().length }}) — اختر رحلة للمتابعة
+              </div>
+
+              @for (trip of outboundTrips(); track trip.tripId) {
+                @let isSelected = selectedOutboundTrip()?.tripId === trip.tripId;
+                <div
+                  class="cursor-pointer rounded-xl border p-4 transition-all duration-150"
+                  [class.border-blue-600]="isSelected"
+                  [class.bg-blue-50/40]="isSelected"
+                  [class.ring-2]="isSelected"
+                  [class.ring-blue-500/20]="isSelected"
+                  [class.border-slate-200]="!isSelected"
+                  [class.bg-white]="!isSelected"
+                  [class.hover:border-blue-300]="!isSelected"
+                  (click)="selectOutboundTrip(trip)"
+                >
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800">
+                          {{ trip.tripCode }}
+                        </span>
+                        <span class="text-sm font-bold text-slate-900">{{ trip.routeName }}</span>
+                        <nz-tag [nzColor]="fareClassLabels[trip.fareClass].color">
+                          {{ fareClassLabels[trip.fareClass].label }}
+                        </nz-tag>
+                        @if (trip.appliedSeasonLabel) {
+                          <nz-tag nzColor="orange">{{ trip.appliedSeasonLabel }}</nz-tag>
+                        }
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                        <span class="inline-flex items-center gap-1 font-bold text-blue-700">
+                          <nz-icon nzType="clock-circle" />
+                          <span>{{ trip.departureTime }} ← {{ trip.arrivalTime }}</span>
+                        </span>
+                        <span>{{ trip.fromStationName }} ← {{ trip.toStationName }}</span>
+                        <span>{{ trip.vehicleModelSnapshot || 'أتوبيس مكيف' }}</span>
+                        <nz-tag [nzColor]="trip.availableSeatsCount > 5 ? 'success' : 'warning'">
+                          {{ trip.availableSeatsCount }} مقعد متاح
+                        </nz-tag>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 sm:justify-end">
+                      <div class="text-left">
+                        <div class="text-lg font-extrabold text-emerald-700">
+                          {{ trip.effectiveSeatPrice | number : '1.0-2' }} ج.م
+                        </div>
+                        <div class="text-[11px] text-slate-400">للمقعد الواحد</div>
+                      </div>
+                      <nz-icon
+                        [nzType]="isSelected ? 'check-circle' : 'arrow-left'"
+                        class="text-xl"
+                        [class.text-blue-600]="isSelected"
+                        [class.text-slate-300]="!isSelected"
+                      />
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </nz-spin>
+
+      <div class="flex justify-end border-t border-slate-100 pt-4">
+        <button
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          type="button"
+          [disabled]="!selectedOutboundTrip()"
+          (click)="proceedToOutboundSeats()"
+        >
+          <span>متابعة لاختيار المقاعد</span>
+          <nz-icon nzType="arrow-left" />
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- STAGE 2: Outbound Seats & Passengers -->
+  @if (stage() === 'outbound-seats') {
+    <nz-spin [nzSpinning]="loadingOutboundSeatMap()">
+      @if (outboundSeatMap(); as seatMap) {
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Seat Map (5 cols) -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="m-0 text-base font-bold text-slate-800">اختر مقاعد الذهاب</h3>
+                  <p class="mt-0.5 mb-0 text-xs text-slate-500">
+                    {{ seatMap.fromStationName }} ← {{ seatMap.toStationName }} • {{ seatMap.departureTime }}
+                  </p>
+                </div>
+                <div class="text-left">
+                  <div class="text-sm font-extrabold text-blue-700">
+                    {{ outboundLiveTotal() | number : '1.0-2' }} ج.م
+                  </div>
+                  <div class="text-[11px] text-slate-400">
+                    {{ selectedOutboundSeats().length }} × {{ seatMap.unitSeatPrice | number : '1.0-2' }}
+                  </div>
+                </div>
+              </div>
+
+              <lib-seat-map
+                [totalSeats]="seatMap.totalSeats"
+                [seatLayout]="seatMap.seatLayout"
+                [occupiedSeats]="seatMap.occupiedSeatNumbers"
+                [selectedSeats]="selectedOutboundSeats()"
+                (selectedSeatsChange)="onOutboundSeatsChange($event)"
+              />
+            </div>
+          </div>
+
+          <!-- Passenger Data (7 cols) -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="m-0 text-base font-bold text-slate-800">بيانات الحاجز والركاب (الذهاب)</h3>
+                @if (outboundPassengers().length > 1) {
+                  <button nz-button nzType="dashed" nzSize="small" type="button" (click)="fillAllOutboundLikeFirst()">
+                    <nz-icon nzType="copy" />
+                    <span>تعبئة الكل مثل الأول</span>
+                  </button>
+                }
+              </div>
+
+              <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                <label class="mb-1.5 block text-xs font-bold text-slate-700">
+                  رقم هاتف الحاجز <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  nz-input
+                  type="tel"
+                  placeholder="01xxxxxxxxx"
+                  maxlength="11"
+                  [ngModel]="bookerPhone()"
+                  (ngModelChange)="bookerPhone.set($event)"
+                />
+                <div class="mt-1 text-[11px] text-slate-500">
+                  مطلوب للتواصل وإرسال تفاصيل التذكرة (يبدأ بـ 010 / 011 / 012 / 015)
+                </div>
+              </div>
+
+              @if (outboundPassengers().length === 0) {
+                <nz-alert
+                  nzType="info"
+                  nzShowIcon
+                  nzMessage="يرجى الضغط على المقاعد المتاحة في خريطة الأتوبيس لإدخال بيانات الركاب"
+                />
+              } @else {
+                <div class="space-y-3">
+                  @for (p of outboundPassengers(); track p.seatNumber; let i = $index) {
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      <div class="mb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">راكب #{{ i + 1 }}</span>
+                        <nz-tag nzColor="blue">مقعد {{ p.seatNumber }}</nz-tag>
+                      </div>
+
+                      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            الاسم الكامل <span class="text-rose-500">*</span>
+                          </label>
+                          <input
+                            nz-input
+                            placeholder="الاسم الثلاثي"
+                            [ngModel]="p.passengerName"
+                            (ngModelChange)="updateOutboundPassenger(i, 'passengerName', $event)"
+                          />
+                        </div>
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            رقم الهوية / الرقم القومي <span class="text-rose-500">*</span>
+                          </label>
+                          <input
+                            nz-input
+                            placeholder="14 رقم"
+                            [ngModel]="p.idNumber"
+                            (ngModelChange)="updateOutboundPassenger(i, 'idNumber', $event)"
+                          />
+                        </div>
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">الجوال (اختياري)</label>
+                          <input
+                            nz-input
+                            placeholder="01xxxxxxxxx"
+                            [ngModel]="p.phone"
+                            (ngModelChange)="updateOutboundPassenger(i, 'phone', $event)"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <button nz-button nzType="default" type="button" (click)="stage.set('search')">
+                  <nz-icon nzType="arrow-right" />
+                  <span>رجوع للبحث</span>
+                </button>
+                <button
+                  nz-button
+                  nzType="primary"
+                  nzSize="large"
+                  type="button"
+                  [disabled]="outboundPassengers().length === 0"
+                  (click)="continueFromOutboundSeats()"
+                >
+                  <span>
+                    {{ tripType() === tripBookingType.RoundTrip ? 'متابعة لرحلة العودة' : 'متابعة للدفع' }}
+                  </span>
+                  <nz-icon nzType="arrow-left" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </nz-spin>
+  }
+
+  <!-- STAGE 3: Return Search (Round-trip only) -->
+  @if (stage() === 'return-search') {
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="m-0 text-base font-bold text-slate-800">3. اختيار رحلة العودة</h3>
+          <p class="mt-0.5 mb-0 text-xs text-slate-500">
+            {{ selectedOutboundTrip()?.toStationName }} ← {{ selectedOutboundTrip()?.fromStationName }}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input
+            type="date"
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+            [min]="outboundDate()"
+            [ngModel]="returnDate()"
+            (ngModelChange)="returnDate.set($event)"
+          />
+          <button nz-button nzType="primary" type="button" [nzLoading]="searchingReturn()" (click)="searchReturnTrips()">
+            <nz-icon nzType="search" />
+            <span>تحديث البحث</span>
+          </button>
+        </div>
+      </div>
+
+      <nz-spin [nzSpinning]="searchingReturn()">
+        @if (returnSearched()) {
+          @if (returnTrips().length === 0) {
+            <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center space-y-2">
+              <nz-empty nzNotFoundContent="لا توجد رحلات عودة متاحة في هذا التاريخ — يمكنك تغيير تاريخ العودة أو الحجز كذهاب فقط" />
+            </div>
+          } @else {
+            <div class="space-y-3">
+              @for (trip of returnTrips(); track trip.tripId) {
+                @let isSelected = selectedReturnTrip()?.tripId === trip.tripId;
+                <div
+                  class="cursor-pointer rounded-xl border p-4 transition-all duration-150"
+                  [class.border-blue-600]="isSelected"
+                  [class.bg-blue-50/40]="isSelected"
+                  [class.ring-2]="isSelected"
+                  [class.ring-blue-500/20]="isSelected"
+                  [class.border-slate-200]="!isSelected"
+                  [class.hover:border-blue-300]="!isSelected"
+                  (click)="selectReturnTrip(trip)"
+                >
+                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800">
+                          {{ trip.tripCode }}
+                        </span>
+                        <span class="text-sm font-bold text-slate-900">{{ trip.routeName }}</span>
+                        <nz-tag [nzColor]="fareClassLabels[trip.fareClass].color">
+                          {{ fareClassLabels[trip.fareClass].label }}
+                        </nz-tag>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                        <span class="font-bold text-blue-700">{{ trip.departureTime }} ← {{ trip.arrivalTime }}</span>
+                        <span>{{ trip.fromStationName }} ← {{ trip.toStationName }}</span>
+                        <nz-tag [nzColor]="trip.availableSeatsCount > 5 ? 'success' : 'warning'">
+                          {{ trip.availableSeatsCount }} مقعد متاح
+                        </nz-tag>
+                      </div>
+                    </div>
+                    <div class="text-left">
+                      <div class="text-lg font-extrabold text-emerald-700">
+                        {{ trip.effectiveSeatPrice | number : '1.0-2' }} ج.م
+                      </div>
+                      <div class="text-[11px] text-slate-400">للمقعد الواحد</div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </nz-spin>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+        <button nz-button nzType="default" type="button" (click)="stage.set('outbound-seats')">
+          <nz-icon nzType="arrow-right" />
+          <span>رجوع لمقاعد الذهاب</span>
+        </button>
+        <button
+          nz-button
+          nzType="primary"
+          nzSize="large"
+          type="button"
+          [disabled]="!selectedReturnTrip()"
+          (click)="proceedToReturnSeats()"
+        >
+          <span>متابعة لاختيار مقاعد العودة</span>
+          <nz-icon nzType="arrow-left" />
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- STAGE 4: Return Seats (Round-trip only) -->
+  @if (stage() === 'return-seats') {
+    <nz-spin [nzSpinning]="loadingReturnSeatMap()">
+      @if (returnSeatMap(); as seatMap) {
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="m-0 text-base font-bold text-slate-800">اختر مقاعد العودة</h3>
+                  <p class="mt-0.5 mb-0 text-xs text-slate-500">
+                    {{ seatMap.fromStationName }} ← {{ seatMap.toStationName }} • {{ seatMap.departureTime }}
+                  </p>
+                </div>
+                <div class="text-left">
+                  <div class="text-sm font-extrabold text-blue-700">
+                    {{ returnLiveTotal() | number : '1.0-2' }} ج.م
+                  </div>
+                  <div class="text-[11px] text-slate-400">
+                    {{ selectedReturnSeats().length }} × {{ seatMap.unitSeatPrice | number : '1.0-2' }}
+                  </div>
+                </div>
+              </div>
+
+              <lib-seat-map
+                [totalSeats]="seatMap.totalSeats"
+                [seatLayout]="seatMap.seatLayout"
+                [occupiedSeats]="seatMap.occupiedSeatNumbers"
+                [selectedSeats]="selectedReturnSeats()"
+                (selectedSeatsChange)="onReturnSeatsChange($event)"
+              />
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="m-0 text-base font-bold text-slate-800">بيانات ركاب العودة</h3>
+                @if (returnPassengers().length > 1) {
+                  <button nz-button nzType="dashed" nzSize="small" type="button" (click)="fillAllReturnLikeFirst()">
+                    <nz-icon nzType="copy" />
+                    <span>تعبئة الكل مثل الأول</span>
+                  </button>
+                }
+              </div>
+
+              @if (returnPassengers().length === 0) {
+                <nz-alert
+                  nzType="info"
+                  nzShowIcon
+                  nzMessage="يرجى اختيار مقاعد العودة من خريطة الأتوبيس"
+                />
+              } @else {
+                <div class="space-y-3">
+                  @for (p of returnPassengers(); track p.seatNumber; let i = $index) {
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                      <div class="mb-3 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">راكب العودة #{{ i + 1 }}</span>
+                        <nz-tag nzColor="cyan">مقعد {{ p.seatNumber }}</nz-tag>
+                      </div>
+                      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            الاسم الكامل <span class="text-rose-500">*</span>
+                          </label>
+                          <input
+                            nz-input
+                            [ngModel]="p.passengerName"
+                            (ngModelChange)="updateReturnPassenger(i, 'passengerName', $event)"
+                          />
+                        </div>
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            رقم الهوية <span class="text-rose-500">*</span>
+                          </label>
+                          <input
+                            nz-input
+                            [ngModel]="p.idNumber"
+                            (ngModelChange)="updateReturnPassenger(i, 'idNumber', $event)"
+                          />
+                        </div>
+                        <div>
+                          <label class="mb-1 block text-xs text-slate-600">الجوال (اختياري)</label>
+                          <input
+                            nz-input
+                            [ngModel]="p.phone"
+                            (ngModelChange)="updateReturnPassenger(i, 'phone', $event)"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <button nz-button nzType="default" type="button" (click)="stage.set('return-search')">
+                  <nz-icon nzType="arrow-right" />
+                  <span>رجوع لرحلات العودة</span>
+                </button>
+                <button
+                  nz-button
+                  nzType="primary"
+                  nzSize="large"
+                  type="button"
+                  [disabled]="returnPassengers().length === 0"
+                  (click)="continueFromReturnSeats()"
+                >
+                  <span>متابعة للدفع</span>
+                  <nz-icon nzType="arrow-left" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </nz-spin>
+  }
+
+  <!-- STAGE 5: Payment -->
+  @if (stage() === 'payment') {
+    <nz-spin [nzSpinning]="loadingPreview()">
+      @if (pricePreview(); as preview) {
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Payment Method & Card Form (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+              <h3 class="m-0 text-base font-bold text-slate-800">اختر وسيلة الدفع</h3>
+
+              <div class="grid grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 transition-all"
+                  [class.border-blue-600]="paymentMethod() === paymentMethodEnum.Cash"
+                  [class.bg-blue-50]="paymentMethod() === paymentMethodEnum.Cash"
+                  [class.text-blue-700]="paymentMethod() === paymentMethodEnum.Cash"
+                  [class.border-slate-200]="paymentMethod() !== paymentMethodEnum.Cash"
+                  (click)="paymentMethod.set(paymentMethodEnum.Cash)"
+                >
+                  <nz-icon nzType="dollar" class="text-2xl" />
+                  <span class="text-sm font-bold">نقدي</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 transition-all"
+                  [class.border-blue-600]="paymentMethod() === paymentMethodEnum.Card"
+                  [class.bg-blue-50]="paymentMethod() === paymentMethodEnum.Card"
+                  [class.text-blue-700]="paymentMethod() === paymentMethodEnum.Card"
+                  [class.border-slate-200]="paymentMethod() !== paymentMethodEnum.Card"
+                  (click)="paymentMethod.set(paymentMethodEnum.Card)"
+                >
+                  <nz-icon nzType="credit-card" class="text-2xl" />
+                  <span class="text-sm font-bold">بطاقة</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 transition-all"
+                  [class.border-blue-600]="paymentMethod() === paymentMethodEnum.Wallet"
+                  [class.bg-blue-50]="paymentMethod() === paymentMethodEnum.Wallet"
+                  [class.text-blue-700]="paymentMethod() === paymentMethodEnum.Wallet"
+                  [class.border-slate-200]="paymentMethod() !== paymentMethodEnum.Wallet"
+                  (click)="paymentMethod.set(paymentMethodEnum.Wallet)"
+                >
+                  <nz-icon nzType="wallet" class="text-2xl" />
+                  <span class="text-sm font-bold">محفظة</span>
+                </button>
+              </div>
+
+              @if (paymentMethod() === paymentMethodEnum.Card) {
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                  <div class="text-xs font-bold text-slate-600">
+                    بيانات البطاقة (للتحقق فقط — يُحفظ آخر 4 أرقام فقط)
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs text-slate-600">رقم البطاقة</label>
+                    <input
+                      nz-input
+                      placeholder="4242 4242 4242 4242"
+                      maxlength="19"
+                      [ngModel]="cardNumber()"
+                      (ngModelChange)="cardNumber.set($event)"
+                    />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="mb-1 block text-xs text-slate-600">تاريخ الانتهاء (MM/YY)</label>
+                      <input
+                        nz-input
+                        placeholder="08/28"
+                        maxlength="5"
+                        [ngModel]="cardExpiry()"
+                        (ngModelChange)="cardExpiry.set($event)"
+                      />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-xs text-slate-600">رمز الأمان (CVV)</label>
+                      <input
+                        nz-input
+                        type="password"
+                        placeholder="123"
+                        maxlength="4"
+                        [ngModel]="cardCvv()"
+                        (ngModelChange)="cardCvv.set($event)"
+                      />
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Refund Policy Summary -->
+              <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-amber-900">
+                  <nz-icon nzType="safety-certificate" />
+                  <span>ملخص سياسة الإلغاء والاسترجاع</span>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs text-amber-800">
+                  <span class="rounded bg-white px-2.5 py-1 ring-1 ring-amber-200">
+                    خلال {{ preview.activeRefundPolicy.freeWindowMinutes }} دقيقة: استرجاع 100%
+                  </span>
+                  @for (tier of preview.activeRefundPolicy.tiers; track tier.id) {
+                    <span class="rounded bg-white px-2.5 py-1 ring-1 ring-amber-200">
+                      @if (tier.hoursBeforeDeparture > 0) {
+                        قبل {{ tier.hoursBeforeDeparture }} ساعة: {{ tier.refundPercent }}%
+                      } @else {
+                        بعد ذلك: {{ tier.refundPercent }}%
+                      }
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown & Confirm (5 cols) -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <h3 class="m-0 text-base font-bold text-slate-800">ملخص الفاتورة</h3>
+
+              <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between text-slate-600">
+                  <span>السعر الأساسي (ذهاب: {{ outboundPassengers().length }} مقعد)</span>
+                  <span class="font-semibold text-slate-800">
+                    {{ preview.outboundTotalPrice | number : '1.2-2' }} ج.م
+                  </span>
+                </div>
+
+                @if (preview.returnTotalPrice) {
+                  <div class="flex items-center justify-between text-slate-600">
+                    <span>رحلة العودة ({{ returnPassengers().length }} مقعد)</span>
+                    <span class="font-semibold text-slate-800">
+                      {{ preview.returnTotalPrice | number : '1.2-2' }} ج.م
+                    </span>
+                  </div>
+                }
+
+                <div class="flex items-center justify-between border-t border-slate-100 pt-2 text-slate-600">
+                  <span>إجمالي السعر الأساسي</span>
+                  <span class="font-bold text-slate-800">
+                    {{ preview.basePrice | number : '1.2-2' }} ج.م
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between text-slate-600">
+                  <span>رسوم الخدمة ({{ preview.serviceFeePercent }}%)</span>
+                  <span class="font-semibold text-slate-800">
+                    {{ preview.serviceFeeAmount | number : '1.2-2' }} ج.م
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-extrabold text-emerald-700">
+                  <span>الإجمالي المطلوب</span>
+                  <span>{{ preview.totalAmount | number : '1.2-2' }} ج.م</span>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-2">
+                <button
+                  *abpPermission="'Bookings.Pos.IssueTicket'"
+                  nz-button
+                  nzType="primary"
+                  nzSize="large"
+                  type="button"
+                  class="w-full"
+                  [nzLoading]="issuing()"
+                  (click)="issueTicket()"
+                >
+                  <nz-icon nzType="check-circle" />
+                  <span>إصدار التذكرة — {{ preview.totalAmount | number : '1.2-2' }} ج.م</span>
+                </button>
+
+                <button nz-button nzType="default" type="button" class="w-full" (click)="backFromPayment()">
+                  <nz-icon nzType="arrow-right" />
+                  <span>رجوع لتعديل المقاعد</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </nz-spin>
+  }
+
+  <!-- STAGE 6: Issued Ticket -->
+  @if (stage() === 'ticket' && issuedBooking(); as ticket) {
+    <div class="print-ticket-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+      <!-- Top Ticket Banner -->
+      <div class="flex flex-col gap-3 border-b border-dashed border-slate-300 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="text-xs font-semibold text-slate-400">رقم الحجز (PNR)</div>
+          <div class="mt-1 inline-flex items-center gap-3">
+            <span class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-mono text-2xl font-extrabold tracking-wider text-white">
+              {{ ticket.pnr }}
+            </span>
+            <nz-tag [nzColor]="ticket.tripType === tripBookingType.RoundTrip ? 'purple' : 'blue'">
+              {{ ticket.tripType === tripBookingType.RoundTrip ? 'ذهاب وعودة' : 'ذهاب فقط' }}
+            </nz-tag>
+            <nz-tag nzColor="success">مؤكد</nz-tag>
+          </div>
+        </div>
+
+        <div class="text-sm text-slate-600">
+          <div>هاتف الحاجز: <span class="font-bold text-slate-900">{{ ticket.bookerPhone }}</span></div>
+          <div>الراكب الرئيسي: <span class="font-bold text-slate-900">{{ ticket.primaryPassengerName }}</span></div>
+        </div>
+      </div>
+
+      <!-- Outbound Trip Card -->
+      <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-blue-900">رحلة الذهاب • {{ ticket.outboundRouteName }}</span>
+          <span class="font-mono text-xs font-bold text-blue-700">{{ ticket.outboundTripCode }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 sm:grid-cols-4">
+          <div><span class="text-slate-400">المحطات:</span> {{ ticket.outboundFromStationName }} ← {{ ticket.outboundToStationName }}</div>
+          <div><span class="text-slate-400">التاريخ:</span> {{ ticket.outboundTripDate }}</div>
+          <div><span class="text-slate-400">الوقت:</span> {{ ticket.outboundDepartureTime }} - {{ ticket.outboundArrivalTime || '--:--' }}</div>
+          <div><span class="text-slate-400">المقاعد:</span> <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Outbound) }}</span></div>
+        </div>
+        <div class="text-xs font-bold text-emerald-700">قيمة الذهاب: {{ ticket.outboundPrice | number : '1.2-2' }} ج.م</div>
+      </div>
+
+      <!-- Optional Return Trip Card -->
+      @if (ticket.returnTripId) {
+        <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-cyan-900">رحلة العودة • {{ ticket.returnRouteName }}</span>
+            <span class="font-mono text-xs font-bold text-cyan-700">{{ ticket.returnTripCode }}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 sm:grid-cols-4">
+            <div><span class="text-slate-400">المحطات:</span> {{ ticket.returnFromStationName }} ← {{ ticket.returnToStationName }}</div>
+            <div><span class="text-slate-400">التاريخ:</span> {{ ticket.returnTripDate }}</div>
+            <div><span class="text-slate-400">الوقت:</span> {{ ticket.returnDepartureTime }} - {{ ticket.returnArrivalTime || '--:--' }}</div>
+            <div><span class="text-slate-400">المقاعد:</span> <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Return) }}</span></div>
+          </div>
+          <div class="text-xs font-bold text-emerald-700">قيمة العودة: {{ ticket.returnPrice | number : '1.2-2' }} ج.م</div>
+        </div>
+      }
+
+      <!-- Passengers Table -->
+      <div>
+        <h4 class="mb-2 text-sm font-bold text-slate-700">كشف الركاب ({{ ticket.passengers.length }})</h4>
+        <div class="overflow-hidden rounded-lg border border-slate-200">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-50 text-slate-500">
+              <tr>
+                <th class="p-2.5">الرحلة</th>
+                <th class="p-2.5">المقعد</th>
+                <th class="p-2.5">اسم الراكب</th>
+                <th class="p-2.5">رقم الهوية</th>
+                <th class="p-2.5">السعر</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (p of ticket.passengers; track p.id) {
+                <tr>
+                  <td class="p-2.5">
+                    <nz-tag [nzColor]="p.legType === bookingLegType.Outbound ? 'blue' : 'cyan'">
+                      {{ p.legType === bookingLegType.Outbound ? 'ذهاب' : 'عودة' }}
+                    </nz-tag>
+                  </td>
+                  <td class="p-2.5 font-mono font-bold">{{ p.seatNumber }}</td>
+                  <td class="p-2.5 font-medium text-slate-800">{{ p.passengerName }}</td>
+                  <td class="p-2.5 font-mono">{{ p.idNumber }}</td>
+                  <td class="p-2.5 font-semibold">{{ p.seatPrice | number : '1.2-2' }} ج.م</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Total Paid & Payment Method -->
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-4">
+        <div class="text-xs text-slate-600">
+          <span>طريقة الدفع:</span>
+          <span class="mr-1 font-bold text-slate-900">{{ paymentMethodLabels[ticket.paymentMethod] }}</span>
+          @if (ticket.cardLast4) {
+            <span class="mr-1 font-mono text-slate-500">(**** {{ ticket.cardLast4 }})</span>
+          }
+          <span class="mx-2 text-slate-300">|</span>
+          <span>رسوم الخدمة ({{ ticket.serviceFeePercent }}%): {{ ticket.serviceFeeAmount | number : '1.2-2' }} ج.م</span>
+        </div>
+        <div class="text-lg font-extrabold text-emerald-700">
+          الإجمالي المدفوع: {{ ticket.totalAmount | number : '1.2-2' }} ج.م
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="no-print flex flex-wrap items-center justify-end gap-3 pt-2">
+        <button nz-button nzType="default" nzSize="large" type="button" (click)="printTicket()">
+          <nz-icon nzType="printer" />
+          <span>طباعة التذكرة</span>
+        </button>
+        <button nz-button nzType="primary" nzSize="large" type="button" (click)="resetWizard()">
+          <nz-icon nzType="plus" />
+          <span>حجز جديد</span>
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\modules\TransFlow.Fleet\src\TransFlow.Fleet.HttpApi.Client\TransFlow.Fleet.HttpApi.Client.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.HttpApi.Client\TransFlow.Operations.HttpApi.Client.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.HttpApi.Client\TransFlow.Pricing.HttpApi.Client.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Bookings\src\TransFlow.Bookings.HttpApi.Client\TransFlow.Bookings.HttpApi.Client.csproj" />
   </ItemGroup>
 
   <ItemGroup>

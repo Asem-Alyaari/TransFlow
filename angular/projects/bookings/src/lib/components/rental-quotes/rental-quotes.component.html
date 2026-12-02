@@ -1,0 +1,345 @@
+<div class="space-y-5" dir="rtl">
+  <!-- Header -->
+  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div class="h-1.5 w-full bg-gradient-to-l from-amber-500 via-orange-500 to-rose-400"></div>
+    <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <div
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100"
+        >
+          <nz-icon nzType="car" class="text-2xl" />
+        </div>
+        <div>
+          <h2 class="m-0 text-xl font-bold text-slate-900">طلبات الإيجار وعروض الأسعار</h2>
+          <p class="mt-1 mb-0 text-sm text-slate-500">
+            استعراض طلبات تأجير الأتوبيسات السياحية والمؤسسية، مسارات الرحلات، وتقديم عروض الأسعار
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <nz-select
+          class="w-48"
+          nzAllowClear
+          nzPlaceHolder="الكل"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="onStatusFilterChange($event)"
+        >
+          @for (opt of statusOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+          }
+        </nz-select>
+      </div>
+    </div>
+  </div>
+
+  <!-- RFQ Cards Grid -->
+  <nz-spin [nzSpinning]="loading()">
+    @if (requests().length === 0) {
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+        <nz-empty nzNotFoundContent="لا توجد طلبات إيجار مطابقة للتصفية الحالية" />
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @for (req of requests(); track req.id) {
+          @let latestQuote = getLatestQuote(req);
+          <div
+            class="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md flex flex-col justify-between gap-4"
+            (click)="openDetailsModal(req)"
+          >
+            <div class="space-y-3">
+              <!-- Top badges -->
+              <div class="flex items-start justify-between gap-2">
+                <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
+                  {{ req.requestCode }}
+                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <nz-tag [nzColor]="rfqStatusMeta[req.status].color">
+                    {{ rfqStatusMeta[req.status].label }}
+                  </nz-tag>
+                  @if (latestQuote) {
+                    <nz-tag [nzColor]="quoteStatusMeta[latestQuote.status].color">
+                      عرضنا: {{ quoteStatusMeta[latestQuote.status].label }}
+                    </nz-tag>
+                  }
+                </div>
+              </div>
+
+              <!-- Customer & Purpose -->
+              <div>
+                <h3 class="m-0 text-base font-bold text-slate-900 group-hover:text-blue-700">
+                  {{ req.customerName }}
+                </h3>
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <span class="font-medium text-slate-700">{{ purposeLabels[req.purpose] }}</span>
+                  <span>•</span>
+                  <span>{{ busTypeLabels[req.busType] }}</span>
+                </div>
+              </div>
+
+              <!-- Metrics -->
+              <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+                <div class="flex items-center gap-1.5 text-slate-600">
+                  <nz-icon nzType="team" class="text-slate-400" />
+                  <span>{{ req.passengerCount }} راكب</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-slate-600">
+                  <nz-icon nzType="calendar" class="text-slate-400" />
+                  <span>{{ req.startDate }} ({{ req.durationDays }} يوم)</span>
+                </div>
+                <div class="col-span-2 flex items-center gap-1.5 text-slate-600">
+                  <nz-icon nzType="environment" class="text-slate-400" />
+                  <span class="truncate">{{ req.startPointName }} ← {{ req.endPointName }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Budget & Quote count -->
+            <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+              <div>
+                <span class="text-slate-400">الميزانية المتوقعة:</span>
+                <div class="font-bold text-emerald-700">
+                  {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }} ج.م
+                </div>
+              </div>
+              <span class="font-semibold text-blue-600 group-hover:underline">عرض التفاصيل ←</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </nz-spin>
+</div>
+
+<!-- RFQ Details Modal -->
+<nz-modal
+  [nzVisible]="isDetailsModalOpen()"
+  (nzVisibleChange)="isDetailsModalOpen.set($event)"
+  [nzWidth]="720"
+  [nzTitle]="selectedRequest() ? 'تفاصيل طلب الإيجار — ' + selectedRequest()!.requestCode : 'تفاصيل الطلب'"
+  [nzFooter]="detailsFooter"
+  (nzOnCancel)="closeDetailsModal()"
+>
+  <ng-container *nzModalContent>
+    @if (selectedRequest(); as req) {
+      <div class="space-y-5" dir="rtl">
+        <!-- Customer & Status -->
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div>
+            <div class="text-base font-bold text-slate-900">{{ req.customerName }}</div>
+            @if (req.customerPhone) {
+              <div class="mt-0.5 font-mono text-xs text-slate-500">{{ req.customerPhone }}</div>
+            }
+          </div>
+          <nz-tag [nzColor]="rfqStatusMeta[req.status].color">
+            {{ rfqStatusMeta[req.status].label }}
+          </nz-tag>
+        </div>
+
+        <!-- Specifications Grid -->
+        <div class="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">الغرض من الرحلة</div>
+            <div class="mt-1 font-bold text-slate-800">{{ purposeLabels[req.purpose] }}</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">نوع الأتوبيس المطلوب</div>
+            <div class="mt-1 font-bold text-slate-800">{{ busTypeLabels[req.busType] }}</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">عدد الركاب</div>
+            <div class="mt-1 font-bold text-slate-800">{{ req.passengerCount }} راكب</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">تاريخ الانطلاق والوقت</div>
+            <div class="mt-1 font-bold text-slate-800">{{ req.startDate }} • {{ req.startTime }}</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">المدة</div>
+            <div class="mt-1 font-bold text-slate-800">{{ req.durationDays }} يوم</div>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-slate-400">نطاق الميزانية</div>
+            <div class="mt-1 font-bold text-emerald-700">
+              {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }} ج.م
+            </div>
+          </div>
+        </div>
+
+        <!-- Tour Route Timeline -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+          <h4 class="m-0 text-sm font-bold text-slate-800">مسار الرحلة ونقاط التوقف</h4>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center gap-2 font-bold text-emerald-700">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+              <span>نقطة الانطلاق: {{ req.startPointName }}</span>
+            </div>
+            @for (stop of req.stopPoints; track stop.id) {
+              <div class="mr-1 flex items-center gap-2 border-r-2 border-slate-200 pr-3 text-slate-700">
+                <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                  توقف {{ stop.stopOrder }}
+                </span>
+                <span class="font-medium">{{ stop.name }}</span>
+                <span class="text-slate-400">({{ stop.durationMinutes }} دقيقة)</span>
+              </div>
+            }
+            <div class="flex items-center gap-2 font-bold text-blue-700">
+              <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+              <span>نقطة الوصول النهائية: {{ req.endPointName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submitted Quotes -->
+        @if (req.quotes.length > 0) {
+          <div class="space-y-2">
+            <h4 class="m-0 text-sm font-bold text-slate-800">العروض المقدمة ({{ req.quotes.length }})</h4>
+            @for (quote of req.quotes; track quote.id) {
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold text-slate-900">
+                    {{ quote.vehicleModelSnapshot }} ({{ quote.vehiclePlateSnapshot }})
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-emerald-700">
+                      {{ quote.totalPrice | number : '1.2-2' }} ج.م
+                    </span>
+                    <nz-tag [nzColor]="quoteStatusMeta[quote.status].color">
+                      {{ quoteStatusMeta[quote.status].label }}
+                    </nz-tag>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  @for (svc of quote.includedServices; track svc) {
+                    <nz-tag nzColor="blue" class="m-0 text-[11px]">{{ svc }}</nz-tag>
+                  }
+                </div>
+                @if (quote.validUntil || quote.notes) {
+                  <div class="text-slate-500">
+                    @if (quote.validUntil) {
+                      <span>صالح حتى: {{ quote.validUntil }}</span>
+                    }
+                    @if (quote.notes) {
+                      <span class="mr-2">• {{ quote.notes }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </ng-container>
+
+  <ng-template #detailsFooter>
+    <div class="flex items-center justify-end gap-2">
+      <button nz-button nzType="default" type="button" (click)="closeDetailsModal()">
+        <span>إغلاق</span>
+      </button>
+      @if (selectedRequest(); as req) {
+        @if (canSubmitQuote(req)) {
+          <button
+            *abpPermission="'Bookings.Quotes.SubmitQuote'"
+            nz-button
+            nzType="primary"
+            type="button"
+            (click)="openSubmitQuoteModal()"
+          >
+            <nz-icon nzType="plus" />
+            <span>تقديم عرض سعر</span>
+          </button>
+        }
+      }
+    </div>
+  </ng-template>
+</nz-modal>
+
+<!-- Submit Quote Modal -->
+<nz-modal
+  [nzVisible]="isSubmitModalOpen()"
+  (nzVisibleChange)="isSubmitModalOpen.set($event)"
+  [nzWidth]="560"
+  nzTitle="تقديم عرض سعر جديد"
+  [nzOkLoading]="submittingQuote()"
+  nzOkText="إرسال عرض السعر"
+  nzCancelText="إلغاء"
+  (nzOnCancel)="isSubmitModalOpen.set(false)"
+  (nzOnOk)="submitQuote()"
+>
+  <ng-container *nzModalContent>
+    <div class="space-y-4" dir="rtl">
+      <div>
+        <label class="mb-1.5 block text-xs font-bold text-slate-700">
+          المركبة المخصصة <span class="text-rose-500">*</span>
+        </label>
+        <nz-select
+          class="w-full"
+          nzShowSearch
+          nzPlaceHolder="اختر مركبة نشطة من الأسطول..."
+          [ngModel]="quoteVehicleId()"
+          (ngModelChange)="quoteVehicleId.set($event)"
+        >
+          @for (v of vehiclesLookup(); track v.id) {
+            <nz-option
+              [nzValue]="v.id"
+              [nzLabel]="v.type + ' — لوحة: ' + v.plateNumber + ' (' + v.capacity + ' مقعد)'"
+            />
+          }
+        </nz-select>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-xs font-bold text-slate-700">
+            السعر الإجمالي (ج.م) <span class="text-rose-500">*</span>
+          </label>
+          <nz-input-number
+            class="w-full"
+            [nzMin]="0"
+            [nzStep]="100"
+            [ngModel]="quoteTotalPrice()"
+            (ngModelChange)="quoteTotalPrice.set($event ?? 0)"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1.5 block text-xs font-bold text-slate-700">صالح حتى تاريخ</label>
+          <input
+            type="date"
+            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+            [ngModel]="quoteValidUntil()"
+            (ngModelChange)="quoteValidUntil.set($event)"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-xs font-bold text-slate-700">الخدمات المشمولة في العرض</label>
+        <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
+          @for (svc of availableServices; track svc) {
+            <label
+              nz-checkbox
+              [ngModel]="isServiceChecked(svc)"
+              (ngModelChange)="toggleService(svc, $event)"
+            >
+              {{ svc }}
+            </label>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs font-bold text-slate-700">ملاحظات إضافية</label>
+        <textarea
+          nz-input
+          rows="3"
+          maxlength="1000"
+          placeholder="أي تفاصيل أو شروط خاصة بالعرض..."
+          [ngModel]="quoteNotes()"
+          (ngModelChange)="quoteNotes.set($event)"
+        ></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

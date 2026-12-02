@@ -27,6 +27,9 @@ export const environment = {
     Pricing: {
       rootNamespace: 'TransFlow.Pricing',
     },
+    Bookings: {
+      rootNamespace: 'TransFlow.Bookings',
+    },
     default: {
       url: 'https://localhost:44357',
       rootNamespace: 'TransFlow',

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>TransFlow.Bookings</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Mapperly" Version="10.6.0" />
+    <PackageReference Include="Volo.Abp.Ddd.Application" Version="10.6.0" />
+    <ProjectReference Include="..\TransFlow.Bookings.Application.Contracts\TransFlow.Bookings.Application.Contracts.csproj" />
+    <ProjectReference Include="..\TransFlow.Bookings.Domain\TransFlow.Bookings.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

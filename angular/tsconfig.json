@@ -35,6 +35,12 @@
       ],
       "@trans-flow/pricing/config": [
         "./projects/pricing/config/src/public-api.ts"
+      ],
+      "@trans-flow/bookings": [
+        "./projects/bookings/src/public-api.ts"
+      ],
+      "@trans-flow/bookings/config": [
+        "./projects/bookings/config/src/public-api.ts"
       ]
     },
     "useDefineForClassFields": false
