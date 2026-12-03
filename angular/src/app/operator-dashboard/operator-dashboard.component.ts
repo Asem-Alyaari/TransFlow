@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LocalizationPipe, LocalizationService } from '@abp/ng.core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -25,17 +26,17 @@ import {
 import { OperatorDashboardService } from './services/operator-dashboard.service';
 
 interface TripStatusMeta {
-  label: string;
+  labelKey: string;
   color: string;
   icon: string;
   spin?: boolean;
 }
 
 const STATUS_MAP: Record<TripStatus, TripStatusMeta> = {
-  [TripStatus.Completed]: { label: 'مكتملة', color: 'green', icon: 'check-circle' },
-  [TripStatus.Running]: { label: 'جارية', color: 'blue', icon: 'sync', spin: true },
-  [TripStatus.Scheduled]: { label: 'مجدولة', color: 'orange', icon: 'clock-circle' },
-  [TripStatus.Cancelled]: { label: 'ملغاة', color: 'red', icon: 'close-circle' },
+  [TripStatus.Completed]: { labelKey: '::Dashboard:TripStatus.2', color: 'green', icon: 'check-circle' },
+  [TripStatus.Running]: { labelKey: '::Dashboard:TripStatus.1', color: 'blue', icon: 'sync', spin: true },
+  [TripStatus.Scheduled]: { labelKey: '::Dashboard:TripStatus.0', color: 'orange', icon: 'clock-circle' },
+  [TripStatus.Cancelled]: { labelKey: '::Dashboard:TripStatus.3', color: 'red', icon: 'close-circle' },
 };
 
 @Component({
@@ -44,6 +45,7 @@ const STATUS_MAP: Record<TripStatus, TripStatusMeta> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
+    LocalizationPipe,
     NzAlertModule,
     NzBadgeModule,
     NzCardModule,
@@ -58,6 +60,7 @@ const STATUS_MAP: Record<TripStatus, TripStatusMeta> = {
 })
 export class OperatorDashboardComponent implements OnInit {
   private readonly dashboardService = inject(OperatorDashboardService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly selectedDate = signal<string>(this.formatTodayDate());
@@ -66,7 +69,10 @@ export class OperatorDashboardComponent implements OnInit {
 
   readonly lowOccupancyBannerTitle = computed(() => {
     const trips = this.dashboard()?.lowOccupancyTrips ?? [];
-    return `تنبيه: يوجد ${trips.length} ${trips.length === 1 ? 'رحلة' : 'رحلات'} اليوم بنسبة إشغال أقل من 40%`;
+    if (trips.length === 1) {
+      return this.localization.instant('::Dashboard:LowOccupancyBannerSingle');
+    }
+    return this.localization.instant('::Dashboard:LowOccupancyBannerMultiple', String(trips.length));
   });
 
   readonly lowOccupancyBannerDescription = computed(() => {
@@ -118,7 +124,7 @@ export class OperatorDashboardComponent implements OnInit {
     icon: string;
     iconClass: string;
     badgeColor: string;
-    badgeLabel: string;
+    badgeLabelKey: string;
   } {
     switch (notification.severity) {
       case 'error':
@@ -127,7 +133,7 @@ export class OperatorDashboardComponent implements OnInit {
           icon: 'close-circle',
           iconClass: 'text-red-600',
           badgeColor: 'red',
-          badgeLabel: 'حرج',
+          badgeLabelKey: '::Dashboard:SeverityCritical',
         };
       case 'warning':
         return {
@@ -135,7 +141,7 @@ export class OperatorDashboardComponent implements OnInit {
           icon: 'warning',
           iconClass: 'text-amber-600',
           badgeColor: 'orange',
-          badgeLabel: 'تنبيه',
+          badgeLabelKey: '::Dashboard:SeverityWarning',
         };
       default:
         return {
@@ -143,7 +149,7 @@ export class OperatorDashboardComponent implements OnInit {
           icon: 'info-circle',
           iconClass: 'text-blue-600',
           badgeColor: 'blue',
-          badgeLabel: 'معلومة',
+          badgeLabelKey: '::Dashboard:SeverityInfo',
         };
     }
   }

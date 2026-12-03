@@ -12,13 +12,6 @@ export function configureRoutes() {
   const routesService = inject(RoutesService);
   routesService.add([
     {
-      path: '/operator',
-      name: eOperationsRouteNames.Operator,
-      iconClass: 'fas fa-bus',
-      layout: eLayoutType.application,
-      order: 2,
-    },
-    {
       path: '/operator/stations',
       name: eOperationsRouteNames.Stations,
       parentName: '::Menu:OperationsGroup',

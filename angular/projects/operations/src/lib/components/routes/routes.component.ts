@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -40,6 +40,7 @@ import { StationFormModalComponent } from '../stations/station-form-modal.compon
   imports: [
     FormsModule,
     ReactiveFormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzButtonModule,
     NzTagModule,
@@ -62,7 +63,12 @@ export class RoutesComponent implements OnInit {
   private readonly routeService = inject(RouteService);
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  get drawerPlacement(): 'left' | 'right' {
+    return this.localization.currentLang?.startsWith('ar') ? 'left' : 'right';
+  }
 
   readonly routes = signal<RouteCardDto[]>([]);
   readonly stations = signal<StationLookupDto[]>([]);
@@ -167,7 +173,11 @@ export class RoutesComponent implements OnInit {
       next: updated => {
         this.selectedRoute.set(updated);
         this.togglingActive.set(false);
-        this.message.success(updated.isActive ? 'تم تفعيل الخط بنجاح' : 'تم إلغاء تفعيل الخط');
+        this.message.success(
+          this.localization.instant(
+            updated.isActive ? 'Operations::Routes:ActivatedSuccess' : 'Operations::Routes:DeactivatedSuccess',
+          ),
+        );
         this.loadRoutes();
         this.cdr.markForCheck();
       },
@@ -233,11 +243,13 @@ export class RoutesComponent implements OnInit {
     } else if (this.wizardStep() === 1) {
       const stops = this.wizardStops();
       if (stops.length < 2) {
-        this.message.warning('يجب إضافة محطتي توقف على الأقل');
+        this.message.warning(this.localization.instant('Operations::Routes:MinStopsWarning'));
         return;
       }
       if (stops.some(s => !s.stationId)) {
-        this.message.warning('يرجى اختيار المحطة لجميع نقاط التوقف');
+        this.message.warning(
+          this.localization.instant('Operations::Routes:SelectAllStationsWarning'),
+        );
         return;
       }
       this.wizardStep.set(2);
@@ -306,7 +318,7 @@ export class RoutesComponent implements OnInit {
       next: () => {
         this.isSaving.set(false);
         this.isWizardOpen.set(false);
-        this.message.success('تم إنشاء خط السير بنجاح');
+        this.message.success(this.localization.instant('Operations::Routes:CreatedSuccess'));
         this.loadRoutes();
         this.cdr.markForCheck();
       },
@@ -319,7 +331,7 @@ export class RoutesComponent implements OnInit {
 
   getStationLabel(stationId: string): string {
     const st = this.stations().find(s => s.id === stationId);
-    return st ? `${st.name} (${st.city})` : 'غير محدد';
+    return st ? `${st.name} (${st.city})` : this.localization.instant('Operations::NotSpecified');
   }
 
   openQuickAddStation(stopIndex: number): void {
@@ -350,7 +362,7 @@ export class RoutesComponent implements OnInit {
         this.updateStopField(targetIdx, 'stationId', created.id);
       }
     } else {
-      this.message.info('تم حفظ المحطة كغير نشطة ولن تظهر في قائمة الاختيار حتى يتم تفعيلها');
+      this.message.info(this.localization.instant('Operations::Routes:InactiveStationInfo'));
     }
 
     this.quickAddStopIndex.set(null);

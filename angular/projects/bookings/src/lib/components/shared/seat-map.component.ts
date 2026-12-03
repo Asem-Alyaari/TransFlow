@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { LocalizationPipe } from '@abp/ng.core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
 export interface SeatCell {
@@ -17,7 +18,7 @@ export interface SeatRow {
   selector: 'lib-seat-map',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NzIconModule],
+  imports: [LocalizationPipe, NzIconModule],
   templateUrl: './seat-map.component.html',
 })
 export class SeatMapComponent {

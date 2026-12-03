@@ -5,6 +5,7 @@ export const appRoutes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    canActivate: [authGuard],
     loadChildren: () => import('./home/home.routes').then(m => m.homeRoutes),
   },
   {

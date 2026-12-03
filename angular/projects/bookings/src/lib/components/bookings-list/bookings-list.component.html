@@ -1,38 +1,28 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header -->
   <div
-    class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
-    <div class="h-1.5 w-full bg-gradient-to-l from-indigo-600 via-blue-500 to-cyan-400"></div>
-    <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-4">
-        <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100"
-        >
-          <nz-icon nzType="file-text" class="text-2xl" />
-        </div>
-        <div>
-          <h2 class="m-0 text-xl font-bold text-slate-900">التذاكر والحجوزات</h2>
-          <p class="mt-1 mb-0 text-sm text-slate-500">
-            البحث برقم الحجز PNR أو الراكب، عرض التذاكر، تعديل المقاعد والرحلات، والإلغاء والاسترجاع
-          </p>
-        </div>
-      </div>
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Bookings::Bookings:Title' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Bookings::Bookings:Subtitle' | abpLocalization }}
+      </p>
     </div>
   </div>
 
   <!-- Table Card -->
-  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
     <!-- Filter Toolbar -->
-    <div
-      class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-sm">
           <input
             nz-input
             type="text"
-            placeholder="بحث برقم PNR أو اسم الراكب..."
+            [placeholder]="'Bookings::Bookings:SearchPlaceholder' | abpLocalization"
             [value]="filter()"
             (input)="onSearchChange($any($event.target).value)"
           />
@@ -44,137 +34,136 @@
         <nz-select
           class="w-full sm:w-52"
           nzAllowClear
-          nzPlaceHolder="كل الحالات"
+          [nzPlaceHolder]="'Bookings::Bookings:AllStatuses' | abpLocalization"
           [ngModel]="selectedStatus()"
           (ngModelChange)="onStatusFilterChange($event)"
         >
           @for (opt of statusOptions; track opt.value) {
-            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
           }
         </nz-select>
       </div>
 
-      <span
-        class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600"
-      >
-        إجمالي الحجوزات: {{ totalCount() }}
+      <span class="text-xs font-medium text-slate-500">
+        {{ 'Bookings::Bookings:TotalBookings' | abpLocalization: totalCount().toString() }}
       </span>
     </div>
 
-    <div class="p-4 sm:p-5">
-      <nz-table
-        #bookingsTable
-        nzShowSizeChanger
-        [nzData]="bookings()"
-        [nzFrontPagination]="false"
-        [nzLoading]="loading()"
-        [nzTotal]="totalCount()"
-        [nzPageIndex]="pageIndex()"
-        [nzPageSize]="pageSize()"
-        (nzQueryParams)="onQueryParamsChange($event)"
-      >
-        <thead>
-          <tr>
-            <th nzColumnKey="pnr" [nzSortFn]="true">PNR</th>
-            <th nzColumnKey="primaryPassengerName" [nzSortFn]="true">الراكب</th>
-            <th>الهاتف</th>
-            <th>تفاصيل الرحلة</th>
-            <th>المقاعد</th>
-            <th nzColumnKey="totalAmount" [nzSortFn]="true">المبلغ</th>
-            <th nzColumnKey="status" [nzSortFn]="true">الحالة</th>
-            <th nzColumnKey="creationTime" [nzSortFn]="true">التاريخ</th>
-            <th class="w-36 text-center">الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of bookingsTable.data; track item.id) {
-            <tr class="hover:bg-slate-50/70">
-              <td>
-                <code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-800">
-                  {{ item.pnr }}
-                </code>
-              </td>
-              <td class="font-medium text-slate-800">{{ item.primaryPassengerName }}</td>
-              <td class="font-mono text-xs text-slate-600">{{ item.bookerPhone }}</td>
-              <td>
-                <div class="text-xs font-bold text-slate-800">{{ item.outboundRouteName }}</div>
-                <div class="text-[11px] text-slate-500">
-                  {{ item.outboundFromStationName }} ← {{ item.outboundToStationName }} •
-                  {{ item.outboundTripDate }} {{ item.outboundDepartureTime }}
+    <nz-table
+      #bookingsTable
+      nzShowSizeChanger
+      [nzData]="bookings()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="pnr" [nzSortFn]="true">{{ 'Bookings::Bookings:ColPnr' | abpLocalization }}</th>
+          <th nzColumnKey="primaryPassengerName" [nzSortFn]="true">
+            {{ 'Bookings::Bookings:ColPassenger' | abpLocalization }}
+          </th>
+          <th>{{ 'Bookings::Bookings:ColPhone' | abpLocalization }}</th>
+          <th>{{ 'Bookings::Bookings:ColTripDetails' | abpLocalization }}</th>
+          <th>{{ 'Bookings::Bookings:ColSeats' | abpLocalization }}</th>
+          <th nzColumnKey="totalAmount" [nzSortFn]="true">{{ 'Bookings::Bookings:ColAmount' | abpLocalization }}</th>
+          <th nzColumnKey="status" [nzSortFn]="true">{{ 'Bookings::Bookings:ColStatus' | abpLocalization }}</th>
+          <th nzColumnKey="creationTime" [nzSortFn]="true">{{ 'Bookings::Bookings:ColDate' | abpLocalization }}</th>
+          <th class="w-36 text-center">{{ 'Bookings::Bookings:ColActions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of bookingsTable.data; track item.id) {
+          <tr class="hover:bg-slate-50/70">
+            <td>
+              <code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-800">
+                {{ item.pnr }}
+              </code>
+            </td>
+            <td class="font-medium text-slate-800">{{ item.primaryPassengerName }}</td>
+            <td class="font-mono text-xs text-slate-600">{{ item.bookerPhone }}</td>
+            <td>
+              <div class="text-xs font-bold text-slate-800">{{ item.outboundRouteName }}</div>
+              <div class="text-[11px] text-slate-500">
+                {{ item.outboundFromStationName }} ← {{ item.outboundToStationName }} •
+                {{ item.outboundTripDate }} {{ item.outboundDepartureTime }}
+              </div>
+              @if (item.returnTripCode) {
+                <div class="text-[11px] text-cyan-700">
+                  {{ 'Bookings::Bookings:ReturnPrefix' | abpLocalization }}
+                  {{ item.returnTripDate }} {{ item.returnDepartureTime }}
                 </div>
-                @if (item.returnTripCode) {
-                  <div class="text-[11px] text-cyan-700">
-                    عودة: {{ item.returnTripDate }} {{ item.returnDepartureTime }}
-                  </div>
+              }
+            </td>
+            <td>
+              <div class="flex flex-wrap gap-1">
+                @for (seat of item.seatNumbers; track seat) {
+                  <nz-tag nzColor="blue" class="m-0 font-mono text-xs">{{ seat }}</nz-tag>
                 }
-              </td>
-              <td>
-                <div class="flex flex-wrap gap-1">
-                  @for (seat of item.seatNumbers; track seat) {
-                    <nz-tag nzColor="blue" class="m-0 font-mono text-xs">{{ seat }}</nz-tag>
-                  }
-                </div>
-              </td>
-              <td class="font-bold text-emerald-700">
-                {{ item.totalAmount | number : '1.2-2' }} ج.م
-              </td>
-              <td>
-                <nz-tag [nzColor]="statusMeta[item.status].color">
-                  {{ statusMeta[item.status].label }}
-                </nz-tag>
-              </td>
-              <td class="text-xs text-slate-500">
-                {{ item.creationTime | date : 'yyyy-MM-dd HH:mm' }}
-              </td>
-              <td class="text-center">
-                <div class="inline-flex items-center gap-1">
-                  <button
-                    nz-button
-                    nzType="text"
-                    nzSize="small"
-                    type="button"
-                    nz-tooltip
-                    nzTooltipTitle="عرض التفاصيل"
-                    (click)="openDetailDrawer(item)"
-                  >
-                    <nz-icon nzType="eye" />
-                  </button>
+              </div>
+            </td>
+            <td class="font-bold text-emerald-700">
+              {{ item.totalAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+            </td>
+            <td>
+              <nz-tag [nzColor]="statusMeta[item.status].color">
+                {{ statusMeta[item.status].labelKey | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-xs text-slate-500">
+              {{ item.creationTime | date : 'yyyy-MM-dd HH:mm' }}
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Bookings::Bookings:ViewDetails' | abpLocalization"
+                  (click)="openDetailDrawer(item)"
+                >
+                  <nz-icon nzType="eye" />
+                </button>
 
-                  <button
-                    *abpPermission="'Bookings.Tickets.Modify'"
-                    nz-button
-                    nzType="text"
-                    nzSize="small"
-                    type="button"
-                    nz-tooltip
-                    nzTooltipTitle="تعديل الحجز"
-                    [disabled]="!canCancelOrModify(item)"
-                    (click)="openModifyModal(item)"
-                  >
-                    <nz-icon nzType="swap" />
-                  </button>
+                <button
+                  *abpPermission="'Bookings.Tickets.Modify'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Bookings::Bookings:ModifyBooking' | abpLocalization"
+                  [disabled]="!canCancelOrModify(item)"
+                  (click)="openModifyModal(item)"
+                >
+                  <nz-icon nzType="swap" />
+                </button>
 
-                  <button
-                    *abpPermission="'Bookings.Tickets.Cancel'"
-                    nz-button
-                    nzType="text"
-                    nzDanger
-                    nzSize="small"
-                    type="button"
-                    nz-tooltip
-                    nzTooltipTitle="إلغاء واسترجاع"
-                    [disabled]="!canCancelOrModify(item)"
-                    (click)="openCancelModal(item)"
-                  >
-                    <nz-icon nzType="close-circle" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </nz-table>
-    </div>
+                <button
+                  *abpPermission="'Bookings.Tickets.Cancel'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Bookings::Bookings:CancelAndRefund' | abpLocalization"
+                  [disabled]="!canCancelOrModify(item)"
+                  (click)="openCancelModal(item)"
+                >
+                  <nz-icon nzType="close-circle" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
   </div>
 </div>
 
@@ -182,49 +171,64 @@
 <nz-drawer
   [nzVisible]="isDrawerOpen()"
   [nzWidth]="620"
-  nzTitle="تفاصيل التذكرة والحجز"
+  [nzPlacement]="drawerPlacement"
+  [nzTitle]="'Bookings::Bookings:DrawerTitle' | abpLocalization"
   (nzOnClose)="closeDetailDrawer()"
 >
   <ng-container *nzDrawerContent>
     <nz-spin [nzSpinning]="loadingDetail()">
       @if (selectedDetail(); as detail) {
-        <div class="space-y-5" dir="rtl">
+        <div class="space-y-5">
           <!-- Header summary -->
           <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div>
-              <div class="text-xs text-slate-400">رقم الحجز</div>
+              <div class="text-xs text-slate-400">{{ 'Bookings::Bookings:BookingNumber' | abpLocalization }}</div>
               <div class="mt-1 flex items-center gap-2">
                 <code class="rounded bg-slate-900 px-2.5 py-1 font-mono text-base font-bold text-white">
                   {{ detail.pnr }}
                 </code>
                 <nz-tag [nzColor]="statusMeta[detail.status].color">
-                  {{ statusMeta[detail.status].label }}
+                  {{ statusMeta[detail.status].labelKey | abpLocalization }}
                 </nz-tag>
                 <nz-tag [nzColor]="detail.tripType === tripBookingType.RoundTrip ? 'purple' : 'blue'">
-                  {{ detail.tripType === tripBookingType.RoundTrip ? 'ذهاب وعودة' : 'ذهاب فقط' }}
+                  {{
+                    (detail.tripType === tripBookingType.RoundTrip
+                      ? 'Bookings::Enum:TripBookingType.1'
+                      : 'Bookings::Enum:TripBookingType.0') | abpLocalization
+                  }}
                 </nz-tag>
               </div>
             </div>
-            <div class="text-left text-xs text-slate-600">
-              <div>الحاجز: <span class="font-bold text-slate-900">{{ detail.primaryPassengerName }}</span></div>
-              <div>الهاتف: <span class="font-mono font-bold">{{ detail.bookerPhone }}</span></div>
-              <div>عدد التعديلات: <span class="font-bold">{{ detail.modificationCount }}</span></div>
+            <div class="text-end text-xs text-slate-600">
+              <div>
+                {{ 'Bookings::Bookings:BookerLabel' | abpLocalization }}
+                <span class="font-bold text-slate-900">{{ detail.primaryPassengerName }}</span>
+              </div>
+              <div>
+                {{ 'Bookings::Bookings:PhoneLabel' | abpLocalization }}
+                <span class="font-mono font-bold">{{ detail.bookerPhone }}</span>
+              </div>
+              <div>
+                {{ 'Bookings::Bookings:ModCountLabel' | abpLocalization }}
+                <span class="font-bold">{{ detail.modificationCount }}</span>
+              </div>
             </div>
           </div>
 
           <!-- Outbound Summary -->
           <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-1.5 text-xs">
             <div class="flex items-center justify-between font-bold text-blue-900">
-              <span>رحلة الذهاب: {{ detail.outboundRouteName }}</span>
+              <span>{{ 'Bookings::Bookings:OutboundTrip' | abpLocalization: detail.outboundRouteName }}</span>
               <span class="font-mono">{{ detail.outboundTripCode }}</span>
             </div>
             <div class="text-slate-700">
               {{ detail.outboundFromStationName }} ← {{ detail.outboundToStationName }}
             </div>
             <div class="text-slate-600">
-              التاريخ: {{ detail.outboundTripDate }} • المغادرة: {{ detail.outboundDepartureTime }}
+              {{ 'Bookings::Bookings:DateLabel' | abpLocalization }} {{ detail.outboundTripDate }} •
+              {{ 'Bookings::Bookings:DepartureLabel' | abpLocalization }} {{ detail.outboundDepartureTime }}
               @if (detail.outboundArrivalTime) {
-                <span> • الوصول: {{ detail.outboundArrivalTime }}</span>
+                <span> • {{ 'Bookings::Bookings:ArrivalLabel' | abpLocalization }} {{ detail.outboundArrivalTime }}</span>
               }
             </div>
           </div>
@@ -233,30 +237,33 @@
           @if (detail.returnTripId) {
             <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4 space-y-1.5 text-xs">
               <div class="flex items-center justify-between font-bold text-cyan-900">
-                <span>رحلة العودة: {{ detail.returnRouteName }}</span>
+                <span>{{ 'Bookings::Bookings:ReturnTrip' | abpLocalization: (detail.returnRouteName ?? '') }}</span>
                 <span class="font-mono">{{ detail.returnTripCode }}</span>
               </div>
               <div class="text-slate-700">
                 {{ detail.returnFromStationName }} ← {{ detail.returnToStationName }}
               </div>
               <div class="text-slate-600">
-                التاريخ: {{ detail.returnTripDate }} • المغادرة: {{ detail.returnDepartureTime }}
+                {{ 'Bookings::Bookings:DateLabel' | abpLocalization }} {{ detail.returnTripDate }} •
+                {{ 'Bookings::Bookings:DepartureLabel' | abpLocalization }} {{ detail.returnDepartureTime }}
               </div>
             </div>
           }
 
           <!-- Passengers -->
           <div>
-            <h4 class="mb-2 text-sm font-bold text-slate-700">الركاب والمقاعد</h4>
+            <h4 class="mb-2 text-sm font-bold text-slate-700">
+              {{ 'Bookings::Bookings:PassengersAndSeats' | abpLocalization }}
+            </h4>
             <div class="overflow-hidden rounded-lg border border-slate-200">
-              <table class="w-full text-right text-xs">
+              <table class="w-full text-start text-xs">
                 <thead class="bg-slate-50 text-slate-500">
                   <tr>
-                    <th class="p-2.5">الرحلة</th>
-                    <th class="p-2.5">المقعد</th>
-                    <th class="p-2.5">الاسم</th>
-                    <th class="p-2.5">الهوية</th>
-                    <th class="p-2.5">السعر</th>
+                    <th class="p-2.5">{{ 'Bookings::Bookings:ColLeg' | abpLocalization }}</th>
+                    <th class="p-2.5">{{ 'Bookings::Bookings:ColSeat' | abpLocalization }}</th>
+                    <th class="p-2.5">{{ 'Bookings::Bookings:ColName' | abpLocalization }}</th>
+                    <th class="p-2.5">{{ 'Bookings::Bookings:ColId' | abpLocalization }}</th>
+                    <th class="p-2.5">{{ 'Bookings::Bookings:ColPrice' | abpLocalization }}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -264,13 +271,19 @@
                     <tr>
                       <td class="p-2.5">
                         <nz-tag [nzColor]="p.legType === bookingLegType.Outbound ? 'blue' : 'cyan'">
-                          {{ p.legType === bookingLegType.Outbound ? 'ذهاب' : 'عودة' }}
+                          {{
+                            (p.legType === bookingLegType.Outbound
+                              ? 'Bookings::Enum:BookingLegType.0'
+                              : 'Bookings::Enum:BookingLegType.1') | abpLocalization
+                          }}
                         </nz-tag>
                       </td>
                       <td class="p-2.5 font-mono font-bold">{{ p.seatNumber }}</td>
                       <td class="p-2.5 font-medium">{{ p.passengerName }}</td>
                       <td class="p-2.5 font-mono">{{ p.idNumber }}</td>
-                      <td class="p-2.5 font-semibold">{{ p.seatPrice | number : '1.2-2' }} ج.م</td>
+                      <td class="p-2.5 font-semibold">
+                        {{ p.seatPrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -281,25 +294,48 @@
           <!-- Financials & Cancellation Info -->
           <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
             <div class="flex justify-between">
-              <span class="text-slate-500">السعر الأساسي</span>
-              <span class="font-semibold">{{ detail.baseAmount | number : '1.2-2' }} ج.م</span>
+              <span class="text-slate-500">{{ 'Bookings::Bookings:BasePrice' | abpLocalization }}</span>
+              <span class="font-semibold">
+                {{ detail.baseAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+              </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-500">رسوم الخدمة ({{ detail.serviceFeePercent }}%)</span>
-              <span class="font-semibold">{{ detail.serviceFeeAmount | number : '1.2-2' }} ج.م</span>
+              <span class="text-slate-500">
+                {{ 'Bookings::Bookings:ServiceFee' | abpLocalization: detail.serviceFeePercent.toString() }}
+              </span>
+              <span class="font-semibold">
+                {{ detail.serviceFeeAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+              </span>
             </div>
             <div class="flex justify-between border-t border-slate-100 pt-2 text-sm font-bold text-emerald-700">
-              <span>الإجمالي المدفوع ({{ paymentMethodLabels[detail.paymentMethod] }})</span>
-              <span>{{ detail.totalAmount | number : '1.2-2' }} ج.م</span>
+              <span>
+                {{
+                  'Bookings::Bookings:TotalPaid'
+                    | abpLocalization: (paymentMethodLabels[detail.paymentMethod] | abpLocalization)
+                }}
+              </span>
+              <span>{{ detail.totalAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}</span>
             </div>
 
             @if (detail.cancelledAt) {
               <div class="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-rose-900 space-y-1">
-                <div class="font-bold">تفاصيل الإلغاء والاسترجاع</div>
-                <div>نسبة الاسترجاع: {{ detail.refundPercent }}% • المبلغ المسترجع: {{ detail.refundAmount | number : '1.2-2' }} ج.م</div>
-                <div>رسوم الإلغاء: {{ detail.cancellationFee | number : '1.2-2' }} ج.م</div>
+                <div class="font-bold">{{ 'Bookings::Bookings:CancelDetailsTitle' | abpLocalization }}</div>
+                <div>
+                  {{
+                    'Bookings::Bookings:RefundStats'
+                      | abpLocalization
+                        : (detail.refundPercent ?? 0).toString()
+                        : (((detail.refundAmount ?? 0) | number : '1.2-2') ?? '')
+                  }}
+                </div>
+                <div>
+                  {{
+                    'Bookings::Bookings:CancellationFeeLabel'
+                      | abpLocalization: (((detail.cancellationFee ?? 0) | number : '1.2-2') ?? '')
+                  }}
+                </div>
                 @if (detail.cancellationReason) {
-                  <div>السبب: {{ detail.cancellationReason }}</div>
+                  <div>{{ 'Bookings::Bookings:ReasonLabel' | abpLocalization: detail.cancellationReason }}</div>
                 }
               </div>
             }
@@ -308,7 +344,9 @@
           <!-- Embedded Reusable RefundPolicyTimelineComponent from Pricing -->
           @if (detail.activeRefundPolicy; as policy) {
             <div class="border-t border-slate-200 pt-4">
-              <h4 class="mb-3 text-sm font-bold text-slate-800">سياسة الاسترجاع والتعديل المطبقة</h4>
+              <h4 class="mb-3 text-sm font-bold text-slate-800">
+                {{ 'Bookings::Bookings:AppliedPolicyTitle' | abpLocalization }}
+              </h4>
               <lib-refund-policy-timeline
                 [freeWindowMinutes]="policy.freeWindowMinutes"
                 [tiers]="policy.tiers"
@@ -330,56 +368,61 @@
 
 <!-- Refund Confirmation Modal -->
 <nz-modal
+  nzDraggable
   [nzVisible]="isCancelModalOpen()"
   (nzVisibleChange)="isCancelModalOpen.set($event)"
-  nzTitle="تأكيد إلغاء الحجز والاسترجاع"
+  [nzTitle]="'Bookings::Bookings:CancelModalTitle' | abpLocalization"
   [nzOkDanger]="true"
   [nzOkLoading]="cancelling()"
   [nzOkDisabled]="loadingCancelPreview() || !cancelPreview()"
-  nzOkText="تأكيد الإلغاء"
-  nzCancelText="تراجع"
+  [nzOkText]="'Bookings::Bookings:ConfirmCancelOk' | abpLocalization"
+  [nzCancelText]="'Bookings::Bookings:BackOut' | abpLocalization"
   (nzOnCancel)="isCancelModalOpen.set(false)"
   (nzOnOk)="confirmCancel()"
 >
   <ng-container *nzModalContent>
     <nz-spin [nzSpinning]="loadingCancelPreview()">
       @if (cancelPreview(); as preview) {
-        <div class="space-y-4" dir="rtl">
+        <div class="space-y-4">
           <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2 text-sm">
             <div class="flex justify-between">
-              <span class="text-slate-600">رقم الحجز:</span>
+              <span class="text-slate-600">{{ 'Bookings::Bookings:BookingNumberColon' | abpLocalization }}</span>
               <code class="font-mono font-bold">{{ preview.pnr }}</code>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-600">المبلغ المدفوع:</span>
-              <span class="font-bold">{{ preview.paidAmount | number : '1.2-2' }} ج.م</span>
+              <span class="text-slate-600">{{ 'Bookings::Bookings:PaidAmount' | abpLocalization }}</span>
+              <span class="font-bold">
+                {{ preview.paidAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+              </span>
             </div>
             <div class="flex justify-between">
-              <span class="text-slate-600">نسبة الاسترجاع المستحقة:</span>
+              <span class="text-slate-600">{{ 'Bookings::Bookings:EligibleRefundPercent' | abpLocalization }}</span>
               <nz-tag [nzColor]="preview.refundPercent > 0 ? 'success' : 'error'">
                 {{ preview.refundPercent }}%
                 @if (preview.isWithinFreeWindow) {
-                  <span>(إلغاء مجاني)</span>
+                  <span>{{ 'Bookings::Bookings:FreeCancellation' | abpLocalization }}</span>
                 }
               </nz-tag>
             </div>
             <div class="flex justify-between border-t border-amber-200 pt-2 font-bold text-emerald-700">
-              <span>المبلغ المسترجع للعميل:</span>
-              <span>{{ preview.refundAmount | number : '1.2-2' }} ج.م</span>
+              <span>{{ 'Bookings::Bookings:CustomerRefundAmount' | abpLocalization }}</span>
+              <span>{{ preview.refundAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}</span>
             </div>
             <div class="flex justify-between text-xs text-rose-700">
-              <span>رسوم الإلغاء المحتجزة:</span>
-              <span>{{ preview.cancellationFee | number : '1.2-2' }} ج.م</span>
+              <span>{{ 'Bookings::Bookings:RetainedFee' | abpLocalization }}</span>
+              <span>{{ preview.cancellationFee | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}</span>
             </div>
           </div>
 
           <div>
-            <label class="mb-1.5 block text-xs font-semibold text-slate-600">سبب الإلغاء (اختياري)</label>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-600">
+              {{ 'Bookings::Bookings:CancelReasonOptional' | abpLocalization }}
+            </label>
             <textarea
               nz-input
               rows="2"
               maxlength="500"
-              placeholder="اكتب سبب الإلغاء إن وجد..."
+              [placeholder]="'Bookings::Bookings:CancelReasonPlaceholder' | abpLocalization"
               [ngModel]="cancelReason()"
               (ngModelChange)="cancelReason.set($event)"
             ></textarea>
@@ -392,46 +435,55 @@
 
 <!-- Modify Booking Modal -->
 <nz-modal
+  nzDraggable
   [nzVisible]="isModifyModalOpen()"
   (nzVisibleChange)="isModifyModalOpen.set($event)"
   [nzWidth]="720"
-  nzTitle="تعديل الحجز (المقاعد / الرحلة)"
+  [nzTitle]="'Bookings::Bookings:ModifyModalTitle' | abpLocalization"
   [nzOkLoading]="modifying()"
   [nzOkDisabled]="loadingModOptions() || !modOptions()?.isAllowed"
-  nzOkText="حفظ التعديلات"
-  nzCancelText="إلغاء"
+  [nzOkText]="'Bookings::Bookings:SaveChanges' | abpLocalization"
+  [nzCancelText]="'Bookings::Cancel' | abpLocalization"
   (nzOnCancel)="isModifyModalOpen.set(false)"
   (nzOnOk)="saveModification()"
 >
   <ng-container *nzModalContent>
     <nz-spin [nzSpinning]="loadingModOptions()">
       @if (modOptions(); as opts) {
-        <div class="space-y-4" dir="rtl">
+        <div class="space-y-4">
           @if (!opts.isAllowed) {
             <nz-alert
               nzType="error"
               nzShowIcon
-              [nzMessage]="opts.denialReason || 'التعديل غير مسموح لهذا الحجز'"
+              [nzMessage]="opts.denialReason || ('Bookings::Bookings:ModificationNotAllowed' | abpLocalization)"
             />
           } @else {
             <div class="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
               <div>
-                <div class="text-slate-400">رسوم التعديل</div>
-                <div class="mt-0.5 font-bold text-slate-800">{{ opts.modificationFee | number : '1.2-2' }} ج.م</div>
+                <div class="text-slate-400">{{ 'Bookings::Bookings:ModificationFee' | abpLocalization }}</div>
+                <div class="mt-0.5 font-bold text-slate-800">
+                  {{ opts.modificationFee | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+                </div>
               </div>
               <div>
-                <div class="text-slate-400">التعديلات المستخدمة</div>
-                <div class="mt-0.5 font-bold text-slate-800">{{ opts.existingModifications }} / {{ opts.maxModifications }}</div>
+                <div class="text-slate-400">{{ 'Bookings::Bookings:UsedModifications' | abpLocalization }}</div>
+                <div class="mt-0.5 font-bold text-slate-800">
+                  {{ opts.existingModifications }} / {{ opts.maxModifications }}
+                </div>
               </div>
               <div>
-                <div class="text-slate-400">المهلة المسموحة</div>
-                <div class="mt-0.5 font-bold text-slate-800">قبل {{ opts.cutoffHours }} ساعة</div>
+                <div class="text-slate-400">{{ 'Bookings::Bookings:AllowedCutoff' | abpLocalization }}</div>
+                <div class="mt-0.5 font-bold text-slate-800">
+                  {{ 'Bookings::Bookings:BeforeHours' | abpLocalization: opts.cutoffHours.toString() }}
+                </div>
               </div>
             </div>
 
             <!-- Alternative Scheduled Trip Selector -->
             <div>
-              <label class="mb-1.5 block text-xs font-bold text-slate-700">الرحلة المجدولة</label>
+              <label class="mb-1.5 block text-xs font-bold text-slate-700">
+                {{ 'Bookings::Bookings:ScheduledTrip' | abpLocalization }}
+              </label>
               <nz-select
                 class="w-full"
                 [nzDisabled]="!opts.allowDateChange"
@@ -439,19 +491,30 @@
                 (ngModelChange)="onModifyTripChange($event)"
               >
                 @if (!hasCurrentTripInAlternatives()) {
-                  <nz-option [nzValue]="opts.currentOutboundTripId" nzLabel="الرحلة الحالية" />
+                  <nz-option
+                    [nzValue]="opts.currentOutboundTripId"
+                    [nzLabel]="'Bookings::Bookings:CurrentTrip' | abpLocalization"
+                  />
                 }
                 @for (trip of opts.alternativeTrips; track trip.tripId) {
                   <nz-option
                     [nzValue]="trip.tripId"
                     [nzLabel]="
-                      trip.tripDate + ' • ' + trip.departureTime + ' — ' + trip.tripCode + ' (' + trip.availableSeatsCount + ' متاح) — ' + trip.effectiveSeatPrice + ' ج.م'
+                      'Bookings::Bookings:AltTripOption'
+                        | abpLocalization
+                          : trip.tripDate
+                          : trip.departureTime
+                          : trip.tripCode
+                          : trip.availableSeatsCount.toString()
+                          : trip.effectiveSeatPrice.toString()
                     "
                   />
                 }
               </nz-select>
               @if (!opts.allowDateChange) {
-                <div class="mt-1 text-[11px] text-amber-600">تغيير الموعد غير مسموح وفقاً للسياسة الحالية</div>
+                <div class="mt-1 text-[11px] text-amber-600">
+                  {{ 'Bookings::Bookings:DateChangeNotAllowed' | abpLocalization }}
+                </div>
               }
             </div>
 
@@ -459,7 +522,7 @@
               <!-- Multi-select seats -->
               <div>
                 <label class="mb-1.5 block text-xs font-bold text-slate-700">
-                  المقاعد المختارة (المطلوب: {{ opts.currentOutboundSeats.length }} مقعد)
+                  {{ 'Bookings::Bookings:SelectedSeatsRequired' | abpLocalization: opts.currentOutboundSeats.length.toString() }}
                 </label>
                 <nz-select
                   class="w-full"

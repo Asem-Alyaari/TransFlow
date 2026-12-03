@@ -1,50 +1,35 @@
-<div class="space-y-5">
+<div class="space-y-4">
   <!-- Header Card -->
   <div
-    class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
-    <div class="h-1.5 w-full bg-gradient-to-l from-blue-600 via-blue-500 to-sky-400"></div>
-    <div
-      class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div class="flex items-center gap-4">
-        <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100"
-        >
-          <nz-icon nzType="car" class="text-2xl" />
-        </div>
-        <div>
-          <h2 class="m-0 text-xl font-bold tracking-tight text-slate-900">
-            {{ 'Fleet::Vehicles' | abpLocalization }}
-          </h2>
-          <p class="mt-1 mb-0 text-sm text-slate-500">
-            {{ 'Fleet::VehiclesSubtitle' | abpLocalization }}
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button
-          *abpPermission="'Fleet.Vehicles.Create'"
-          nz-button
-          nzType="primary"
-          nzSize="large"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-xl px-5 font-medium shadow-sm"
-          (click)="openCreateModal()"
-        >
-          <nz-icon nzType="plus" />
-          <span>{{ 'Fleet::NewVehicle' | abpLocalization }}</span>
-        </button>
-      </div>
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Fleet::Vehicles' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Fleet::VehiclesSubtitle' | abpLocalization }}
+      </p>
     </div>
+
+    <button
+      *abpPermission="'Fleet.Vehicles.Create'"
+      nz-button
+      nzType="primary"
+      type="button"
+      class="inline-flex items-center gap-1.5"
+      (click)="openCreateModal()"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Fleet::NewVehicle' | abpLocalization }}</span>
+    </button>
   </div>
 
   <!-- Quick KPI Filter Cards -->
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <button
       type="button"
-      class="group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+      class="group flex cursor-pointer items-center justify-between rounded-xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md"
       [class.border-blue-500]="selectedStatus() === undefined"
       [class.ring-2]="selectedStatus() === undefined"
       [class.ring-blue-500/15]="selectedStatus() === undefined"
@@ -66,7 +51,7 @@
 
     <button
       type="button"
-      class="group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+      class="group flex cursor-pointer items-center justify-between rounded-xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:border-emerald-300 hover:shadow-md"
       [class.border-emerald-500]="selectedStatus() === vehicleStatus.Available"
       [class.ring-2]="selectedStatus() === vehicleStatus.Available"
       [class.ring-emerald-500/15]="selectedStatus() === vehicleStatus.Available"
@@ -88,7 +73,7 @@
 
     <button
       type="button"
-      class="group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+      class="group flex cursor-pointer items-center justify-between rounded-xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md"
       [class.border-blue-500]="selectedStatus() === vehicleStatus.OnTrip"
       [class.ring-2]="selectedStatus() === vehicleStatus.OnTrip"
       [class.ring-blue-500/15]="selectedStatus() === vehicleStatus.OnTrip"
@@ -108,7 +93,7 @@
 
     <button
       type="button"
-      class="group flex cursor-pointer items-center justify-between rounded-2xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
+      class="group flex cursor-pointer items-center justify-between rounded-xl border bg-white p-4 text-start shadow-sm transition-all duration-200 hover:border-amber-300 hover:shadow-md"
       [class.border-amber-500]="selectedStatus() === vehicleStatus.Maintenance"
       [class.ring-2]="selectedStatus() === vehicleStatus.Maintenance"
       [class.ring-amber-500/15]="selectedStatus() === vehicleStatus.Maintenance"
@@ -128,11 +113,9 @@
   </div>
 
   <!-- Table Card -->
-  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
     <!-- Filter Toolbar -->
-    <div
-      class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-xs">
           <input
@@ -168,8 +151,7 @@
       </span>
     </div>
 
-    <div class="p-4 sm:p-5">
-      <nz-table
+    <nz-table
         #vehiclesTable
         nzShowSizeChanger
         [nzData]="vehicles()"
@@ -296,11 +278,11 @@
           }
         </tbody>
       </nz-table>
-    </div>
   </div>
 </div>
 
 <nz-modal
+  nzDraggable
   [nzVisible]="isModalOpen()"
   (nzVisibleChange)="isModalOpen.set($event)"
   [nzTitle]="

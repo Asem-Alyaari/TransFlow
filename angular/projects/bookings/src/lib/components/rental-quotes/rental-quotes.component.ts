@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -25,6 +25,7 @@ import {
   QUOTE_STATUS_META,
   RENTAL_BUS_TYPE_LABELS,
   RENTAL_INCLUDED_SERVICES,
+  RENTAL_SERVICE_LABEL_KEYS,
   RFQ_PURPOSE_LABELS,
   RFQ_STATUS_META,
   RentalQuoteDto,
@@ -40,6 +41,7 @@ import { RentalQuoteService } from '../../services/rental-quote.service';
   imports: [
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzButtonModule,
     NzSelectModule,
@@ -57,6 +59,7 @@ import { RentalQuoteService } from '../../services/rental-quote.service';
 export class RentalQuotesComponent implements OnInit {
   private readonly rentalQuoteService = inject(RentalQuoteService);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly rfqStatus = RfqStatus;
@@ -67,11 +70,16 @@ export class RentalQuotesComponent implements OnInit {
   readonly availableServices = [...RENTAL_INCLUDED_SERVICES];
 
   readonly statusOptions = [
-    { value: RfqStatus.Open, label: 'جديد' },
-    { value: RfqStatus.QuotesReceived, label: 'تم الرد' },
-    { value: RfqStatus.Awarded, label: 'فاز العرض' },
-    { value: RfqStatus.Expired, label: 'منتهي' },
+    { value: RfqStatus.Open, labelKey: 'Bookings::Enum:RfqStatus.0' },
+    { value: RfqStatus.QuotesReceived, labelKey: 'Bookings::Enum:RfqStatus.1' },
+    { value: RfqStatus.Awarded, labelKey: 'Bookings::Enum:RfqStatus.2' },
+    { value: RfqStatus.Expired, labelKey: 'Bookings::Enum:RfqStatus.3' },
   ];
+
+  getServiceLabel(svc: string): string {
+    const key = RENTAL_SERVICE_LABEL_KEYS[svc];
+    return key ? this.localization.instant(key) : svc;
+  }
 
   readonly loading = signal(false);
   readonly selectedStatus = signal<RfqStatus | undefined>(undefined);
@@ -179,11 +187,11 @@ export class RentalQuotesComponent implements OnInit {
 
     if (!req) return;
     if (!vehicleId) {
-      this.message.warning('يرجى اختيار المركبة المخصصة للرحلة');
+      this.message.warning(this.localization.instant('Bookings::Quotes:SelectVehicleWarning'));
       return;
     }
     if (price === null || price === undefined || price < 0) {
-      this.message.warning('يرجى إدخال السعر الإجمالي الصحيح');
+      this.message.warning(this.localization.instant('Bookings::Quotes:InvalidPriceWarning'));
       return;
     }
 
@@ -202,7 +210,7 @@ export class RentalQuotesComponent implements OnInit {
         next: () => {
           this.submittingQuote.set(false);
           this.isSubmitModalOpen.set(false);
-          this.message.success('تم تقديم عرض السعر بنجاح');
+          this.message.success(this.localization.instant('Bookings::Quotes:SubmittedSuccess'));
           this.rentalQuoteService.getRequest(req.id).subscribe(updated => {
             this.selectedRequest.set(updated);
             this.cdr.markForCheck();

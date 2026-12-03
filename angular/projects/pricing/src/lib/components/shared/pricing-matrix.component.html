@@ -1,7 +1,7 @@
-<div dir="rtl">
+<div>
   @if (orderedStations().length < 2) {
     <div class="rounded-lg border border-dashed border-slate-200 p-6 text-center">
-      <nz-empty nzNotFoundContent="يجب أن يحتوي الخط على محطتين على الأقل لعرض المصفوفة" />
+      <nz-empty [nzNotFoundContent]="'Pricing::Matrix:MinTwoStations' | abpLocalization" />
     </div>
   } @else {
     <nz-tabs [nzSelectedIndex]="selectedTabIndex()" (nzSelectedIndexChange)="selectedTabIndex.set($event)">
@@ -10,7 +10,7 @@
           <ng-template #tabTitle>
             <span class="inline-flex items-center gap-1.5">
               <nz-tag [nzColor]="fareClassMeta[fc].color" class="m-0">
-                {{ fareClassMeta[fc].label }}
+                {{ fareClassMeta[fc].labelKey | abpLocalization }}
               </nz-tag>
             </span>
           </ng-template>
@@ -20,15 +20,15 @@
               <thead>
                 <tr class="bg-slate-50 text-slate-700">
                   <th
-                    class="sticky right-0 z-10 min-w-[160px] border-b border-l border-slate-200 bg-slate-100 px-3 py-2.5 text-right font-semibold"
+                    class="sticky start-0 z-10 min-w-[160px] border-b border-e border-slate-200 bg-slate-100 px-3 py-2.5 text-start font-semibold"
                   >
-                    من \ إلى
+                    {{ 'Pricing::Matrix:FromTo' | abpLocalization }}
                   </th>
                   @for (toStop of orderedStations(); track toStop.stationId) {
-                    <th class="min-w-[130px] border-b border-l border-slate-200 px-3 py-2.5 text-center font-semibold">
+                    <th class="min-w-[130px] border-b border-e border-slate-200 px-3 py-2.5 text-center font-semibold">
                       <div class="text-slate-800">{{ toStop.stationName }}</div>
                       <div class="text-xs font-normal text-slate-400">
-                        {{ toStop.distanceFromOriginKm }} كم
+                        {{ toStop.distanceFromOriginKm }} {{ 'Pricing::KmUnit' | abpLocalization }}
                       </div>
                     </th>
                   }
@@ -38,31 +38,31 @@
                 @for (fromStop of orderedStations(); track fromStop.stationId) {
                   <tr class="hover:bg-slate-50/50">
                     <td
-                      class="sticky right-0 z-10 border-b border-l border-slate-200 bg-slate-50 px-3 py-2.5 font-medium text-slate-800"
+                      class="sticky start-0 z-10 border-b border-e border-slate-200 bg-slate-50 px-3 py-2.5 font-medium text-slate-800"
                     >
                       <div>{{ fromStop.stationName }}</div>
                       <div class="text-xs font-normal text-slate-400">
-                        ترتيب {{ fromStop.stopOrder }}
+                        {{ 'Pricing::Matrix:Order' | abpLocalization: '' + fromStop.stopOrder }}
                       </div>
                     </td>
 
                     @for (toStop of orderedStations(); track toStop.stationId) {
                       @if (isCellValid(fromStop, toStop)) {
                         @let cell = getCellFare(fc, fromStop.stationId, toStop.stationId);
-                        <td class="border-b border-l border-slate-200 px-2.5 py-2 text-center">
+                        <td class="border-b border-e border-slate-200 px-2.5 py-2 text-center">
                           @if (readonly()) {
                             <div class="flex flex-col items-center gap-0.5">
                               <span class="text-base font-bold text-slate-800">
                                 {{ getDisplayPrice(cell) | number: '1.0-2' }}
-                                <span class="text-xs font-normal text-slate-500">ج.م</span>
+                                <span class="text-xs font-normal text-slate-500">{{ 'Pricing::Currency' | abpLocalization }}</span>
                               </span>
                               @if (multiplier() !== 1 && cell) {
                                 <span class="text-[11px] text-slate-400">
-                                  أساسي: {{ cell.basePrice | number: '1.0-2' }}
+                                  {{ 'Pricing::Matrix:BasePrice' | abpLocalization: ((cell.basePrice | number: '1.0-2') ?? '') }}
                                 </span>
                               } @else {
                                 <span class="text-[11px] text-slate-400">
-                                  {{ getDistanceKm(fromStop, toStop) }} كم
+                                  {{ getDistanceKm(fromStop, toStop) }} {{ 'Pricing::KmUnit' | abpLocalization }}
                                 </span>
                               }
                             </div>
@@ -77,13 +77,13 @@
                                 (ngModelChange)="onCellPriceChange(fromStop.stationId, toStop.stationId, fc, $event)"
                               />
                               <span class="text-[11px] text-slate-400">
-                                {{ getDistanceKm(fromStop, toStop) }} كم
+                                {{ getDistanceKm(fromStop, toStop) }} {{ 'Pricing::KmUnit' | abpLocalization }}
                               </span>
                             </div>
                           }
                         </td>
                       } @else {
-                        <td class="border-b border-l border-slate-200 bg-slate-100/80 px-2 py-2 text-center text-slate-300">
+                        <td class="border-b border-e border-slate-200 bg-slate-100/80 px-2 py-2 text-center text-slate-300">
                           —
                         </td>
                       }

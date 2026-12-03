@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -27,6 +27,7 @@ import { StationFormModalComponent } from './station-form-modal.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzTableModule,
     NzButtonModule,
@@ -43,6 +44,7 @@ import { StationFormModalComponent } from './station-form-modal.component';
 export class StationsComponent implements OnInit {
   private readonly stationService = inject(StationService);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly stations = signal<StationDto[]>([]);
@@ -55,10 +57,10 @@ export class StationsComponent implements OnInit {
   readonly filter = signal('');
   readonly selectedActive = signal<boolean | undefined>(undefined);
 
-  readonly statusOptions: { value: boolean | undefined; label: string }[] = [
-    { value: undefined, label: 'الكل' },
-    { value: true, label: 'نشط' },
-    { value: false, label: 'غير نشط' },
+  readonly statusOptions: { value: boolean | undefined; labelKey: string }[] = [
+    { value: undefined, labelKey: 'Operations::All' },
+    { value: true, labelKey: 'Operations::Active' },
+    { value: false, labelKey: 'Operations::Inactive' },
   ];
 
   // Modal state
@@ -137,7 +139,11 @@ export class StationsComponent implements OnInit {
     this.stationService.toggleActive(station.id).subscribe({
       next: updated => {
         this.message.success(
-          updated.isActive ? 'تم تفعيل المحطة بنجاح' : 'تم إلغاء تفعيل المحطة بنجاح',
+          this.localization.instant(
+            updated.isActive
+              ? 'Operations::Stations:ActivatedSuccess'
+              : 'Operations::Stations:DeactivatedSuccess',
+          ),
         );
         this.loadStations();
       },
@@ -147,7 +153,7 @@ export class StationsComponent implements OnInit {
   deleteStation(station: StationDto): void {
     this.stationService.delete(station.id).subscribe({
       next: () => {
-        this.message.success('تم حذف المحطة بنجاح');
+        this.message.success(this.localization.instant('Operations::StationDeleted'));
         this.loadStations();
       },
     });

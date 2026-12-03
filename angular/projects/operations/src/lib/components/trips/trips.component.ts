@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -38,6 +38,7 @@ import { TripService } from '../../services/trip.service';
   imports: [
     FormsModule,
     ReactiveFormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzTableModule,
     NzButtonModule,
@@ -56,13 +57,14 @@ export class TripsComponent implements OnInit {
   private readonly routeService = inject(RouteService);
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly tripStatus = TripStatus;
   readonly fareClassOptions = [
-    { value: FareClass.Standard, label: 'عادي' },
-    { value: FareClass.FirstClass, label: 'أولى / سياحي' },
-    { value: FareClass.Vip, label: 'VIP' },
+    { value: FareClass.Standard, labelKey: 'Operations::Enum:FareClass.0' },
+    { value: FareClass.FirstClass, labelKey: 'Operations::Enum:FareClass.1' },
+    { value: FareClass.Vip, labelKey: 'Operations::Enum:FareClass.2' },
   ];
 
   // Signals
@@ -233,7 +235,7 @@ export class TripsComponent implements OnInit {
       next: () => {
         this.isSaving.set(false);
         this.isCreateModalOpen.set(false);
-        this.message.success('تم إضافة الرحلة بنجاح');
+        this.message.success(this.localization.instant('Operations::Trips:CreatedSuccess'));
         this.loadTrips();
         this.cdr.markForCheck();
       },
@@ -271,7 +273,9 @@ export class TripsComponent implements OnInit {
       next: created => {
         this.isSaving.set(false);
         this.isBulkModalOpen.set(false);
-        this.message.success(`تم توليد ${created.length} رحلة بنجاح`);
+        this.message.success(
+          this.localization.instant('Operations::Trips:BulkSuccess', String(created.length)),
+        );
         this.loadTrips();
         this.cdr.markForCheck();
       },
@@ -284,35 +288,35 @@ export class TripsComponent implements OnInit {
 
   startTrip(trip: TripDto): void {
     this.tripService.start(trip.id).subscribe(() => {
-      this.message.success('تم بدء الرحلة');
+      this.message.success(this.localization.instant('Operations::Trips:StartedSuccess'));
       this.loadTrips();
     });
   }
 
   completeTrip(trip: TripDto): void {
     this.tripService.complete(trip.id).subscribe(() => {
-      this.message.success('تم إكمال الرحلة');
+      this.message.success(this.localization.instant('Operations::Trips:CompletedSuccess'));
       this.loadTrips();
     });
   }
 
   cancelTrip(trip: TripDto): void {
     this.tripService.cancel(trip.id).subscribe(() => {
-      this.message.success('تم إلغاء الرحلة');
+      this.message.success(this.localization.instant('Operations::Trips:CancelledSuccess'));
       this.loadTrips();
     });
   }
 
-  getStatusMeta(status: TripStatus): { label: string; color: string } {
+  getStatusMeta(status: TripStatus): { labelKey: string; color: string } {
     switch (status) {
       case TripStatus.Scheduled:
-        return { label: 'مجدولة', color: 'orange' };
+        return { labelKey: 'Operations::Enum:TripStatus.0', color: 'orange' };
       case TripStatus.Running:
-        return { label: 'جارية', color: 'blue' };
+        return { labelKey: 'Operations::Enum:TripStatus.1', color: 'blue' };
       case TripStatus.Completed:
-        return { label: 'مكتملة', color: 'green' };
+        return { labelKey: 'Operations::Enum:TripStatus.2', color: 'green' };
       case TripStatus.Cancelled:
-        return { label: 'ملغاة', color: 'red' };
+        return { labelKey: 'Operations::Enum:TripStatus.3', color: 'red' };
     }
   }
 }

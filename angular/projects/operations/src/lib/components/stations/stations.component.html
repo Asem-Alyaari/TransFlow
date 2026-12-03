@@ -1,51 +1,40 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header Card -->
-  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-    <div class="h-1.5 w-full bg-gradient-to-l from-blue-600 via-sky-500 to-cyan-400"></div>
-    <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-4">
-        <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100"
-        >
-          <nz-icon nzType="environment" class="text-2xl" />
-        </div>
-        <div>
-          <h2 class="m-0 text-xl font-bold text-slate-900">إدارة المحطات</h2>
-          <p class="mt-1 mb-0 text-sm text-slate-500">
-            إضافة وتعديل محطات الركاب، وتفعيلها أو تعطيلها لخطوط السير ونقطة البيع
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <button
-          *abpPermission="'Operations.Stations.Create'"
-          nz-button
-          nzType="primary"
-          nzSize="large"
-          type="button"
-          class="inline-flex items-center gap-2 rounded-xl"
-          (click)="openCreateModal()"
-        >
-          <nz-icon nzType="plus" />
-          <span>إضافة محطة جديدة</span>
-        </button>
-      </div>
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Operations::Stations' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Operations::StationsSubtitle' | abpLocalization }}
+      </p>
     </div>
+
+    <button
+      *abpPermission="'Operations.Stations.Create'"
+      nz-button
+      nzType="primary"
+      type="button"
+      class="inline-flex items-center gap-1.5"
+      (click)="openCreateModal()"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Operations::NewStation' | abpLocalization }}</span>
+    </button>
   </div>
 
   <!-- Table Card -->
-  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
     <!-- Top Filter Bar -->
-    <div
-      class="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-    >
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
         <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-xs">
           <input
             nz-input
             type="text"
-            placeholder="بحث بالاسم أو الكود أو المدينة..."
+            [placeholder]="'Operations::Stations:SearchPlaceholder' | abpLocalization"
             [value]="filter()"
             (input)="onSearchChange($any($event.target).value)"
           />
@@ -57,122 +46,118 @@
         <nz-select
           class="w-full sm:w-44"
           nzAllowClear
-          nzPlaceHolder="الكل"
+          [nzPlaceHolder]="'Operations::All' | abpLocalization"
           [ngModel]="selectedActive()"
           (ngModelChange)="onActiveFilterChange($event)"
         >
-          <nz-option [nzValue]="true" nzLabel="نشط" />
-          <nz-option [nzValue]="false" nzLabel="غير نشط" />
+          <nz-option [nzValue]="true" [nzLabel]="'Operations::Active' | abpLocalization" />
+          <nz-option [nzValue]="false" [nzLabel]="'Operations::Inactive' | abpLocalization" />
         </nz-select>
       </div>
 
-      <span
-        class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600"
-      >
-        الإجمالي: {{ totalCount() }}
+      <span class="text-xs font-medium text-slate-500">
+        {{ 'Operations::TotalCount' | abpLocalization: totalCount().toString() }}
       </span>
     </div>
 
-    <div class="p-4 sm:p-5">
-      <nz-table
-        #stationsTable
-        nzShowSizeChanger
-        [nzData]="stations()"
-        [nzFrontPagination]="false"
-        [nzLoading]="loading()"
-        [nzTotal]="totalCount()"
-        [nzPageIndex]="pageIndex()"
-        [nzPageSize]="pageSize()"
-        (nzQueryParams)="onQueryParamsChange($event)"
-      >
-        <thead>
-          <tr>
-            <th nzColumnKey="code" [nzSortFn]="true">الكود</th>
-            <th nzColumnKey="name" [nzSortFn]="true">اسم المحطة</th>
-            <th nzColumnKey="city" [nzSortFn]="true">المدينة</th>
-            <th>الخطوط المرتبطة</th>
-            <th nzColumnKey="isActive" [nzSortFn]="true">الحالة</th>
-            <th class="w-40 text-center">الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (station of stationsTable.data; track station.id) {
-            <tr class="hover:bg-slate-50/70">
-              <td>
-                <code
-                  class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-bold text-slate-800"
+    <nz-table
+      #stationsTable
+      nzShowSizeChanger
+      [nzData]="stations()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="code" [nzSortFn]="true">{{ 'Operations::StationCode' | abpLocalization }}</th>
+          <th nzColumnKey="name" [nzSortFn]="true">{{ 'Operations::StationName' | abpLocalization }}</th>
+          <th nzColumnKey="city" [nzSortFn]="true">{{ 'Operations::City' | abpLocalization }}</th>
+          <th>{{ 'Operations::UsedInRoutes' | abpLocalization }}</th>
+          <th nzColumnKey="isActive" [nzSortFn]="true">{{ 'Operations::Status' | abpLocalization }}</th>
+          <th class="w-40 text-center">{{ 'Operations::Actions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (station of stationsTable.data; track station.id) {
+          <tr class="hover:bg-slate-50/70">
+            <td>
+              <code
+                class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-bold text-slate-800"
+              >
+                {{ station.code }}
+              </code>
+            </td>
+            <td class="font-semibold text-slate-800">{{ station.name }}</td>
+            <td class="text-slate-600">{{ station.city }}</td>
+            <td>
+              <nz-tag [nzColor]="station.usedInRoutesCount > 0 ? 'blue' : 'default'">
+                {{ 'Operations::Stations:RoutesCount' | abpLocalization: station.usedInRoutesCount.toString() }}
+              </nz-tag>
+            </td>
+            <td>
+              <nz-tag [nzColor]="station.isActive ? 'success' : 'error'">
+                {{ (station.isActive ? 'Operations::Active' : 'Operations::Inactive') | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  *abpPermission="'Operations.Stations.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Operations::Edit' | abpLocalization"
+                  (click)="openEditModal(station)"
                 >
-                  {{ station.code }}
-                </code>
-              </td>
-              <td class="font-semibold text-slate-800">{{ station.name }}</td>
-              <td class="text-slate-600">{{ station.city }}</td>
-              <td>
-                <nz-tag [nzColor]="station.usedInRoutesCount > 0 ? 'blue' : 'default'">
-                  {{ station.usedInRoutesCount }} خط
-                </nz-tag>
-              </td>
-              <td>
-                <nz-tag [nzColor]="station.isActive ? 'success' : 'error'">
-                  {{ station.isActive ? 'نشط' : 'غير نشط' }}
-                </nz-tag>
-              </td>
-              <td class="text-center">
-                <div class="inline-flex items-center gap-1">
-                  <button
-                    *abpPermission="'Operations.Stations.Edit'"
-                    nz-button
-                    nzType="text"
-                    nzSize="small"
-                    type="button"
-                    nz-tooltip
-                    nzTooltipTitle="تعديل"
-                    (click)="openEditModal(station)"
-                  >
-                    <nz-icon nzType="edit" />
-                  </button>
+                  <nz-icon nzType="edit" />
+                </button>
 
-                  <button
-                    *abpPermission="'Operations.Stations.ToggleActive'"
-                    nz-button
-                    nzType="text"
-                    nzSize="small"
-                    type="button"
-                    nz-tooltip
-                    [nzTooltipTitle]="station.isActive ? 'إلغاء التفعيل' : 'تفعيل'"
-                    (click)="toggleActive(station)"
-                  >
-                    <nz-icon
-                      nzType="poweroff"
-                      [class.text-emerald-600]="!station.isActive"
-                      [class.text-amber-600]="station.isActive"
-                    />
-                  </button>
+                <button
+                  *abpPermission="'Operations.Stations.ToggleActive'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="(station.isActive ? 'Operations::Deactivate' : 'Operations::Activate') | abpLocalization"
+                  (click)="toggleActive(station)"
+                >
+                  <nz-icon
+                    nzType="poweroff"
+                    [class.text-emerald-600]="!station.isActive"
+                    [class.text-amber-600]="station.isActive"
+                  />
+                </button>
 
-                  <button
-                    *abpPermission="'Operations.Stations.Delete'"
-                    nz-button
-                    nzType="text"
-                    nzDanger
-                    nzSize="small"
-                    type="button"
-                    nz-popconfirm
-                    [nzPopconfirmTitle]="'هل أنت متأكد من حذف المحطة ' + station.name + '؟'"
-                    nzOkText="حذف"
-                    nzCancelText="إلغاء"
-                    nz-tooltip
-                    nzTooltipTitle="حذف"
-                    (nzOnConfirm)="deleteStation(station)"
-                  >
-                    <nz-icon nzType="delete" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </nz-table>
-    </div>
+                <button
+                  *abpPermission="'Operations.Stations.Delete'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'Operations::Stations:DeleteConfirm' | abpLocalization: station.name"
+                  [nzOkText]="'Operations::Delete' | abpLocalization"
+                  [nzCancelText]="'Operations::Cancel' | abpLocalization"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Operations::Delete' | abpLocalization"
+                  (nzOnConfirm)="deleteStation(station)"
+                >
+                  <nz-icon nzType="delete" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
   </div>
 </div>
 

@@ -67,56 +67,65 @@ export const RENTAL_INCLUDED_SERVICES: readonly string[] = [
   'مياه ومشروبات',
 ];
 
-export const BOOKING_STATUS_META: Record<
-  BookingStatus,
-  { label: string; color: string }
-> = {
-  [BookingStatus.Pending]: { label: 'معلق', color: 'gold' },
-  [BookingStatus.Confirmed]: { label: 'مؤكد', color: 'green' },
-  [BookingStatus.CheckedIn]: { label: 'تم الصعود', color: 'blue' },
-  [BookingStatus.Cancelled]: { label: 'ملغى', color: 'red' },
-  [BookingStatus.NoShow]: { label: 'لم يحضر', color: 'default' },
-  [BookingStatus.Completed]: { label: 'مكتمل', color: 'green' },
-  [BookingStatus.Refunded]: { label: 'مسترجع', color: 'purple' },
+export const RENTAL_SERVICE_LABEL_KEYS: Record<string, string> = {
+  سائق: 'Bookings::RentalService.سائق',
+  وقود: 'Bookings::RentalService.وقود',
+  'مرشد سياحي': 'Bookings::RentalService.مرشد سياحي',
+  تكييف: 'Bookings::RentalService.تكييف',
+  'واي فاي': 'Bookings::RentalService.واي فاي',
+  'مياه ومشروبات': 'Bookings::RentalService.مياه ومشروبات',
 };
 
-export const RFQ_STATUS_META: Record<RfqStatus, { label: string; color: string }> = {
-  [RfqStatus.Open]: { label: 'جديد', color: 'blue' },
-  [RfqStatus.QuotesReceived]: { label: 'تم الرد', color: 'orange' },
-  [RfqStatus.Awarded]: { label: 'فاز العرض', color: 'green' },
-  [RfqStatus.Expired]: { label: 'منتهي', color: 'default' },
+export const BOOKING_STATUS_META: Record<
+  BookingStatus,
+  { labelKey: string; color: string }
+> = {
+  [BookingStatus.Pending]: { labelKey: 'Bookings::Enum:BookingStatus.0', color: 'gold' },
+  [BookingStatus.Confirmed]: { labelKey: 'Bookings::Enum:BookingStatus.1', color: 'green' },
+  [BookingStatus.CheckedIn]: { labelKey: 'Bookings::Enum:BookingStatus.2', color: 'blue' },
+  [BookingStatus.Cancelled]: { labelKey: 'Bookings::Enum:BookingStatus.3', color: 'red' },
+  [BookingStatus.NoShow]: { labelKey: 'Bookings::Enum:BookingStatus.4', color: 'default' },
+  [BookingStatus.Completed]: { labelKey: 'Bookings::Enum:BookingStatus.5', color: 'green' },
+  [BookingStatus.Refunded]: { labelKey: 'Bookings::Enum:BookingStatus.6', color: 'purple' },
+};
+
+export const RFQ_STATUS_META: Record<RfqStatus, { labelKey: string; color: string }> = {
+  [RfqStatus.Open]: { labelKey: 'Bookings::Enum:RfqStatus.0', color: 'blue' },
+  [RfqStatus.QuotesReceived]: { labelKey: 'Bookings::Enum:RfqStatus.1', color: 'orange' },
+  [RfqStatus.Awarded]: { labelKey: 'Bookings::Enum:RfqStatus.2', color: 'green' },
+  [RfqStatus.Expired]: { labelKey: 'Bookings::Enum:RfqStatus.3', color: 'default' },
 };
 
 export const QUOTE_STATUS_META: Record<
   QuoteStatus,
-  { label: string; color: string }
+  { labelKey: string; color: string }
 > = {
-  [QuoteStatus.Submitted]: { label: 'تم الإرسال', color: 'blue' },
-  [QuoteStatus.Accepted]: { label: 'مقبول', color: 'green' },
-  [QuoteStatus.Rejected]: { label: 'مرفوض', color: 'red' },
+  [QuoteStatus.Submitted]: { labelKey: 'Bookings::Enum:QuoteStatus.0', color: 'blue' },
+  [QuoteStatus.Accepted]: { labelKey: 'Bookings::Enum:QuoteStatus.1', color: 'green' },
+  [QuoteStatus.Rejected]: { labelKey: 'Bookings::Enum:QuoteStatus.2', color: 'red' },
 };
 
 export const RFQ_PURPOSE_LABELS: Record<RfqPurpose, string> = {
-  [RfqPurpose.TourismTrip]: 'رحلة سياحية',
-  [RfqPurpose.CorporateEvent]: 'فعالية مؤسسية',
+  [RfqPurpose.TourismTrip]: 'Bookings::Enum:RfqPurpose.0',
+  [RfqPurpose.CorporateEvent]: 'Bookings::Enum:RfqPurpose.1',
 };
 
 export const RENTAL_BUS_TYPE_LABELS: Record<RentalBusType, string> = {
-  [RentalBusType.Tourism50]: 'أتوبيس سياحي 50 راكب',
-  [RentalBusType.Minibus28]: 'ميني باص 28 راكب',
-  [RentalBusType.Vip]: 'أتوبيس VIP',
+  [RentalBusType.Tourism50]: 'Bookings::Enum:RentalBusType.0',
+  [RentalBusType.Minibus28]: 'Bookings::Enum:RentalBusType.1',
+  [RentalBusType.Vip]: 'Bookings::Enum:RentalBusType.2',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  [PaymentMethod.Cash]: 'نقدي',
-  [PaymentMethod.Card]: 'بطاقة',
-  [PaymentMethod.Wallet]: 'محفظة',
+  [PaymentMethod.Cash]: 'Bookings::Enum:PaymentMethod.0',
+  [PaymentMethod.Card]: 'Bookings::Enum:PaymentMethod.1',
+  [PaymentMethod.Wallet]: 'Bookings::Enum:PaymentMethod.2',
 };
 
-export const FARE_CLASS_LABELS: Record<FareClass, { label: string; color: string }> = {
-  [FareClass.Standard]: { label: 'عادي', color: 'blue' },
-  [FareClass.FirstClass]: { label: 'أولى / سياحي', color: 'cyan' },
-  [FareClass.Vip]: { label: 'VIP', color: 'gold' },
+export const FARE_CLASS_LABELS: Record<FareClass, { labelKey: string; color: string }> = {
+  [FareClass.Standard]: { labelKey: 'Operations::Enum:FareClass.0', color: 'blue' },
+  [FareClass.FirstClass]: { labelKey: 'Operations::Enum:FareClass.1', color: 'cyan' },
+  [FareClass.Vip]: { labelKey: 'Operations::Enum:FareClass.2', color: 'gold' },
 };
 
 // POS DTOs

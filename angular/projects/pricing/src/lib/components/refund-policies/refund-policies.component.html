@@ -1,19 +1,19 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header -->
   <div
     class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
     <div>
-      <h2 class="m-0 text-xl font-bold text-slate-800">سياسات الاسترجاع والتعديل</h2>
+      <h2 class="m-0 text-xl font-bold text-slate-800">{{ 'Pricing::Refund:Title' | abpLocalization }}</h2>
       <p class="mt-1 mb-0 text-sm text-slate-500">
-        تحديد نافذة الإلغاء المجاني، شرائح الاسترجاع الزمنية، قواعد تعديل الموعد والمقعد، ومعاينة تجربة الراكب
+        {{ 'Pricing::Refund:Subtitle' | abpLocalization }}
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
       <button nz-button nzType="default" type="button" (click)="isDrawerOpen.set(true)">
         <nz-icon nzType="eye" />
-        <span>معاينة كراكب</span>
+        <span>{{ 'Pricing::Refund:PreviewAsPassenger' | abpLocalization }}</span>
       </button>
       <button
         *abpPermission="'Pricing.RefundPolicies.Edit'"
@@ -24,7 +24,7 @@
         (click)="saveAndActivate()"
       >
         <nz-icon nzType="check-circle" />
-        <span>حفظ وتفعيل</span>
+        <span>{{ 'Pricing::Refund:SaveAndActivate' | abpLocalization }}</span>
       </button>
     </div>
   </div>
@@ -37,12 +37,12 @@
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="mb-3 flex items-center justify-between">
             <div>
-              <h3 class="m-0 text-base font-bold text-slate-800">فترة الإلغاء المجاني</h3>
+              <h3 class="m-0 text-base font-bold text-slate-800">{{ 'Pricing::Refund:FreeWindowTitle' | abpLocalization }}</h3>
               <p class="mt-0.5 mb-0 text-xs text-slate-500">
-                يحق للراكب استرجاع 100% من قيمة التذكرة خلال هذه المدة من وقت الحجز
+                {{ 'Pricing::Refund:FreeWindowDesc' | abpLocalization }}
               </p>
             </div>
-            <nz-tag nzColor="success">100% استرجاع</nz-tag>
+            <nz-tag nzColor="success">{{ 'Pricing::Refund:FullRefundBadge' | abpLocalization }}</nz-tag>
           </div>
 
           <div class="flex items-center gap-3">
@@ -54,7 +54,7 @@
               [ngModel]="freeWindowMinutes()"
               (ngModelChange)="freeWindowMinutes.set($event ?? 0)"
             />
-            <span class="text-sm font-medium text-slate-600">دقيقة بعد الحجز</span>
+            <span class="text-sm font-medium text-slate-600">{{ 'Pricing::Refund:MinutesAfterBooking' | abpLocalization }}</span>
           </div>
         </div>
 
@@ -62,14 +62,14 @@
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="mb-4 flex items-center justify-between">
             <div>
-              <h3 class="m-0 text-base font-bold text-slate-800">شرائح الاسترجاع حسب التوقيت</h3>
+              <h3 class="m-0 text-base font-bold text-slate-800">{{ 'Pricing::Refund:TiersTitle' | abpLocalization }}</h3>
               <p class="mt-0.5 mb-0 text-xs text-slate-500">
-                تُحدد نسبة الاسترجاع بناءً على عدد الساعات المتبقية قبل موعد المغادرة
+                {{ 'Pricing::Refund:TiersDesc' | abpLocalization }}
               </p>
             </div>
             <button nz-button nzType="dashed" type="button" (click)="addTier()">
               <nz-icon nzType="plus" />
-              <span>إضافة شريحة</span>
+              <span>{{ 'Pricing::Refund:AddTier' | abpLocalization }}</span>
             </button>
           </div>
 
@@ -80,7 +80,7 @@
               >
                 <div class="flex flex-wrap items-center gap-3">
                   <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-500">قبل الرحلة بـ</span>
+                    <span class="text-xs text-slate-500">{{ 'Pricing::Refund:BeforeTripBy' | abpLocalization }}</span>
                     <nz-input-number
                       class="w-28"
                       [nzMin]="0"
@@ -88,11 +88,11 @@
                       [ngModel]="tier.hoursBeforeDeparture"
                       (ngModelChange)="updateTierHours(i, $event)"
                     />
-                    <span class="text-xs font-medium text-slate-600">ساعة</span>
+                    <span class="text-xs font-medium text-slate-600">{{ 'Pricing::HourUnit' | abpLocalization }}</span>
                   </div>
 
                   <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-500">نسبة الاسترجاع</span>
+                    <span class="text-xs text-slate-500">{{ 'Pricing::Refund:RefundPercent' | abpLocalization }}</span>
                     <nz-input-number
                       class="w-28"
                       [nzMin]="0"
@@ -121,11 +121,11 @@
 
         <!-- Modification Policy Card -->
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 class="mt-0 mb-4 text-base font-bold text-slate-800">سياسة تعديل الحجز وعدم الحضور</h3>
+          <h3 class="mt-0 mb-4 text-base font-bold text-slate-800">{{ 'Pricing::Refund:ModificationTitle' | abpLocalization }}</h3>
 
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="flex items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2.5">
-              <span class="text-sm font-medium text-slate-700">السماح بتغيير الموعد</span>
+              <span class="text-sm font-medium text-slate-700">{{ 'Pricing::Refund:AllowReschedule' | abpLocalization }}</span>
               <nz-switch
                 [ngModel]="allowDateChange()"
                 (ngModelChange)="allowDateChange.set($event)"
@@ -133,7 +133,7 @@
             </div>
 
             <div class="flex items-center justify-between rounded-lg border border-slate-200 px-3.5 py-2.5">
-              <span class="text-sm font-medium text-slate-700">السماح بتغيير المقعد</span>
+              <span class="text-sm font-medium text-slate-700">{{ 'Pricing::Refund:AllowSeatChange' | abpLocalization }}</span>
               <nz-switch
                 [ngModel]="allowSeatChange()"
                 (ngModelChange)="allowSeatChange.set($event)"
@@ -141,9 +141,9 @@
             </div>
 
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-slate-600">نوع رسوم التعديل</label>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">{{ 'Pricing::Refund:ModFeeType' | abpLocalization }}</label>
               <nz-segmented
-                [nzOptions]="modFeeOptions"
+                [nzOptions]="modFeeOptions()"
                 [ngModel]="modFeeType()"
                 (ngModelChange)="onModFeeTypeChange($event)"
               />
@@ -151,7 +151,7 @@
 
             <div>
               <label class="mb-1.5 block text-xs font-medium text-slate-600">
-                قيمة رسوم التعديل ({{ modFeeType() === modificationFeeType.Fixed ? 'ج.م' : '%' }})
+                {{ 'Pricing::Refund:ModFeeValue' | abpLocalization: (modFeeType() === modificationFeeType.Fixed ? ('Pricing::Currency' | abpLocalization) : '%') }}
               </label>
               <nz-input-number
                 class="w-full"
@@ -163,7 +163,7 @@
             </div>
 
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-slate-600">الحد الأقصى للتعديلات</label>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">{{ 'Pricing::Refund:MaxModifications' | abpLocalization }}</label>
               <div class="flex items-center gap-2">
                 <nz-input-number
                   class="w-full"
@@ -172,12 +172,12 @@
                   [ngModel]="maxMods()"
                   (ngModelChange)="maxMods.set($event ?? 0)"
                 />
-                <span class="text-xs text-slate-500">تعديل</span>
+                <span class="text-xs text-slate-500">{{ 'Pricing::Refund:ModificationUnit' | abpLocalization }}</span>
               </div>
             </div>
 
             <div>
-              <label class="mb-1.5 block text-xs font-medium text-slate-600">إغلاق التعديل قبل الرحلة بـ</label>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">{{ 'Pricing::Refund:CutoffHours' | abpLocalization }}</label>
               <div class="flex items-center gap-2">
                 <nz-input-number
                   class="w-full"
@@ -186,14 +186,14 @@
                   [ngModel]="cutoffHours()"
                   (ngModelChange)="cutoffHours.set($event ?? 0)"
                 />
-                <span class="text-xs text-slate-500">ساعة</span>
+                <span class="text-xs text-slate-500">{{ 'Pricing::HourUnit' | abpLocalization }}</span>
               </div>
             </div>
           </div>
 
           <div class="mt-4 border-t border-slate-100 pt-4">
             <div class="mb-1 flex items-center justify-between text-sm">
-              <span class="font-medium text-slate-700">نسبة الاسترجاع عند عدم الحضور (No-Show)</span>
+              <span class="font-medium text-slate-700">{{ 'Pricing::Refund:NoShowRefundPercent' | abpLocalization }}</span>
               <nz-tag nzColor="error">{{ noShowPercent() }}%</nz-tag>
             </div>
             <nz-slider
@@ -210,7 +210,7 @@
       <!-- Right Column: Visual Timeline & Interactive Calculator -->
       <div class="space-y-4 lg:col-span-5">
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 class="mt-0 mb-3 text-base font-bold text-slate-800">ملخص والجدول الزمني للسياسة</h3>
+          <h3 class="mt-0 mb-3 text-base font-bold text-slate-800">{{ 'Pricing::Refund:SummaryAndTimeline' | abpLocalization }}</h3>
           <lib-refund-policy-timeline
             [freeWindowMinutes]="freeWindowMinutes()"
             [tiers]="tiers()"
@@ -227,13 +227,13 @@
         <!-- Interactive Refund Calculator Card -->
         <div class="rounded-xl border border-blue-200 bg-white p-5 shadow-sm">
           <div class="mb-3 flex items-center justify-between">
-            <h3 class="m-0 text-base font-bold text-slate-800">حاسبة الاسترجاع التفاعلية</h3>
-            <nz-tag nzColor="blue">تجربة مباشرة</nz-tag>
+            <h3 class="m-0 text-base font-bold text-slate-800">{{ 'Pricing::Refund:CalculatorTitle' | abpLocalization }}</h3>
+            <nz-tag nzColor="blue">{{ 'Pricing::Refund:LiveDemoTag' | abpLocalization }}</nz-tag>
           </div>
 
           <div class="space-y-4">
             <div>
-              <label class="mb-1 block text-xs font-medium text-slate-600">سعر التذكرة التجريبي (ج.م)</label>
+              <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::Refund:DemoTicketPrice' | abpLocalization }}</label>
               <nz-input-number
                 class="w-full"
                 [nzMin]="0"
@@ -246,8 +246,8 @@
 
             <div>
               <div class="mb-1 flex items-center justify-between text-xs">
-                <span class="font-medium text-slate-600">عدد الساعات قبل المغادرة</span>
-                <span class="font-bold text-blue-600">{{ demoHours() }} ساعة</span>
+                <span class="font-medium text-slate-600">{{ 'Pricing::Refund:DemoHoursBefore' | abpLocalization }}</span>
+                <span class="font-bold text-blue-600">{{ demoHours() }} {{ 'Pricing::HourUnit' | abpLocalization }}</span>
               </div>
               <nz-slider
                 [nzMin]="0"
@@ -260,21 +260,21 @@
 
             <div class="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-center">
               <div>
-                <div class="text-xs text-slate-500">نسبة الاسترجاع</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Refund:RefundPercentStat' | abpLocalization }}</div>
                 <div class="mt-1 text-lg font-extrabold text-blue-600">
                   {{ calcResult().refundPercent }}%
                 </div>
               </div>
               <div>
-                <div class="text-xs text-slate-500">مبلغ الاسترجاع</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Refund:RefundAmountStat' | abpLocalization }}</div>
                 <div class="mt-1 text-lg font-extrabold text-emerald-600">
-                  {{ calcResult().refundAmount | number: '1.0-2' }} <span class="text-xs">ج.م</span>
+                  {{ calcResult().refundAmount | number: '1.0-2' }} <span class="text-xs">{{ 'Pricing::Currency' | abpLocalization }}</span>
                 </div>
               </div>
               <div>
-                <div class="text-xs text-slate-500">رسوم الإلغاء</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Refund:CancelFeeStat' | abpLocalization }}</div>
                 <div class="mt-1 text-lg font-extrabold text-rose-600">
-                  {{ calcResult().cancellationFee | number: '1.0-2' }} <span class="text-xs">ج.م</span>
+                  {{ calcResult().cancellationFee | number: '1.0-2' }} <span class="text-xs">{{ 'Pricing::Currency' | abpLocalization }}</span>
                 </div>
               </div>
             </div>
@@ -287,15 +287,15 @@
   <!-- Passenger Preview Drawer -->
   <nz-drawer
     [nzVisible]="isDrawerOpen()"
-    nzPlacement="left"
-    nzTitle="معاينة السياسة للراكب"
+    [nzPlacement]="drawerPlacement"
+    [nzTitle]="'Pricing::Refund:DrawerTitle' | abpLocalization"
     [nzWidth]="460"
     (nzOnClose)="isDrawerOpen.set(false)"
   >
     <ng-container *nzDrawerContent>
-      <div class="space-y-4" dir="rtl">
+      <div class="space-y-4">
         <div class="rounded-lg bg-blue-50 p-4 text-sm text-blue-900">
-          تُعرض هذه التفاصيل للراكب قبل تأكيد الحجز في نافذة الدفع ونقاط البيع (POS).
+          {{ 'Pricing::Refund:DrawerDesc' | abpLocalization }}
         </div>
         <lib-refund-policy-timeline
           [freeWindowMinutes]="freeWindowMinutes()"

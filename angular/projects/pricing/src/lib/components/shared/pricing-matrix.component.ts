@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { LocalizationPipe } from '@abp/ng.core';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
@@ -42,6 +43,7 @@ export interface MatrixCellChangeEvent {
   imports: [
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     NzTabsModule,
     NzTagModule,
     NzInputNumberModule,

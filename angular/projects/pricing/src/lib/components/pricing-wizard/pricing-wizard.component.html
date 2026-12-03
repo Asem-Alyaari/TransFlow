@@ -1,12 +1,12 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header -->
   <div
     class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
     <div>
-      <h2 class="m-0 text-xl font-bold text-slate-800">تسعير الخطوط</h2>
+      <h2 class="m-0 text-xl font-bold text-slate-800">{{ 'Pricing::Wizard:Title' | abpLocalization }}</h2>
       <p class="mt-1 mb-0 text-sm text-slate-500">
-        معالج إعداد أسعار المقاطع، درجات الخدمة، ومعاينة التسعير الحي للخطوط المفعّلة
+        {{ 'Pricing::Wizard:Subtitle' | abpLocalization }}
       </p>
     </div>
 
@@ -14,16 +14,16 @@
       @if (!wizardMode()) {
         <button nz-button nzType="default" type="button" (click)="openSeasonsModal()">
           <nz-icon nzType="calendar" />
-          <span>العوامل الموسمية</span>
+          <span>{{ 'Pricing::Wizard:SeasonalFactors' | abpLocalization }}</span>
         </button>
         <button nz-button nzType="primary" type="button" (click)="startNewWizard()">
           <nz-icon nzType="plus" />
-          <span>معالج جديد</span>
+          <span>{{ 'Pricing::Wizard:NewWizard' | abpLocalization }}</span>
         </button>
       } @else if (matrixData()?.isActivated) {
         <button nz-button nzType="default" type="button" (click)="switchToActivatedView()">
           <nz-icon nzType="eye" />
-          <span>عرض التسعير المفعل</span>
+          <span>{{ 'Pricing::Wizard:ViewActivePricing' | abpLocalization }}</span>
         </button>
       }
     </div>
@@ -34,20 +34,29 @@
       <!-- 3-Step Wizard -->
       <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <nz-steps [nzCurrent]="wizardStep()" class="mb-6">
-          <nz-step nzTitle="اختيار الخط" nzDescription="تحديد المسار ومحطاته" />
-          <nz-step nzTitle="درجات الخدمة والتسعير" nzDescription="السعر لكل كم وتوليد الأسعار" />
-          <nz-step nzTitle="المراجعة والتفعيل" nzDescription="مراجعة المصفوفة وتفعيلها" />
+          <nz-step
+            [nzTitle]="'Pricing::Wizard:StepSelectRoute' | abpLocalization"
+            [nzDescription]="'Pricing::Wizard:StepSelectRouteDesc' | abpLocalization"
+          />
+          <nz-step
+            [nzTitle]="'Pricing::Wizard:StepClassesAndPricing' | abpLocalization"
+            [nzDescription]="'Pricing::Wizard:StepClassesAndPricingDesc' | abpLocalization"
+          />
+          <nz-step
+            [nzTitle]="'Pricing::Wizard:StepReviewAndActivate' | abpLocalization"
+            [nzDescription]="'Pricing::Wizard:StepReviewAndActivateDesc' | abpLocalization"
+          />
         </nz-steps>
 
         <!-- Step 1 -->
         @if (wizardStep() === 0) {
           <div class="space-y-4">
             <div>
-              <label class="mb-2 block text-sm font-semibold text-slate-700">اختر خط السير</label>
+              <label class="mb-2 block text-sm font-semibold text-slate-700">{{ 'Pricing::Wizard:SelectRouteLabel' | abpLocalization }}</label>
               <nz-select
                 class="w-full max-w-xl"
                 nzShowSearch
-                nzPlaceHolder="اختر الخط المراد تسعيره..."
+                [nzPlaceHolder]="'Pricing::Wizard:SelectRoutePlaceholder' | abpLocalization"
                 [ngModel]="selectedRouteId()"
                 (ngModelChange)="onRouteSelected($event)"
               >
@@ -63,15 +72,17 @@
             @if (selectedRouteLookup(); as route) {
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <div class="mb-2 flex items-center justify-between">
-                  <span class="text-sm font-bold text-slate-700">محطات الخط ({{ route.stations.length }})</span>
+                  <span class="text-sm font-bold text-slate-700">
+                    {{ 'Pricing::Wizard:RouteStationsCount' | abpLocalization: '' + route.stations.length }}
+                  </span>
                   <nz-tag [nzColor]="route.isPricingActivated ? 'success' : 'warning'">
-                    {{ route.isPricingActivated ? 'مفعل مسبقاً' : 'غير مفعل' }}
+                    {{ (route.isPricingActivated ? 'Pricing::Wizard:StatusActivated' : 'Pricing::Wizard:StatusInactive') | abpLocalization }}
                   </nz-tag>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   @for (stop of route.stations; track stop.stationId; let i = $index) {
                     <nz-tag [nzColor]="getStationTagColor(i)">
-                      {{ stop.stopOrder }}. {{ stop.stationName }} ({{ stop.distanceFromOriginKm }} كم)
+                      {{ stop.stopOrder }}. {{ stop.stationName }} ({{ stop.distanceFromOriginKm }} {{ 'Pricing::KmUnit' | abpLocalization }})
                     </nz-tag>
                   }
                 </div>
@@ -86,7 +97,7 @@
                 [disabled]="!selectedRouteId()"
                 (click)="wizardStep.set(1)"
               >
-                <span>التالي</span>
+                <span>{{ 'Pricing::Next' | abpLocalization }}</span>
               </button>
             </div>
           </div>
@@ -96,16 +107,16 @@
         @if (wizardStep() === 1) {
           <div class="space-y-5">
             <div>
-              <label class="mb-2 block text-sm font-semibold text-slate-700">درجات الخدمة المفعلة</label>
+              <label class="mb-2 block text-sm font-semibold text-slate-700">{{ 'Pricing::Wizard:EnabledFareClasses' | abpLocalization }}</label>
               <nz-select
                 class="w-full max-w-xl"
                 nzMode="multiple"
-                nzPlaceHolder="اختر درجات الخدمة..."
+                [nzPlaceHolder]="'Pricing::Wizard:SelectFareClassesPlaceholder' | abpLocalization"
                 [ngModel]="selectedClasses()"
                 (ngModelChange)="onSelectedClassesChange($event)"
               >
                 @for (fc of allFareClasses; track fc) {
-                  <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].label" />
+                  <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].labelKey | abpLocalization" />
                 }
               </nz-select>
             </div>
@@ -115,10 +126,12 @@
                 @for (fc of selectedClasses(); track fc) {
                   <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
                     <div class="mb-2 flex items-center justify-between">
-                      <span class="font-bold text-slate-800">{{ fareClassMeta[fc].label }}</span>
-                      <nz-tag [nzColor]="fareClassMeta[fc].color">{{ fareClassMeta[fc].shortLabel }}</nz-tag>
+                      <span class="font-bold text-slate-800">{{ fareClassMeta[fc].labelKey | abpLocalization }}</span>
+                      <nz-tag [nzColor]="fareClassMeta[fc].color">{{ fareClassMeta[fc].shortLabelKey | abpLocalization }}</nz-tag>
                     </div>
-                    <label class="mb-1 block text-xs text-slate-500">السعر لكل كم (ج.م)</label>
+                    <label class="mb-1 block text-xs text-slate-500">
+                      {{ 'Pricing::Wizard:RatePerKmLabel' | abpLocalization: ('Pricing::Currency' | abpLocalization) }}
+                    </label>
                     <nz-input-number
                       class="w-full"
                       [nzMin]="0.1"
@@ -134,9 +147,9 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50/70 p-4">
               <div>
-                <div class="text-sm font-bold text-blue-900">توليد أسعار المقاطع تلقائياً</div>
+                <div class="text-sm font-bold text-blue-900">{{ 'Pricing::Wizard:AutoGenerateBannerTitle' | abpLocalization }}</div>
                 <div class="text-xs text-blue-700">
-                  عدد الأسعار المحددة حالياً: <strong>{{ localFares().length }}</strong>
+                  {{ 'Pricing::Wizard:CurrentDefinedFares' | abpLocalization: '' + localFares().length }}
                 </div>
               </div>
               <button
@@ -148,13 +161,13 @@
                 [disabled]="selectedClasses().length === 0"
                 (click)="autoGenerateFares()"
               >
-                <span>توليد الأسعار تلقائياً</span>
+                <span>{{ 'Pricing::Wizard:AutoGenerateBtn' | abpLocalization }}</span>
               </button>
             </div>
 
             <div class="flex items-center justify-between pt-4">
               <button nz-button nzType="default" type="button" (click)="wizardStep.set(0)">
-                <span>السابق</span>
+                <span>{{ 'Pricing::Previous' | abpLocalization }}</span>
               </button>
               <button
                 nz-button
@@ -163,7 +176,7 @@
                 [disabled]="localFares().length === 0"
                 (click)="wizardStep.set(2)"
               >
-                <span>التالي</span>
+                <span>{{ 'Pricing::Next' | abpLocalization }}</span>
               </button>
             </div>
           </div>
@@ -174,18 +187,18 @@
           <div class="space-y-5">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <div class="text-xs text-slate-500">الخط المختار</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Wizard:SelectedRouteSummary' | abpLocalization }}</div>
                 <div class="mt-1 text-base font-bold text-slate-800">{{ matrixData()?.routeName }}</div>
               </div>
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <div class="text-xs text-slate-500">عدد المحطات</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Wizard:StationsCountSummary' | abpLocalization }}</div>
                 <div class="mt-1 text-base font-bold text-slate-800">
-                  {{ matrixData()?.stations?.length ?? 0 }} محطات
+                  {{ matrixData()?.stations?.length ?? 0 }} {{ 'Pricing::Wizard:StationsUnit' | abpLocalization }}
                 </div>
               </div>
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <div class="text-xs text-slate-500">عدد الأسعار المحددة</div>
-                <div class="mt-1 text-base font-bold text-emerald-600">{{ localFares().length }} سعر</div>
+                <div class="text-xs text-slate-500">{{ 'Pricing::Wizard:DefinedFaresSummary' | abpLocalization }}</div>
+                <div class="mt-1 text-base font-bold text-emerald-600">{{ localFares().length }} {{ 'Pricing::Wizard:FareUnit' | abpLocalization }}</div>
               </div>
             </div>
 
@@ -198,7 +211,7 @@
 
             <div class="flex items-center justify-between pt-4">
               <button nz-button nzType="default" type="button" (click)="wizardStep.set(1)">
-                <span>السابق</span>
+                <span>{{ 'Pricing::Previous' | abpLocalization }}</span>
               </button>
               <button
                 *abpPermission="'Pricing.Matrix.Activate'"
@@ -210,7 +223,7 @@
                 (click)="saveAndActivate()"
               >
                 <nz-icon nzType="check-circle" />
-                <span>تفعيل التسعير</span>
+                <span>{{ 'Pricing::Wizard:ActivatePricing' | abpLocalization }}</span>
               </button>
             </div>
           </div>
@@ -236,9 +249,9 @@
                   }
                 </nz-select>
 
-                <nz-tag nzColor="success">التسعير مفعل</nz-tag>
+                <nz-tag nzColor="success">{{ 'Pricing::Wizard:PricingActiveTag' | abpLocalization }}</nz-tag>
                 <span class="text-sm text-slate-500">
-                  {{ matrix.stations.length }} محطات • {{ localFares().length }} سعر مقطع
+                  {{ 'Pricing::Wizard:ActiveSummaryMeta' | abpLocalization: '' + matrix.stations.length : '' + localFares().length }}
                 </span>
               </div>
 
@@ -251,7 +264,7 @@
                   [nzLoading]="saving()"
                   (click)="saveActivatedChanges()"
                 >
-                  <span>حفظ التعديلات</span>
+                  <span>{{ 'Pricing::Wizard:SaveChanges' | abpLocalization }}</span>
                 </button>
               }
             </div>
@@ -274,27 +287,28 @@
 
   <!-- Quick Seasonal Factors Modal -->
   <nz-modal
+    nzDraggable
     [nzVisible]="isSeasonsModalOpen()"
-    nzTitle="العوامل الموسمية السريعة"
+    [nzTitle]="'Pricing::Wizard:QuickSeasonsTitle' | abpLocalization"
     [nzFooter]="null"
     nzWidth="700px"
     (nzOnCancel)="closeSeasonsModal()"
   >
     <ng-container *nzModalContent>
-      <div class="space-y-4" dir="rtl">
+      <div class="space-y-4">
         <div class="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-4">
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-medium text-slate-600">اسم العامل الموسمي</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::Wizard:SeasonNameLabel' | abpLocalization }}</label>
             <input
               nz-input
               type="text"
-              placeholder="مثال: ذروة الصباح"
+              [placeholder]="'Pricing::Wizard:SeasonNamePlaceholder' | abpLocalization"
               [ngModel]="quickSeasonName()"
               (ngModelChange)="quickSeasonName.set($event)"
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-600">المعامل</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::Wizard:MultiplierLabel' | abpLocalization }}</label>
             <nz-input-number
               class="w-full"
               [nzMin]="0.1"
@@ -314,11 +328,11 @@
               [nzLoading]="seasonSaving()"
               (click)="addQuickSeason()"
             >
-              <span>إضافة</span>
+              <span>{{ 'Pricing::Wizard:Add' | abpLocalization }}</span>
             </button>
           </div>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-medium text-slate-600">وقت البداية (اختياري)</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::Wizard:StartTimeOptional' | abpLocalization }}</label>
             <input
               nz-input
               type="time"
@@ -327,7 +341,7 @@
             />
           </div>
           <div class="sm:col-span-2">
-            <label class="mb-1 block text-xs font-medium text-slate-600">وقت النهاية (اختياري)</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::Wizard:EndTimeOptional' | abpLocalization }}</label>
             <input
               nz-input
               type="time"
@@ -340,11 +354,11 @@
         <nz-table [nzData]="seasons()" [nzShowPagination]="false" nzSize="small">
           <thead>
             <tr>
-              <th>العامل</th>
-              <th>المعامل</th>
-              <th>الوقت</th>
-              <th>الحالة</th>
-              <th>إجراء</th>
+              <th>{{ 'Pricing::Wizard:ColFactor' | abpLocalization }}</th>
+              <th>{{ 'Pricing::Wizard:ColMultiplier' | abpLocalization }}</th>
+              <th>{{ 'Pricing::Wizard:ColTime' | abpLocalization }}</th>
+              <th>{{ 'Pricing::Wizard:ColStatus' | abpLocalization }}</th>
+              <th>{{ 'Pricing::Wizard:ColAction' | abpLocalization }}</th>
             </tr>
           </thead>
           <tbody>
@@ -356,12 +370,12 @@
                   @if (s.startTime && s.endTime) {
                     {{ s.startTime }} - {{ s.endTime }}
                   } @else {
-                    طوال اليوم
+                    {{ 'Pricing::AllDay' | abpLocalization }}
                   }
                 </td>
                 <td>
                   <nz-tag [nzColor]="s.isActive ? 'success' : 'default'">
-                    {{ s.isActive ? 'نشط' : 'متوقف' }}
+                    {{ (s.isActive ? 'Pricing::Active' : 'Pricing::Inactive') | abpLocalization }}
                   </nz-tag>
                 </td>
                 <td>
@@ -373,7 +387,7 @@
                     nzSize="small"
                     type="button"
                     nz-popconfirm
-                    nzPopconfirmTitle="هل تريد حذف هذا العامل؟"
+                    [nzPopconfirmTitle]="'Pricing::Wizard:DeleteSeasonConfirm' | abpLocalization"
                     (nzOnConfirm)="deleteQuickSeason(s.id)"
                   >
                     <nz-icon nzType="delete" />

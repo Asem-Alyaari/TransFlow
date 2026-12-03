@@ -1,56 +1,61 @@
 <nz-modal
+  nzDraggable
   [nzVisible]="visible()"
   (nzVisibleChange)="visibleChange.emit($event)"
-  [nzTitle]="station() ? 'تعديل المحطة' : 'إضافة محطة جديدة'"
+  [nzTitle]="(station() ? 'Operations::EditStation' : 'Operations::NewStation') | abpLocalization"
   [nzOkLoading]="saving()"
-  nzOkText="حفظ"
-  nzCancelText="إلغاء"
+  [nzOkText]="'Operations::Save' | abpLocalization"
+  [nzCancelText]="'Operations::Cancel' | abpLocalization"
   (nzOnCancel)="close()"
   (nzOnOk)="save()"
 >
   <ng-container *nzModalContent>
-    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-3 pt-1" dir="rtl">
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-3 pt-1">
       <nz-form-item class="mb-0">
-        <nz-form-label nzRequired>كود المحطة</nz-form-label>
-        <nz-form-control nzErrorTip="يرجى إدخال كود المحطة (حد أقصى 32 حرف)">
+        <nz-form-label nzRequired>{{ 'Operations::StationCode' | abpLocalization }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'Operations::Stations:CodeRequired' | abpLocalization">
           <input
             nz-input
             formControlName="code"
             maxlength="32"
-            placeholder="مثال: CAI-RMS أو ALX-MHR"
+            [placeholder]="'Operations::Stations:CodePlaceholder' | abpLocalization"
             class="font-mono uppercase"
           />
         </nz-form-control>
       </nz-form-item>
 
       <nz-form-item class="mb-0">
-        <nz-form-label nzRequired>اسم المحطة</nz-form-label>
-        <nz-form-control nzErrorTip="يرجى إدخال اسم المحطة">
+        <nz-form-label nzRequired>{{ 'Operations::StationName' | abpLocalization }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'Operations::Stations:NameRequired' | abpLocalization">
           <input
             nz-input
             formControlName="name"
             maxlength="128"
-            placeholder="مثال: محطة رمسيس الرئيسية"
+            [placeholder]="'Operations::Stations:NamePlaceholder' | abpLocalization"
           />
         </nz-form-control>
       </nz-form-item>
 
       <nz-form-item class="mb-0">
-        <nz-form-label nzRequired>المدينة</nz-form-label>
-        <nz-form-control nzErrorTip="يرجى إدخال اسم المدينة">
+        <nz-form-label nzRequired>{{ 'Operations::City' | abpLocalization }}</nz-form-label>
+        <nz-form-control [nzErrorTip]="'Operations::Stations:CityRequired' | abpLocalization">
           <input
             nz-input
             formControlName="city"
             maxlength="128"
-            placeholder="مثال: القاهرة"
+            [placeholder]="'Operations::Stations:CityPlaceholder' | abpLocalization"
           />
         </nz-form-control>
       </nz-form-item>
 
       <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
         <div>
-          <div class="text-sm font-semibold text-slate-700">حالة المحطة (نشط)</div>
-          <div class="text-xs text-slate-400">المحطات النشطة فقط تظهر في خطوط السير ونقطة البيع</div>
+          <div class="text-sm font-semibold text-slate-700">
+            {{ 'Operations::Stations:ActiveSwitchLabel' | abpLocalization }}
+          </div>
+          <div class="text-xs text-slate-400">
+            {{ 'Operations::Stations:ActiveSwitchHint' | abpLocalization }}
+          </div>
         </div>
         <nz-switch formControlName="isActive" />
       </div>

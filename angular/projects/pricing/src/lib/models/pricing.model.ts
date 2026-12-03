@@ -22,16 +22,26 @@ export const ALLOWED_SEASON_ICONS: readonly string[] = [
 
 export const FARE_CLASS_META: Record<
   FareClass,
-  { label: string; shortLabel: string; color: string; defaultRate: number }
+  { labelKey: string; shortLabelKey: string; color: string; defaultRate: number }
 > = {
-  [FareClass.Standard]: { label: 'عادي', shortLabel: 'عادي', color: 'blue', defaultRate: 1.0 },
+  [FareClass.Standard]: {
+    labelKey: 'Pricing::Enum:FareClass.0',
+    shortLabelKey: 'Pricing::Enum:FareClassShort.0',
+    color: 'blue',
+    defaultRate: 1.0,
+  },
   [FareClass.FirstClass]: {
-    label: 'أولى / سياحي',
-    shortLabel: 'سياحي',
+    labelKey: 'Pricing::Enum:FareClass.1',
+    shortLabelKey: 'Pricing::Enum:FareClassShort.1',
     color: 'cyan',
     defaultRate: 1.4,
   },
-  [FareClass.Vip]: { label: 'VIP', shortLabel: 'VIP', color: 'gold', defaultRate: 1.8 },
+  [FareClass.Vip]: {
+    labelKey: 'Pricing::Enum:FareClass.2',
+    shortLabelKey: 'Pricing::Enum:FareClassShort.2',
+    color: 'gold',
+    defaultRate: 1.8,
+  },
 };
 
 export interface RoutePricingLookupDto {

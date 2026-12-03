@@ -1,50 +1,44 @@
-<div class="space-y-5" dir="rtl">
+<div class="space-y-4">
   <!-- Header -->
-  <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-    <div class="h-1.5 w-full bg-gradient-to-l from-amber-500 via-orange-500 to-rose-400"></div>
-    <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-4">
-        <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100"
-        >
-          <nz-icon nzType="car" class="text-2xl" />
-        </div>
-        <div>
-          <h2 class="m-0 text-xl font-bold text-slate-900">طلبات الإيجار وعروض الأسعار</h2>
-          <p class="mt-1 mb-0 text-sm text-slate-500">
-            استعراض طلبات تأجير الأتوبيسات السياحية والمؤسسية، مسارات الرحلات، وتقديم عروض الأسعار
-          </p>
-        </div>
-      </div>
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Bookings::Quotes:Title' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Bookings::Quotes:Subtitle' | abpLocalization }}
+      </p>
+    </div>
 
-      <div class="flex items-center gap-3">
-        <nz-select
-          class="w-48"
-          nzAllowClear
-          nzPlaceHolder="الكل"
-          [ngModel]="selectedStatus()"
-          (ngModelChange)="onStatusFilterChange($event)"
-        >
-          @for (opt of statusOptions; track opt.value) {
-            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label" />
-          }
-        </nz-select>
-      </div>
+    <div class="flex items-center gap-3">
+      <nz-select
+        class="w-48"
+        nzAllowClear
+        [nzPlaceHolder]="'Bookings::Quotes:All' | abpLocalization"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="onStatusFilterChange($event)"
+      >
+        @for (opt of statusOptions; track opt.value) {
+          <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+        }
+      </nz-select>
     </div>
   </div>
 
   <!-- RFQ Cards Grid -->
   <nz-spin [nzSpinning]="loading()">
     @if (requests().length === 0) {
-      <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <nz-empty nzNotFoundContent="لا توجد طلبات إيجار مطابقة للتصفية الحالية" />
+      <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <nz-empty [nzNotFoundContent]="'Bookings::Quotes:Empty' | abpLocalization" />
       </div>
     } @else {
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (req of requests(); track req.id) {
           @let latestQuote = getLatestQuote(req);
           <div
-            class="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md flex flex-col justify-between gap-4"
+            class="group cursor-pointer rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-blue-400 hover:shadow-md flex flex-col justify-between gap-4"
             (click)="openDetailsModal(req)"
           >
             <div class="space-y-3">
@@ -55,11 +49,14 @@
                 </span>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <nz-tag [nzColor]="rfqStatusMeta[req.status].color">
-                    {{ rfqStatusMeta[req.status].label }}
+                    {{ rfqStatusMeta[req.status].labelKey | abpLocalization }}
                   </nz-tag>
                   @if (latestQuote) {
                     <nz-tag [nzColor]="quoteStatusMeta[latestQuote.status].color">
-                      عرضنا: {{ quoteStatusMeta[latestQuote.status].label }}
+                      {{
+                        'Bookings::Quotes:OurQuote'
+                          | abpLocalization: (quoteStatusMeta[latestQuote.status].labelKey | abpLocalization)
+                      }}
                     </nz-tag>
                   }
                 </div>
@@ -71,9 +68,9 @@
                   {{ req.customerName }}
                 </h3>
                 <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span class="font-medium text-slate-700">{{ purposeLabels[req.purpose] }}</span>
+                  <span class="font-medium text-slate-700">{{ purposeLabels[req.purpose] | abpLocalization }}</span>
                   <span>•</span>
-                  <span>{{ busTypeLabels[req.busType] }}</span>
+                  <span>{{ busTypeLabels[req.busType] | abpLocalization }}</span>
                 </div>
               </div>
 
@@ -81,11 +78,11 @@
               <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
                 <div class="flex items-center gap-1.5 text-slate-600">
                   <nz-icon nzType="team" class="text-slate-400" />
-                  <span>{{ req.passengerCount }} راكب</span>
+                  <span>{{ 'Bookings::Quotes:PassengersCount' | abpLocalization: req.passengerCount.toString() }}</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-slate-600">
                   <nz-icon nzType="calendar" class="text-slate-400" />
-                  <span>{{ req.startDate }} ({{ req.durationDays }} يوم)</span>
+                  <span>{{ req.startDate }} {{ 'Bookings::Quotes:DaysCount' | abpLocalization: req.durationDays.toString() }}</span>
                 </div>
                 <div class="col-span-2 flex items-center gap-1.5 text-slate-600">
                   <nz-icon nzType="environment" class="text-slate-400" />
@@ -97,12 +94,15 @@
             <!-- Budget & Quote count -->
             <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
               <div>
-                <span class="text-slate-400">الميزانية المتوقعة:</span>
+                <span class="text-slate-400">{{ 'Bookings::Quotes:EstimatedBudget' | abpLocalization }}</span>
                 <div class="font-bold text-emerald-700">
-                  {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }} ج.م
+                  {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }}
+                  {{ 'Bookings::Currency' | abpLocalization }}
                 </div>
               </div>
-              <span class="font-semibold text-blue-600 group-hover:underline">عرض التفاصيل ←</span>
+              <span class="font-semibold text-blue-600 group-hover:underline">
+                {{ 'Bookings::Quotes:ViewDetails' | abpLocalization }}
+              </span>
             </div>
           </div>
         }
@@ -113,16 +113,21 @@
 
 <!-- RFQ Details Modal -->
 <nz-modal
+  nzDraggable
   [nzVisible]="isDetailsModalOpen()"
   (nzVisibleChange)="isDetailsModalOpen.set($event)"
   [nzWidth]="720"
-  [nzTitle]="selectedRequest() ? 'تفاصيل طلب الإيجار — ' + selectedRequest()!.requestCode : 'تفاصيل الطلب'"
+  [nzTitle]="
+    selectedRequest()
+      ? ('Bookings::Quotes:DetailsTitleWithCode' | abpLocalization: selectedRequest()!.requestCode)
+      : ('Bookings::Quotes:DetailsTitle' | abpLocalization)
+  "
   [nzFooter]="detailsFooter"
   (nzOnCancel)="closeDetailsModal()"
 >
   <ng-container *nzModalContent>
     @if (selectedRequest(); as req) {
-      <div class="space-y-5" dir="rtl">
+      <div class="space-y-5">
         <!-- Customer & Status -->
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div>
@@ -132,60 +137,69 @@
             }
           </div>
           <nz-tag [nzColor]="rfqStatusMeta[req.status].color">
-            {{ rfqStatusMeta[req.status].label }}
+            {{ rfqStatusMeta[req.status].labelKey | abpLocalization }}
           </nz-tag>
         </div>
 
         <!-- Specifications Grid -->
         <div class="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">الغرض من الرحلة</div>
-            <div class="mt-1 font-bold text-slate-800">{{ purposeLabels[req.purpose] }}</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:TripPurpose' | abpLocalization }}</div>
+            <div class="mt-1 font-bold text-slate-800">{{ purposeLabels[req.purpose] | abpLocalization }}</div>
           </div>
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">نوع الأتوبيس المطلوب</div>
-            <div class="mt-1 font-bold text-slate-800">{{ busTypeLabels[req.busType] }}</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:BusType' | abpLocalization }}</div>
+            <div class="mt-1 font-bold text-slate-800">{{ busTypeLabels[req.busType] | abpLocalization }}</div>
           </div>
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">عدد الركاب</div>
-            <div class="mt-1 font-bold text-slate-800">{{ req.passengerCount }} راكب</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:PassengerCountLabel' | abpLocalization }}</div>
+            <div class="mt-1 font-bold text-slate-800">
+              {{ 'Bookings::Quotes:PassengersCount' | abpLocalization: req.passengerCount.toString() }}
+            </div>
           </div>
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">تاريخ الانطلاق والوقت</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:DepartureDateTime' | abpLocalization }}</div>
             <div class="mt-1 font-bold text-slate-800">{{ req.startDate }} • {{ req.startTime }}</div>
           </div>
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">المدة</div>
-            <div class="mt-1 font-bold text-slate-800">{{ req.durationDays }} يوم</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:Duration' | abpLocalization }}</div>
+            <div class="mt-1 font-bold text-slate-800">
+              {{ 'Bookings::Quotes:DurationDays' | abpLocalization: req.durationDays.toString() }}
+            </div>
           </div>
           <div class="rounded-lg border border-slate-200 p-3">
-            <div class="text-slate-400">نطاق الميزانية</div>
+            <div class="text-slate-400">{{ 'Bookings::Quotes:BudgetRange' | abpLocalization }}</div>
             <div class="mt-1 font-bold text-emerald-700">
-              {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }} ج.م
+              {{ req.budgetMin | number : '1.0-0' }} - {{ req.budgetMax | number : '1.0-0' }}
+              {{ 'Bookings::Currency' | abpLocalization }}
             </div>
           </div>
         </div>
 
         <!-- Tour Route Timeline -->
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-          <h4 class="m-0 text-sm font-bold text-slate-800">مسار الرحلة ونقاط التوقف</h4>
+          <h4 class="m-0 text-sm font-bold text-slate-800">
+            {{ 'Bookings::Quotes:RouteAndStops' | abpLocalization }}
+          </h4>
           <div class="space-y-2 text-xs">
             <div class="flex items-center gap-2 font-bold text-emerald-700">
               <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-              <span>نقطة الانطلاق: {{ req.startPointName }}</span>
+              <span>{{ 'Bookings::Quotes:StartPoint' | abpLocalization: req.startPointName }}</span>
             </div>
             @for (stop of req.stopPoints; track stop.id) {
-              <div class="mr-1 flex items-center gap-2 border-r-2 border-slate-200 pr-3 text-slate-700">
+              <div class="ms-1 flex items-center gap-2 border-s-2 border-slate-200 ps-3 text-slate-700">
                 <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                  توقف {{ stop.stopOrder }}
+                  {{ 'Bookings::Quotes:StopNumber' | abpLocalization: stop.stopOrder.toString() }}
                 </span>
                 <span class="font-medium">{{ stop.name }}</span>
-                <span class="text-slate-400">({{ stop.durationMinutes }} دقيقة)</span>
+                <span class="text-slate-400">
+                  {{ 'Bookings::Quotes:MinutesCount' | abpLocalization: stop.durationMinutes.toString() }}
+                </span>
               </div>
             }
             <div class="flex items-center gap-2 font-bold text-blue-700">
               <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
-              <span>نقطة الوصول النهائية: {{ req.endPointName }}</span>
+              <span>{{ 'Bookings::Quotes:EndPoint' | abpLocalization: req.endPointName }}</span>
             </div>
           </div>
         </div>
@@ -193,7 +207,9 @@
         <!-- Submitted Quotes -->
         @if (req.quotes.length > 0) {
           <div class="space-y-2">
-            <h4 class="m-0 text-sm font-bold text-slate-800">العروض المقدمة ({{ req.quotes.length }})</h4>
+            <h4 class="m-0 text-sm font-bold text-slate-800">
+              {{ 'Bookings::Quotes:SubmittedQuotes' | abpLocalization: req.quotes.length.toString() }}
+            </h4>
             @for (quote of req.quotes; track quote.id) {
               <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -202,25 +218,25 @@
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="text-sm font-extrabold text-emerald-700">
-                      {{ quote.totalPrice | number : '1.2-2' }} ج.م
+                      {{ quote.totalPrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                     </span>
                     <nz-tag [nzColor]="quoteStatusMeta[quote.status].color">
-                      {{ quoteStatusMeta[quote.status].label }}
+                      {{ quoteStatusMeta[quote.status].labelKey | abpLocalization }}
                     </nz-tag>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-1.5">
                   @for (svc of quote.includedServices; track svc) {
-                    <nz-tag nzColor="blue" class="m-0 text-[11px]">{{ svc }}</nz-tag>
+                    <nz-tag nzColor="blue" class="m-0 text-[11px]">{{ getServiceLabel(svc) }}</nz-tag>
                   }
                 </div>
                 @if (quote.validUntil || quote.notes) {
                   <div class="text-slate-500">
                     @if (quote.validUntil) {
-                      <span>صالح حتى: {{ quote.validUntil }}</span>
+                      <span>{{ 'Bookings::Quotes:ValidUntil' | abpLocalization: quote.validUntil }}</span>
                     }
                     @if (quote.notes) {
-                      <span class="mr-2">• {{ quote.notes }}</span>
+                      <span class="ms-2">• {{ quote.notes }}</span>
                     }
                   </div>
                 }
@@ -235,7 +251,7 @@
   <ng-template #detailsFooter>
     <div class="flex items-center justify-end gap-2">
       <button nz-button nzType="default" type="button" (click)="closeDetailsModal()">
-        <span>إغلاق</span>
+        <span>{{ 'Bookings::Close' | abpLocalization }}</span>
       </button>
       @if (selectedRequest(); as req) {
         @if (canSubmitQuote(req)) {
@@ -247,7 +263,7 @@
             (click)="openSubmitQuoteModal()"
           >
             <nz-icon nzType="plus" />
-            <span>تقديم عرض سعر</span>
+            <span>{{ 'Bookings::Quotes:SubmitQuoteBtn' | abpLocalization }}</span>
           </button>
         }
       }
@@ -257,33 +273,34 @@
 
 <!-- Submit Quote Modal -->
 <nz-modal
+  nzDraggable
   [nzVisible]="isSubmitModalOpen()"
   (nzVisibleChange)="isSubmitModalOpen.set($event)"
   [nzWidth]="560"
-  nzTitle="تقديم عرض سعر جديد"
+  [nzTitle]="'Bookings::Quotes:SubmitModalTitle' | abpLocalization"
   [nzOkLoading]="submittingQuote()"
-  nzOkText="إرسال عرض السعر"
-  nzCancelText="إلغاء"
+  [nzOkText]="'Bookings::Quotes:SubmitOk' | abpLocalization"
+  [nzCancelText]="'Bookings::Cancel' | abpLocalization"
   (nzOnCancel)="isSubmitModalOpen.set(false)"
   (nzOnOk)="submitQuote()"
 >
   <ng-container *nzModalContent>
-    <div class="space-y-4" dir="rtl">
+    <div class="space-y-4">
       <div>
         <label class="mb-1.5 block text-xs font-bold text-slate-700">
-          المركبة المخصصة <span class="text-rose-500">*</span>
+          {{ 'Bookings::Quotes:AssignedVehicle' | abpLocalization }} <span class="text-rose-500">*</span>
         </label>
         <nz-select
           class="w-full"
           nzShowSearch
-          nzPlaceHolder="اختر مركبة نشطة من الأسطول..."
+          [nzPlaceHolder]="'Bookings::Quotes:SelectVehiclePlaceholder' | abpLocalization"
           [ngModel]="quoteVehicleId()"
           (ngModelChange)="quoteVehicleId.set($event)"
         >
           @for (v of vehiclesLookup(); track v.id) {
             <nz-option
               [nzValue]="v.id"
-              [nzLabel]="v.type + ' — لوحة: ' + v.plateNumber + ' (' + v.capacity + ' مقعد)'"
+              [nzLabel]="'Bookings::Quotes:VehicleOptionLabel' | abpLocalization: v.type : v.plateNumber : v.capacity.toString()"
             />
           }
         </nz-select>
@@ -292,7 +309,7 @@
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label class="mb-1.5 block text-xs font-bold text-slate-700">
-            السعر الإجمالي (ج.م) <span class="text-rose-500">*</span>
+            {{ 'Bookings::Quotes:TotalPriceLabel' | abpLocalization }} <span class="text-rose-500">*</span>
           </label>
           <nz-input-number
             class="w-full"
@@ -304,7 +321,9 @@
         </div>
 
         <div>
-          <label class="mb-1.5 block text-xs font-bold text-slate-700">صالح حتى تاريخ</label>
+          <label class="mb-1.5 block text-xs font-bold text-slate-700">
+            {{ 'Bookings::Quotes:ValidUntilLabel' | abpLocalization }}
+          </label>
           <input
             type="date"
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
@@ -315,7 +334,9 @@
       </div>
 
       <div>
-        <label class="mb-2 block text-xs font-bold text-slate-700">الخدمات المشمولة في العرض</label>
+        <label class="mb-2 block text-xs font-bold text-slate-700">
+          {{ 'Bookings::Quotes:IncludedServices' | abpLocalization }}
+        </label>
         <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
           @for (svc of availableServices; track svc) {
             <label
@@ -323,19 +344,21 @@
               [ngModel]="isServiceChecked(svc)"
               (ngModelChange)="toggleService(svc, $event)"
             >
-              {{ svc }}
+              {{ getServiceLabel(svc) }}
             </label>
           }
         </div>
       </div>
 
       <div>
-        <label class="mb-1.5 block text-xs font-bold text-slate-700">ملاحظات إضافية</label>
+        <label class="mb-1.5 block text-xs font-bold text-slate-700">
+          {{ 'Bookings::Quotes:AdditionalNotes' | abpLocalization }}
+        </label>
         <textarea
           nz-input
           rows="3"
           maxlength="1000"
-          placeholder="أي تفاصيل أو شروط خاصة بالعرض..."
+          [placeholder]="'Bookings::Quotes:NotesPlaceholder' | abpLocalization"
           [ngModel]="quoteNotes()"
           (ngModelChange)="quoteNotes.set($event)"
         ></textarea>

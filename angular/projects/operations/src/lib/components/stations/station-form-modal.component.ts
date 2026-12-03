@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { LocalizationPipe, LocalizationService } from '@abp/ng.core';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -23,6 +24,7 @@ import { StationService } from '../../services/station.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    LocalizationPipe,
     NzModalModule,
     NzFormModule,
     NzInputModule,
@@ -34,6 +36,7 @@ export class StationFormModalComponent {
   private readonly stationService = inject(StationService);
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly visible = input<boolean>(false);
@@ -108,7 +111,9 @@ export class StationFormModalComponent {
       next: result => {
         this.saving.set(false);
         this.message.success(
-          editing ? 'تم تحديث بيانات المحطة بنجاح' : 'تمت إضافة المحطة بنجاح',
+          this.localization.instant(
+            editing ? 'Operations::StationUpdated' : 'Operations::StationCreated',
+          ),
         );
         this.saved.emit(result);
         this.visibleChange.emit(false);

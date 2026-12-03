@@ -1,47 +1,106 @@
 @import "tailwindcss" important;
 
 :root {
-  --lpx-brand: #3b82f6;
+  --lpx-brand: #2563eb;
+  --lpx-primary: #2563eb;
 }
 
-/* Custom Tailwind styling for LeptonX Shell & Side Menu */
+html,
+body {
+  @apply bg-slate-50 text-slate-800;
+}
+
+/* Unified Light Slate/Blue Theme for LeptonX Shell & Side Menu */
 body #lpx-wrapper {
+  /* Main Content Canvas */
   .lpx-content-container {
     @apply bg-slate-50;
   }
 
+  /* Topbar aligned with 72px sidebar header */
   .lpx-topbar-container {
     @apply bg-transparent shadow-none;
   }
 
   .lpx-topbar-container .lpx-topbar {
-    @apply rounded-none border-x-0 border-t-0 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md;
+    @apply flex min-h-[72px] items-center rounded-none border-x-0 border-t-0 border-b border-slate-200/90 bg-white px-5 py-0 shadow-none;
+  }
+
+  .lpx-topbar,
+  .lpx-breadcrumb-item,
+  .lpx-nav-menu .menu-item .menu-item-text {
+    @apply font-sans;
+  }
+
+  .lpx-breadcrumb-item {
+    @apply text-xs font-medium text-slate-500;
   }
 
   .lpx-footbar-container {
     @apply bg-transparent shadow-none;
   }
+
+  /* Sidebar Container */
   .lpx-sidebar-container {
-    @apply border-e border-slate-800/80 bg-slate-900 shadow-2xl;
+    @apply border-e border-slate-200/90 bg-white shadow-[0_1px_12px_rgba(15,23,42,0.04)];
   }
 
   .lpx-sidebar {
-    @apply bg-slate-900 text-slate-300;
+    @apply bg-white text-slate-600;
   }
 
+  .lpx-sidebar .lpx-nav {
+    @apply overflow-x-hidden overflow-y-auto bg-white text-slate-600;
+  }
+
+  /* Brand Header (72px height matching topbar) */
   .lpx-sidebar .lpx-logo-container {
-    @apply border-b border-slate-800/80 bg-slate-900/95 backdrop-blur-md;
+    @apply flex h-[72px] items-center justify-between gap-2 border-b border-slate-100 bg-white px-4 py-0;
+  }
+
+  .lpx-sidebar .lpx-logo-container .tf-brand-link {
+    @apply flex min-w-0 items-center gap-2.5 no-underline;
+  }
+
+  .lpx-sidebar .lpx-logo-container .tf-brand-badge {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-sm text-white shadow-sm shadow-blue-600/20;
+  }
+
+  .lpx-sidebar .lpx-logo-container .tf-brand-text {
+    @apply flex min-w-0 flex-col leading-tight;
+  }
+
+  .lpx-sidebar .lpx-logo-container .tf-brand-title {
+    @apply truncate text-[15px] font-bold tracking-tight text-slate-800;
+  }
+
+  .lpx-sidebar .lpx-logo-container .tf-brand-subtitle {
+    @apply truncate text-[11px] font-medium text-slate-500;
   }
 
   .lpx-sidebar .lpx-logo-container .menu-collapse-icon {
-    @apply rounded-lg p-1 text-slate-400 transition-colors duration-200 hover:bg-slate-800 hover:text-white;
+    @apply static right-auto left-auto top-auto flex h-8 w-8 shrink-0 translate-y-0 items-center justify-center rounded-lg text-lg text-slate-400 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-700;
   }
 
+  /* Prevent LeptonX RTL scrollbar width shrink */
+  .lpx-sidebar.lpx-scroll-container.lpx-has-scrollbar .lpx-nav {
+    @apply min-w-full;
+  }
+
+  .lpx-sidebar.lpx-scroll-container.lpx-has-scrollbar .lpx-nav-menu {
+    @apply max-w-full;
+  }
+
+  /* Nav Menu List */
   .lpx-sidebar .lpx-nav .lpx-nav-menu {
-    @apply bg-transparent px-0 pb-6;
+    @apply max-w-full space-y-1 bg-white px-3 py-3;
   }
 
-  /* Custom scrollbar */
+  /* Subtle Light Scrollbar */
+  .lpx-nav-menu {
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
   .lpx-nav-menu::-webkit-scrollbar {
     @apply w-1.5;
   }
@@ -51,67 +110,55 @@ body #lpx-wrapper {
   }
 
   .lpx-nav-menu::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-slate-700/80 hover:bg-slate-600;
+    @apply rounded-full bg-slate-200 hover:bg-slate-300;
   }
 
-  /* Sidebar search filter */
-  .lpx-menu-filter {
-    @apply mx-3 mt-3 mb-3 flex items-center gap-2 rounded-xl border border-slate-700/70 bg-slate-800/80 px-3 py-1 transition-all duration-200 focus-within:border-blue-500/70 focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-blue-500/20;
-  }
-
-  .lpx-menu-filter .menu-filter-icon {
-    @apply text-slate-400;
-  }
-
-  .lpx-menu-filter .menu-filter-input {
-    @apply h-8 w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none;
-  }
-
-  /* Group labels */
+  /* Group Labels (if any) */
   .lpx-nav-menu .group-menu-item {
-    @apply px-4 pt-4 pb-1.5 text-[11px] font-bold tracking-wider text-slate-500 uppercase;
+    @apply px-3 pt-3 pb-1 text-[11px] font-bold tracking-wide text-slate-400 uppercase;
   }
 
-  /* Top-level menu links */
+  /* Top-Level Navigation Links */
   .lpx-nav-menu .lpx-menu-item-link {
-    @apply relative mx-2.5 my-0.5 flex h-10 w-auto items-center rounded-xl px-3 leading-normal text-slate-300 transition-all duration-200;
+    @apply relative mx-0 my-0 flex h-10 w-full items-center gap-2.5 rounded-xl px-3 leading-normal text-slate-600 transition-all duration-150;
   }
 
   .lpx-nav-menu .lpx-menu-item-link .lpx-menu-item-text {
-    @apply text-sm font-medium;
+    @apply w-auto flex-1 truncate text-[13.5px] font-medium;
+  }
+
+  .lpx-nav-menu .lpx-menu-item-link .lpx-menu-item-icon {
+    @apply flex w-5 shrink-0 items-center justify-center;
   }
 
   .lpx-nav-menu .lpx-menu-item-link .lpx-menu-item-icon .lpx-icon {
-    @apply w-7 text-[15px] text-slate-400 opacity-100 transition-colors duration-200;
+    @apply w-5 text-[15px] leading-none text-slate-400 opacity-100 transition-colors duration-150;
   }
 
   .lpx-nav-menu .lpx-menu-item-link .dd-icon {
-    @apply text-slate-500 opacity-90 transition-all duration-200;
+    @apply static right-auto left-auto ms-auto flex w-5 shrink-0 items-center justify-center text-xs text-slate-400 opacity-100 transition-colors duration-150;
   }
 
   .lpx-nav-menu .lpx-menu-item-link:hover {
-    @apply bg-slate-800/80 text-white;
+    @apply bg-slate-100/90 text-slate-900;
   }
 
-  .lpx-nav-menu .lpx-menu-item-link:hover .lpx-menu-item-icon .lpx-icon {
-    @apply text-blue-400;
-  }
-
+  .lpx-nav-menu .lpx-menu-item-link:hover .lpx-menu-item-icon .lpx-icon,
   .lpx-nav-menu .lpx-menu-item-link:hover .dd-icon {
-    @apply text-slate-200;
+    @apply text-blue-600;
   }
 
   .lpx-nav-menu .lpx-menu-item-link.expanded {
-    @apply bg-slate-800/90 text-white;
+    @apply bg-slate-100 font-semibold text-slate-900;
   }
 
   .lpx-nav-menu .lpx-menu-item-link.expanded .lpx-menu-item-icon .lpx-icon,
   .lpx-nav-menu .lpx-menu-item-link.expanded .dd-icon {
-    @apply text-blue-400;
+    @apply text-blue-600;
   }
 
   .lpx-nav-menu .lpx-menu-item-link.selected {
-    @apply bg-gradient-to-l from-blue-600 to-blue-500 font-semibold text-white shadow-md shadow-blue-950/40;
+    @apply bg-blue-600 font-semibold text-white shadow-sm shadow-blue-600/20;
   }
 
   .lpx-nav-menu .lpx-menu-item-link.selected .lpx-menu-item-icon .lpx-icon,
@@ -119,51 +166,140 @@ body #lpx-wrapper {
     @apply text-white;
   }
 
-  /* Submenu container & items */
+  /* Submenu Tree & Child Links */
   .lpx-nav-menu .lpx-inner-menu {
-    @apply mx-3 my-1.5 space-y-0.5 rounded-xl border border-slate-800/70 bg-slate-950/60 p-1.5;
+    @apply my-1 ms-5 me-1 space-y-0.5 rounded-none border-0 border-s-2 border-slate-200/90 bg-transparent py-0.5 ps-2.5 pe-0;
+  }
+
+  .lpx-nav-menu .lpx-inner-menu .lpx-inner-menu {
+    @apply ms-3.5 me-0 border-s border-slate-200/80 ps-2;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link {
-    @apply mx-0 my-0 h-9 rounded-lg px-3 leading-normal text-slate-400 transition-all duration-200;
+    @apply mx-0 my-0 flex h-9 w-full items-center gap-2 rounded-lg px-2.5 leading-normal text-slate-600 transition-all duration-150;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link .lpx-menu-item-text {
-    @apply w-auto flex-1 text-[13px] font-normal;
+    @apply w-auto flex-1 truncate text-[13px] font-medium;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-icon {
-    @apply me-2 ms-0;
+    @apply ms-0 me-0 flex w-4 shrink-0 items-center justify-center;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-icon .lpx-icon {
-    @apply w-4 text-xs text-slate-500;
+    @apply w-4 text-[13px] text-slate-400;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link:hover {
-    @apply bg-slate-800/70 text-slate-100;
+    @apply bg-slate-100/90 text-slate-900;
   }
 
-  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link:hover .lpx-menu-item-icon .lpx-icon {
-    @apply text-blue-400;
+  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link:hover .lpx-menu-item-icon .lpx-icon,
+  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link:hover .dd-icon {
+    @apply text-blue-600;
+  }
+
+  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.expanded {
+    @apply bg-slate-100/80 font-semibold text-slate-900;
+  }
+
+  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.expanded .lpx-menu-item-icon .lpx-icon,
+  .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.expanded .dd-icon {
+    @apply text-blue-600;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.selected {
-    @apply border border-blue-500/30 bg-blue-600/20 bg-none font-semibold text-blue-300 shadow-none;
+    @apply border border-blue-200/80 bg-blue-50 bg-none font-semibold text-blue-700 shadow-none;
   }
 
   .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.selected .lpx-menu-item-icon .lpx-icon {
-    @apply text-blue-400;
+    @apply text-blue-600;
   }
 
-  /* Collapsed / hover-trigger mode */
+  /* Mobile Navbar & Drawer */
+  .lpx-mobile-navbar,
+  .lpx-mobile-nav-items,
+  .user-menu-groups {
+    @apply border-b border-slate-200 bg-white text-slate-700;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container {
+    @apply flex items-center px-4 py-0;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container .tf-brand-link {
+    @apply flex min-w-0 items-center gap-2.5 no-underline;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container .tf-brand-badge {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-sm text-white shadow-sm;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container .tf-brand-text {
+    @apply flex min-w-0 flex-col leading-tight;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container .tf-brand-title {
+    @apply truncate text-[15px] font-bold text-slate-800;
+  }
+
+  .lpx-mobile-navbar .lpx-logo-container .tf-brand-subtitle {
+    @apply truncate text-[11px] font-medium text-slate-500;
+  }
+
+  .lpx-mobile-navbar .user-menu .lpx-icon {
+    @apply text-2xl text-slate-600;
+  }
+
+  /* Collapsed / Hover-Trigger Mode */
   &.hover-trigger .lpx-sidebar-container:not(:hover) {
+    .lpx-logo-container {
+      @apply w-[72px] justify-center px-0;
+    }
+
+    .lpx-nav-menu {
+      @apply px-2;
+    }
+
     .lpx-nav-menu .lpx-menu-item-link {
-      @apply mx-2 justify-center px-0;
+      @apply justify-center px-0;
     }
 
     .lpx-nav-menu .lpx-inner-menu {
       @apply hidden;
     }
   }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .lpx-sidebar-container:not(:hover) {
+      .lpx-logo-container {
+        @apply w-[72px] justify-center px-0;
+      }
+
+      .lpx-nav-menu {
+        @apply px-2;
+      }
+
+      .lpx-nav-menu .lpx-menu-item-link {
+        @apply justify-center px-0;
+      }
+
+      .lpx-nav-menu .lpx-inner-menu {
+        @apply hidden;
+      }
+    }
+  }
+}
+
+/* Fix NG-ZORRO vertical form label alignment when .ant-form-rtl and .ant-form-vertical share the same element */
+.ant-form-rtl.ant-form-vertical .ant-form-item:not(.ant-form-item-horizontal) .ant-form-item-label,
+.ant-form-rtl:not(.ant-form-inline) .ant-form-item:not(.ant-form-item-horizontal) .ant-form-item-label,
+.ant-form-rtl .ant-form-item-vertical .ant-form-item-label,
+[dir='rtl'] .ant-form-vertical .ant-form-item:not(.ant-form-item-horizontal) .ant-form-item-label {
+  text-align: right;
+}
+
+.ant-modal-header[style*='move'] {
+  user-select: none;
 }

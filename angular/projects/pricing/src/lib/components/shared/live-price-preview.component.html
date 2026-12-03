@@ -1,17 +1,17 @@
-<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" dir="rtl">
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
   <div class="mb-4 flex items-center justify-between">
     <div>
-      <h3 class="m-0 text-base font-bold text-slate-800">معاينة السعر المباشر (POS)</h3>
+      <h3 class="m-0 text-base font-bold text-slate-800">{{ 'Pricing::LivePreview:Title' | abpLocalization }}</h3>
       <p class="mt-0.5 mb-0 text-xs text-slate-500">
-        محاكاة حساب التذكرة متضمناً معامل الموسم ورسوم الخدمة ({{ matrix()?.serviceFeePercent ?? 5 }}%)
+        {{ 'Pricing::LivePreview:Subtitle' | abpLocalization: '' + (matrix()?.serviceFeePercent ?? 5) }}
       </p>
     </div>
-    <nz-tag nzColor="geekblue">حاسبة مباشرة</nz-tag>
+    <nz-tag nzColor="geekblue">{{ 'Pricing::LivePreview:LiveCalculator' | abpLocalization }}</nz-tag>
   </div>
 
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">من محطة</label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::LivePreview:FromStation' | abpLocalization }}</label>
       <nz-select
         class="w-full"
         [ngModel]="fromStationId()"
@@ -26,7 +26,7 @@
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">إلى محطة</label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::LivePreview:ToStation' | abpLocalization }}</label>
       <nz-select
         class="w-full"
         [ngModel]="toStationId()"
@@ -39,24 +39,24 @@
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">درجة الخدمة</label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::LivePreview:FareClass' | abpLocalization }}</label>
       <nz-select
         class="w-full"
         [ngModel]="selectedClass()"
         (ngModelChange)="selectedClass.set($event)"
       >
         @for (fc of matrix()?.enabledClasses ?? []; track fc) {
-          <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].label" />
+          <nz-option [nzValue]="fc" [nzLabel]="fareClassMeta[fc].labelKey | abpLocalization" />
         }
       </nz-select>
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">العامل الموسمي</label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::LivePreview:SeasonalFactor' | abpLocalization }}</label>
       <nz-select
         class="w-full"
         nzAllowClear
-        nzPlaceHolder="السعر الأساسي (1.0x)"
+        [nzPlaceHolder]="'Pricing::LivePreview:BasePriceOption' | abpLocalization"
         [ngModel]="selectedSeasonId()"
         (ngModelChange)="selectedSeasonId.set($event)"
       >
@@ -70,7 +70,7 @@
     </div>
 
     <div>
-      <label class="mb-1 block text-xs font-medium text-slate-600">عدد المقاعد</label>
+      <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::LivePreview:SeatCount' | abpLocalization }}</label>
       <nz-input-number
         class="w-full"
         [nzMin]="1"
@@ -84,25 +84,25 @@
   @if (quote(); as q) {
     <div class="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-4">
       <div>
-        <div class="text-xs text-slate-500">السعر الأساسي للمقعد</div>
+        <div class="text-xs text-slate-500">{{ 'Pricing::LivePreview:BaseSeatPrice' | abpLocalization }}</div>
         <div class="mt-1 text-base font-bold text-slate-800">
-          {{ q.unitBasePrice | number: '1.0-2' }} ج.م
+          {{ q.unitBasePrice | number: '1.0-2' }} {{ 'Pricing::Currency' | abpLocalization }}
         </div>
       </div>
       <div>
-        <div class="text-xs text-slate-500">المعامل المطبق ({{ q.seasonLabel }})</div>
+        <div class="text-xs text-slate-500">{{ 'Pricing::LivePreview:AppliedMultiplier' | abpLocalization: q.seasonLabel }}</div>
         <div class="mt-1 text-base font-bold text-blue-600">×{{ q.multiplier | number: '1.2-2' }}</div>
       </div>
       <div>
-        <div class="text-xs text-slate-500">رسوم الخدمة ({{ q.serviceFeePercent }}%)</div>
+        <div class="text-xs text-slate-500">{{ 'Pricing::LivePreview:ServiceFee' | abpLocalization: '' + q.serviceFeePercent }}</div>
         <div class="mt-1 text-base font-bold text-slate-700">
-          {{ q.serviceFeeAmount | number: '1.0-2' }} ج.م
+          {{ q.serviceFeeAmount | number: '1.0-2' }} {{ 'Pricing::Currency' | abpLocalization }}
         </div>
       </div>
       <div>
-        <div class="text-xs text-slate-500">الإجمالي النهائي</div>
+        <div class="text-xs text-slate-500">{{ 'Pricing::LivePreview:FinalTotal' | abpLocalization }}</div>
         <div class="mt-1 text-lg font-extrabold text-emerald-600">
-          {{ q.grandTotal | number: '1.0-2' }} ج.م
+          {{ q.grandTotal | number: '1.0-2' }} {{ 'Pricing::Currency' | abpLocalization }}
         </div>
       </div>
     </div>

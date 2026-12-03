@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -45,6 +45,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzStepsModule,
     NzSelectModule,
@@ -68,6 +69,7 @@ export class PricingWizardComponent implements OnInit {
   private readonly seasonalFactorService = inject(SeasonalFactorService);
   private readonly message = inject(NzMessageService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly localization = inject(LocalizationService);
 
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -227,7 +229,7 @@ export class PricingWizardComponent implements OnInit {
     const routeId = this.selectedRouteId();
     const classes = this.selectedClasses();
     if (!routeId || classes.length === 0) {
-      this.message.warning('يرجى اختيار الخط ودرجة خدمة واحدة على الأقل');
+      this.message.warning(this.localization.instant('Pricing::Wizard:WarnSelectRouteAndClass'));
       return;
     }
 
@@ -250,7 +252,9 @@ export class PricingWizardComponent implements OnInit {
         next: matrix => {
           this.applyLoadedMatrix(matrix);
           this.saving.set(false);
-          this.message.success(`تم توليد ${matrix.fares.length} سعر بنجاح`);
+          this.message.success(
+            this.localization.instant('Pricing::Wizard:SuccessGenerated', `${matrix.fares.length}`),
+          );
           this.refreshRoutesLookup();
           this.cdr.markForCheck();
         },
@@ -333,9 +337,9 @@ export class PricingWizardComponent implements OnInit {
           this.saving.set(false);
           if (activate) {
             this.wizardMode.set(false);
-            this.message.success('تم تفعيل التسعير للخط بنجاح');
+            this.message.success(this.localization.instant('Pricing::Wizard:SuccessActivated'));
           } else {
-            this.message.success('تم حفظ التعديلات بنجاح');
+            this.message.success(this.localization.instant('Pricing::Wizard:SuccessSaved'));
           }
           this.refreshRoutesLookup();
           this.cdr.markForCheck();
@@ -379,7 +383,7 @@ export class PricingWizardComponent implements OnInit {
   addQuickSeason(): void {
     const label = this.quickSeasonName().trim();
     if (!label) {
-      this.message.warning('يرجى إدخال اسم العامل الموسمي');
+      this.message.warning(this.localization.instant('Pricing::Wizard:WarnEnterSeasonName'));
       return;
     }
 
@@ -403,7 +407,7 @@ export class PricingWizardComponent implements OnInit {
           this.quickSeasonStartTime.set('');
           this.quickSeasonEndTime.set('');
           this.seasonSaving.set(false);
-          this.message.success('تمت إضافة العامل الموسمي');
+          this.message.success(this.localization.instant('Pricing::Wizard:SuccessSeasonAdded'));
           this.cdr.markForCheck();
         },
         error: () => {
@@ -417,7 +421,7 @@ export class PricingWizardComponent implements OnInit {
     this.seasonalFactorService.delete(id).subscribe({
       next: () => {
         this.seasons.update(list => list.filter(s => s.id !== id));
-        this.message.success('تم حذف العامل الموسمي');
+        this.message.success(this.localization.instant('Pricing::Wizard:SuccessSeasonDeleted'));
         this.cdr.markForCheck();
       },
     });

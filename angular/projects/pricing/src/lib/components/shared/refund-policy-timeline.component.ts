@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { LocalizationPipe } from '@abp/ng.core';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { ModificationFeeType } from '../../models/pricing.model';
 
@@ -11,7 +12,7 @@ export interface TimelineTierItem {
   selector: 'lib-refund-policy-timeline',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NzTagModule],
+  imports: [LocalizationPipe, NzTagModule],
   templateUrl: './refund-policy-timeline.component.html',
 })
 export class RefundPolicyTimelineComponent {

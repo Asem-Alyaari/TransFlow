@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
@@ -52,6 +52,7 @@ type PosStage =
   imports: [
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzStepsModule,
     NzRadioModule,
@@ -85,7 +86,20 @@ type PosStage =
 export class PosComponent implements OnInit {
   private readonly posService = inject(PosService);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  get isRtl(): boolean {
+    return this.localization.currentLang?.startsWith('ar') ?? true;
+  }
+
+  get forwardArrowIcon(): string {
+    return this.isRtl ? 'arrow-left' : 'arrow-right';
+  }
+
+  get backArrowIcon(): string {
+    return this.isRtl ? 'arrow-right' : 'arrow-left';
+  }
 
   readonly tripBookingType = TripBookingType;
   readonly paymentMethodEnum = PaymentMethod;
@@ -103,19 +117,19 @@ export class PosComponent implements OnInit {
   readonly stepsList = computed(() => {
     if (this.tripType() === TripBookingType.RoundTrip) {
       return [
-        { key: 'search' as PosStage, title: 'البحث' },
-        { key: 'outbound-seats' as PosStage, title: 'مقاعد الذهاب' },
-        { key: 'return-search' as PosStage, title: 'بحث العودة' },
-        { key: 'return-seats' as PosStage, title: 'مقاعد العودة' },
-        { key: 'payment' as PosStage, title: 'الدفع' },
-        { key: 'ticket' as PosStage, title: 'التذكرة' },
+        { key: 'search' as PosStage, titleKey: 'Bookings::Pos:StepSearch' },
+        { key: 'outbound-seats' as PosStage, titleKey: 'Bookings::Pos:StepOutboundSeats' },
+        { key: 'return-search' as PosStage, titleKey: 'Bookings::Pos:StepReturnSearch' },
+        { key: 'return-seats' as PosStage, titleKey: 'Bookings::Pos:StepReturnSeats' },
+        { key: 'payment' as PosStage, titleKey: 'Bookings::Pos:StepPayment' },
+        { key: 'ticket' as PosStage, titleKey: 'Bookings::Pos:StepTicket' },
       ];
     }
     return [
-      { key: 'search' as PosStage, title: 'البحث' },
-      { key: 'outbound-seats' as PosStage, title: 'مقاعد الذهاب' },
-      { key: 'payment' as PosStage, title: 'الدفع' },
-      { key: 'ticket' as PosStage, title: 'التذكرة' },
+      { key: 'search' as PosStage, titleKey: 'Bookings::Pos:StepSearch' },
+      { key: 'outbound-seats' as PosStage, titleKey: 'Bookings::Pos:StepOutboundSeats' },
+      { key: 'payment' as PosStage, titleKey: 'Bookings::Pos:StepPayment' },
+      { key: 'ticket' as PosStage, titleKey: 'Bookings::Pos:StepTicket' },
     ];
   });
 
@@ -223,15 +237,15 @@ export class PosComponent implements OnInit {
     const date = this.outboundDate();
 
     if (!fromId || !toId) {
-      this.message.warning('يرجى اختيار محطة القيام ومحطة الوصول');
+      this.message.warning(this.localization.instant('Bookings::Pos:SelectStationsWarning'));
       return;
     }
     if (fromId === toId) {
-      this.message.warning('محطة القيام ومحطة الوصول يجب أن تكونا مختلفتين');
+      this.message.warning(this.localization.instant('Bookings::Pos:SameStationsWarning'));
       return;
     }
     if (!date) {
-      this.message.warning('يرجى تحديد تاريخ الذهاب');
+      this.message.warning(this.localization.instant('Bookings::Pos:SelectOutboundDateWarning'));
       return;
     }
 
@@ -327,7 +341,7 @@ export class PosComponent implements OnInit {
             },
       ),
     );
-    this.message.info('تم تعبئة بيانات جميع الركاب مثل الراكب الأول');
+    this.message.info(this.localization.instant('Bookings::Pos:FilledOutboundLikeFirst'));
   }
 
   updateOutboundPassenger(index: number, field: keyof PosPassengerInputDto, value: string): void {
@@ -461,7 +475,7 @@ export class PosComponent implements OnInit {
             },
       ),
     );
-    this.message.info('تم تعبئة بيانات جميع ركاب العودة مثل الراكب الأول');
+    this.message.info(this.localization.instant('Bookings::Pos:FilledReturnLikeFirst'));
   }
 
   updateReturnPassenger(index: number, field: keyof PosPassengerInputDto, value: string): void {
@@ -530,15 +544,15 @@ export class PosComponent implements OnInit {
     if (method === PaymentMethod.Card) {
       const digits = this.cardNumber().replace(/\D/g, '');
       if (digits.length < 12 || digits.length > 19) {
-        this.message.warning('يرجى إدخال رقم بطاقة صحيح (16 رقم)');
+        this.message.warning(this.localization.instant('Bookings::Pos:InvalidCardNumber'));
         return;
       }
       if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(this.cardExpiry().trim())) {
-        this.message.warning('يرجى إدخال تاريخ انتهاء البطاقة بصيغة MM/YY');
+        this.message.warning(this.localization.instant('Bookings::Pos:InvalidCardExpiry'));
         return;
       }
       if (!/^\d{3,4}$/.test(this.cardCvv().trim())) {
-        this.message.warning('يرجى إدخال رمز الأمان CVV (3 أو 4 أرقام)');
+        this.message.warning(this.localization.instant('Bookings::Pos:InvalidCardCvv'));
         return;
       }
       cardLast4 = digits.slice(-4);
@@ -586,7 +600,9 @@ export class PosComponent implements OnInit {
           this.cardExpiry.set('');
           this.cardCvv.set('');
           this.stage.set('ticket');
-          this.message.success(`تم إصدار التذكرة بنجاح — ${booking.pnr}`);
+          this.message.success(
+            this.localization.instant('Bookings::Pos:TicketIssuedSuccess', booking.pnr),
+          );
           this.cdr.markForCheck();
         },
         error: () => {
@@ -634,29 +650,33 @@ export class PosComponent implements OnInit {
   getSeatsListByLeg(booking: BookingDetailDto, leg: BookingLegType): string {
     return this.getPassengersByLeg(booking, leg)
       .map(p => p.seatNumber)
-      .join('، ');
+      .join(this.isRtl ? '، ' : ', ');
   }
 
   private validatePassengerSection(phone: string, passengers: PosPassengerInputDto[]): boolean {
     if (passengers.length === 0) {
-      this.message.warning('يرجى اختيار مقعد واحد على الأقل من الخريطة');
+      this.message.warning(this.localization.instant('Bookings::Pos:SelectAtLeastOneSeat'));
       return false;
     }
 
     const cleanPhone = (phone ?? '').trim();
     if (!/^01[0125]\d{8}$/.test(cleanPhone)) {
-      this.message.warning('يرجى إدخال رقم هاتف حاجز مصري صحيح (01xxxxxxxxx)');
+      this.message.warning(this.localization.instant('Bookings::Pos:InvalidBookerPhone'));
       return false;
     }
 
     for (let i = 0; i < passengers.length; i++) {
       const p = passengers[i];
       if (!p.passengerName.trim()) {
-        this.message.warning(`يرجى إدخال الاسم الكامل للراكب في المقعد ${p.seatNumber}`);
+        this.message.warning(
+          this.localization.instant('Bookings::Pos:EnterPassengerNameForSeat', p.seatNumber),
+        );
         return false;
       }
       if (!p.idNumber.trim()) {
-        this.message.warning(`يرجى إدخال رقم الهوية للراكب في المقعد ${p.seatNumber}`);
+        this.message.warning(
+          this.localization.instant('Bookings::Pos:EnterPassengerIdForSeat', p.seatNumber),
+        );
         return false;
       }
     }

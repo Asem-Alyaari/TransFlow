@@ -1,37 +1,29 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header Card -->
-  <div
-    class="no-print overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
-  >
-    <div class="h-1.5 w-full bg-gradient-to-l from-blue-600 via-indigo-500 to-sky-400"></div>
-    <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex items-center gap-4">
-        <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100"
-        >
-          <nz-icon nzType="shopping-cart" class="text-2xl" />
-        </div>
-        <div>
-          <h2 class="m-0 text-xl font-bold text-slate-900">نقطة البيع (POS)</h2>
-          <p class="mt-1 mb-0 text-sm text-slate-500">
-            حجز وإصدار التذاكر الفورية، اختيار المقاعد، حساب الرسوم، والطباعة المباشرة
-          </p>
-        </div>
+  <div class="no-print rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="m-0 text-xl font-bold text-slate-800">
+          {{ 'Bookings::Pos:Title' | abpLocalization }}
+        </h2>
+        <p class="mt-1 mb-0 text-sm text-slate-500">
+          {{ 'Bookings::Pos:Subtitle' | abpLocalization }}
+        </p>
       </div>
 
       @if (stage() !== 'search') {
         <button nz-button nzType="default" type="button" (click)="resetWizard()">
           <nz-icon nzType="reload" />
-          <span>بدء حجز جديد</span>
+          <span>{{ 'Bookings::Pos:NewBookingBtn' | abpLocalization }}</span>
         </button>
       }
     </div>
 
     <!-- Stepper -->
-    <div class="border-t border-slate-100 bg-slate-50/70 px-6 py-4">
+    <div class="mt-4 border-t border-slate-100 pt-4">
       <nz-steps [nzCurrent]="currentStepIndex()" nzSize="small">
         @for (step of stepsList(); track step.key) {
-          <nz-step [nzTitle]="step.title" />
+          <nz-step [nzTitle]="step.titleKey | abpLocalization" />
         }
       </nz-steps>
     </div>
@@ -39,27 +31,35 @@
 
   <!-- STAGE 1: Search -->
   @if (stage() === 'search') {
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h3 class="m-0 text-base font-bold text-slate-800">1. البحث عن الرحلات المتاحة</h3>
+        <h3 class="m-0 text-base font-bold text-slate-800">
+          {{ 'Bookings::Pos:Stage1Title' | abpLocalization }}
+        </h3>
 
         <nz-radio-group
           [ngModel]="tripType()"
           (ngModelChange)="onTripTypeChange($event)"
           nzButtonStyle="solid"
         >
-          <label nz-radio-button [nzValue]="tripBookingType.OneWay">ذهاب فقط</label>
-          <label nz-radio-button [nzValue]="tripBookingType.RoundTrip">ذهاب وعودة</label>
+          <label nz-radio-button [nzValue]="tripBookingType.OneWay">
+            {{ 'Bookings::Enum:TripBookingType.0' | abpLocalization }}
+          </label>
+          <label nz-radio-button [nzValue]="tripBookingType.RoundTrip">
+            {{ 'Bookings::Enum:TripBookingType.1' | abpLocalization }}
+          </label>
         </nz-radio-group>
       </div>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-12 items-end">
         <div class="md:col-span-4">
-          <label class="mb-1.5 block text-xs font-semibold text-slate-600">محطة القيام</label>
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">
+            {{ 'Bookings::Pos:FromStation' | abpLocalization }}
+          </label>
           <nz-select
             class="w-full"
             nzShowSearch
-            nzPlaceHolder="اختر محطة القيام..."
+            [nzPlaceHolder]="'Bookings::Pos:FromStationPlaceholder' | abpLocalization"
             [ngModel]="fromStationId()"
             (ngModelChange)="fromStationId.set($event)"
           >
@@ -74,7 +74,7 @@
             nz-button
             nzType="default"
             type="button"
-            title="تبديل المحطات"
+            [title]="'Bookings::Pos:SwapStationsTitle' | abpLocalization"
             (click)="swapStations()"
           >
             <nz-icon nzType="swap" />
@@ -82,11 +82,13 @@
         </div>
 
         <div class="md:col-span-4">
-          <label class="mb-1.5 block text-xs font-semibold text-slate-600">محطة الوصول</label>
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">
+            {{ 'Bookings::Pos:ToStation' | abpLocalization }}
+          </label>
           <nz-select
             class="w-full"
             nzShowSearch
-            nzPlaceHolder="اختر محطة الوصول..."
+            [nzPlaceHolder]="'Bookings::Pos:ToStationPlaceholder' | abpLocalization"
             [ngModel]="toStationId()"
             (ngModelChange)="toStationId.set($event)"
           >
@@ -97,7 +99,9 @@
         </div>
 
         <div class="md:col-span-3">
-          <label class="mb-1.5 block text-xs font-semibold text-slate-600">تاريخ الذهاب</label>
+          <label class="mb-1.5 block text-xs font-semibold text-slate-600">
+            {{ 'Bookings::Pos:OutboundDate' | abpLocalization }}
+          </label>
           <input
             type="date"
             class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
@@ -108,7 +112,9 @@
 
         @if (tripType() === tripBookingType.RoundTrip) {
           <div class="md:col-span-3">
-            <label class="mb-1.5 block text-xs font-semibold text-slate-600">تاريخ العودة</label>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-600">
+              {{ 'Bookings::Pos:ReturnDate' | abpLocalization }}
+            </label>
             <input
               type="date"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
@@ -129,7 +135,7 @@
             (click)="searchOutboundTrips()"
           >
             <nz-icon nzType="search" />
-            <span>بحث عن الرحلات</span>
+            <span>{{ 'Bookings::Pos:SearchTripsBtn' | abpLocalization }}</span>
           </button>
         </div>
       </div>
@@ -139,12 +145,12 @@
         @if (outboundSearched()) {
           @if (outboundTrips().length === 0) {
             <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-              <nz-empty nzNotFoundContent="لا توجد رحلات مجدولة متاحة بين المحطتين في هذا التاريخ" />
+              <nz-empty [nzNotFoundContent]="'Bookings::Pos:NoOutboundTrips' | abpLocalization" />
             </div>
           } @else {
             <div class="space-y-3 pt-2">
               <div class="text-xs font-semibold text-slate-500">
-                الرحلات المتاحة ({{ outboundTrips().length }}) — اختر رحلة للمتابعة
+                {{ 'Bookings::Pos:AvailableTripsPrompt' | abpLocalization: outboundTrips().length.toString() }}
               </div>
 
               @for (trip of outboundTrips(); track trip.tripId) {
@@ -168,7 +174,7 @@
                         </span>
                         <span class="text-sm font-bold text-slate-900">{{ trip.routeName }}</span>
                         <nz-tag [nzColor]="fareClassLabels[trip.fareClass].color">
-                          {{ fareClassLabels[trip.fareClass].label }}
+                          {{ fareClassLabels[trip.fareClass].labelKey | abpLocalization }}
                         </nz-tag>
                         @if (trip.appliedSeasonLabel) {
                           <nz-tag nzColor="orange">{{ trip.appliedSeasonLabel }}</nz-tag>
@@ -181,22 +187,22 @@
                           <span>{{ trip.departureTime }} ← {{ trip.arrivalTime }}</span>
                         </span>
                         <span>{{ trip.fromStationName }} ← {{ trip.toStationName }}</span>
-                        <span>{{ trip.vehicleModelSnapshot || 'أتوبيس مكيف' }}</span>
+                        <span>{{ trip.vehicleModelSnapshot || ('Bookings::Pos:AirConditionedBus' | abpLocalization) }}</span>
                         <nz-tag [nzColor]="trip.availableSeatsCount > 5 ? 'success' : 'warning'">
-                          {{ trip.availableSeatsCount }} مقعد متاح
+                          {{ 'Bookings::Pos:AvailableSeatsCount' | abpLocalization: trip.availableSeatsCount.toString() }}
                         </nz-tag>
                       </div>
                     </div>
 
                     <div class="flex items-center justify-between gap-4 sm:justify-end">
-                      <div class="text-left">
+                      <div class="text-end">
                         <div class="text-lg font-extrabold text-emerald-700">
-                          {{ trip.effectiveSeatPrice | number : '1.0-2' }} ج.م
+                          {{ trip.effectiveSeatPrice | number : '1.0-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                         </div>
-                        <div class="text-[11px] text-slate-400">للمقعد الواحد</div>
+                        <div class="text-[11px] text-slate-400">{{ 'Bookings::Pos:PerSeat' | abpLocalization }}</div>
                       </div>
                       <nz-icon
-                        [nzType]="isSelected ? 'check-circle' : 'arrow-left'"
+                        [nzType]="isSelected ? 'check-circle' : forwardArrowIcon"
                         class="text-xl"
                         [class.text-blue-600]="isSelected"
                         [class.text-slate-300]="!isSelected"
@@ -219,8 +225,8 @@
           [disabled]="!selectedOutboundTrip()"
           (click)="proceedToOutboundSeats()"
         >
-          <span>متابعة لاختيار المقاعد</span>
-          <nz-icon nzType="arrow-left" />
+          <span>{{ 'Bookings::Pos:ProceedToSeats' | abpLocalization }}</span>
+          <nz-icon [nzType]="forwardArrowIcon" />
         </button>
       </div>
     </div>
@@ -233,17 +239,19 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <!-- Seat Map (5 cols) -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <h3 class="m-0 text-base font-bold text-slate-800">اختر مقاعد الذهاب</h3>
+                  <h3 class="m-0 text-base font-bold text-slate-800">
+                    {{ 'Bookings::Pos:SelectOutboundSeatsTitle' | abpLocalization }}
+                  </h3>
                   <p class="mt-0.5 mb-0 text-xs text-slate-500">
                     {{ seatMap.fromStationName }} ← {{ seatMap.toStationName }} • {{ seatMap.departureTime }}
                   </p>
                 </div>
-                <div class="text-left">
+                <div class="text-end">
                   <div class="text-sm font-extrabold text-blue-700">
-                    {{ outboundLiveTotal() | number : '1.0-2' }} ج.م
+                    {{ outboundLiveTotal() | number : '1.0-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                   </div>
                   <div class="text-[11px] text-slate-400">
                     {{ selectedOutboundSeats().length }} × {{ seatMap.unitSeatPrice | number : '1.0-2' }}
@@ -263,20 +271,22 @@
 
           <!-- Passenger Data (7 cols) -->
           <div class="lg:col-span-7">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="m-0 text-base font-bold text-slate-800">بيانات الحاجز والركاب (الذهاب)</h3>
+                <h3 class="m-0 text-base font-bold text-slate-800">
+                  {{ 'Bookings::Pos:PassengerDataOutboundTitle' | abpLocalization }}
+                </h3>
                 @if (outboundPassengers().length > 1) {
                   <button nz-button nzType="dashed" nzSize="small" type="button" (click)="fillAllOutboundLikeFirst()">
                     <nz-icon nzType="copy" />
-                    <span>تعبئة الكل مثل الأول</span>
+                    <span>{{ 'Bookings::Pos:FillAllLikeFirst' | abpLocalization }}</span>
                   </button>
                 }
               </div>
 
               <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
                 <label class="mb-1.5 block text-xs font-bold text-slate-700">
-                  رقم هاتف الحاجز <span class="text-rose-500">*</span>
+                  {{ 'Bookings::Pos:BookerPhone' | abpLocalization }} <span class="text-rose-500">*</span>
                 </label>
                 <input
                   nz-input
@@ -287,7 +297,7 @@
                   (ngModelChange)="bookerPhone.set($event)"
                 />
                 <div class="mt-1 text-[11px] text-slate-500">
-                  مطلوب للتواصل وإرسال تفاصيل التذكرة (يبدأ بـ 010 / 011 / 012 / 015)
+                  {{ 'Bookings::Pos:BookerPhoneHint' | abpLocalization }}
                 </div>
               </div>
 
@@ -295,42 +305,48 @@
                 <nz-alert
                   nzType="info"
                   nzShowIcon
-                  nzMessage="يرجى الضغط على المقاعد المتاحة في خريطة الأتوبيس لإدخال بيانات الركاب"
+                  [nzMessage]="'Bookings::Pos:SelectSeatsPrompt' | abpLocalization"
                 />
               } @else {
                 <div class="space-y-3">
                   @for (p of outboundPassengers(); track p.seatNumber; let i = $index) {
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                       <div class="mb-3 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">راكب #{{ i + 1 }}</span>
-                        <nz-tag nzColor="blue">مقعد {{ p.seatNumber }}</nz-tag>
+                        <span class="text-xs font-bold text-slate-700">
+                          {{ 'Bookings::Pos:PassengerNumber' | abpLocalization: (i + 1).toString() }}
+                        </span>
+                        <nz-tag nzColor="blue">
+                          {{ 'Bookings::Pos:SeatBadge' | abpLocalization: p.seatNumber }}
+                        </nz-tag>
                       </div>
 
                       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                           <label class="mb-1 block text-xs text-slate-600">
-                            الاسم الكامل <span class="text-rose-500">*</span>
+                            {{ 'Bookings::Pos:FullName' | abpLocalization }} <span class="text-rose-500">*</span>
                           </label>
                           <input
                             nz-input
-                            placeholder="الاسم الثلاثي"
+                            [placeholder]="'Bookings::Pos:FullNamePlaceholder' | abpLocalization"
                             [ngModel]="p.passengerName"
                             (ngModelChange)="updateOutboundPassenger(i, 'passengerName', $event)"
                           />
                         </div>
                         <div>
                           <label class="mb-1 block text-xs text-slate-600">
-                            رقم الهوية / الرقم القومي <span class="text-rose-500">*</span>
+                            {{ 'Bookings::Pos:NationalIdLabel' | abpLocalization }} <span class="text-rose-500">*</span>
                           </label>
                           <input
                             nz-input
-                            placeholder="14 رقم"
+                            [placeholder]="'Bookings::Pos:NationalIdPlaceholder' | abpLocalization"
                             [ngModel]="p.idNumber"
                             (ngModelChange)="updateOutboundPassenger(i, 'idNumber', $event)"
                           />
                         </div>
                         <div>
-                          <label class="mb-1 block text-xs text-slate-600">الجوال (اختياري)</label>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            {{ 'Bookings::Pos:MobileOptional' | abpLocalization }}
+                          </label>
                           <input
                             nz-input
                             placeholder="01xxxxxxxxx"
@@ -346,8 +362,8 @@
 
               <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <button nz-button nzType="default" type="button" (click)="stage.set('search')">
-                  <nz-icon nzType="arrow-right" />
-                  <span>رجوع للبحث</span>
+                  <nz-icon [nzType]="backArrowIcon" />
+                  <span>{{ 'Bookings::Pos:BackToSearch' | abpLocalization }}</span>
                 </button>
                 <button
                   nz-button
@@ -358,9 +374,13 @@
                   (click)="continueFromOutboundSeats()"
                 >
                   <span>
-                    {{ tripType() === tripBookingType.RoundTrip ? 'متابعة لرحلة العودة' : 'متابعة للدفع' }}
+                    {{
+                      (tripType() === tripBookingType.RoundTrip
+                        ? 'Bookings::Pos:ProceedToReturn'
+                        : 'Bookings::Pos:ProceedToPayment') | abpLocalization
+                    }}
                   </span>
-                  <nz-icon nzType="arrow-left" />
+                  <nz-icon [nzType]="forwardArrowIcon" />
                 </button>
               </div>
             </div>
@@ -372,10 +392,12 @@
 
   <!-- STAGE 3: Return Search (Round-trip only) -->
   @if (stage() === 'return-search') {
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="m-0 text-base font-bold text-slate-800">3. اختيار رحلة العودة</h3>
+          <h3 class="m-0 text-base font-bold text-slate-800">
+            {{ 'Bookings::Pos:Stage3Title' | abpLocalization }}
+          </h3>
           <p class="mt-0.5 mb-0 text-xs text-slate-500">
             {{ selectedOutboundTrip()?.toStationName }} ← {{ selectedOutboundTrip()?.fromStationName }}
           </p>
@@ -391,7 +413,7 @@
           />
           <button nz-button nzType="primary" type="button" [nzLoading]="searchingReturn()" (click)="searchReturnTrips()">
             <nz-icon nzType="search" />
-            <span>تحديث البحث</span>
+            <span>{{ 'Bookings::Pos:RefreshSearch' | abpLocalization }}</span>
           </button>
         </div>
       </div>
@@ -400,7 +422,7 @@
         @if (returnSearched()) {
           @if (returnTrips().length === 0) {
             <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center space-y-2">
-              <nz-empty nzNotFoundContent="لا توجد رحلات عودة متاحة في هذا التاريخ — يمكنك تغيير تاريخ العودة أو الحجز كذهاب فقط" />
+              <nz-empty [nzNotFoundContent]="'Bookings::Pos:NoReturnTrips' | abpLocalization" />
             </div>
           } @else {
             <div class="space-y-3">
@@ -424,22 +446,22 @@
                         </span>
                         <span class="text-sm font-bold text-slate-900">{{ trip.routeName }}</span>
                         <nz-tag [nzColor]="fareClassLabels[trip.fareClass].color">
-                          {{ fareClassLabels[trip.fareClass].label }}
+                          {{ fareClassLabels[trip.fareClass].labelKey | abpLocalization }}
                         </nz-tag>
                       </div>
                       <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
                         <span class="font-bold text-blue-700">{{ trip.departureTime }} ← {{ trip.arrivalTime }}</span>
                         <span>{{ trip.fromStationName }} ← {{ trip.toStationName }}</span>
                         <nz-tag [nzColor]="trip.availableSeatsCount > 5 ? 'success' : 'warning'">
-                          {{ trip.availableSeatsCount }} مقعد متاح
+                          {{ 'Bookings::Pos:AvailableSeatsCount' | abpLocalization: trip.availableSeatsCount.toString() }}
                         </nz-tag>
                       </div>
                     </div>
-                    <div class="text-left">
+                    <div class="text-end">
                       <div class="text-lg font-extrabold text-emerald-700">
-                        {{ trip.effectiveSeatPrice | number : '1.0-2' }} ج.م
+                        {{ trip.effectiveSeatPrice | number : '1.0-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                       </div>
-                      <div class="text-[11px] text-slate-400">للمقعد الواحد</div>
+                      <div class="text-[11px] text-slate-400">{{ 'Bookings::Pos:PerSeat' | abpLocalization }}</div>
                     </div>
                   </div>
                 </div>
@@ -451,8 +473,8 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <button nz-button nzType="default" type="button" (click)="stage.set('outbound-seats')">
-          <nz-icon nzType="arrow-right" />
-          <span>رجوع لمقاعد الذهاب</span>
+          <nz-icon [nzType]="backArrowIcon" />
+          <span>{{ 'Bookings::Pos:BackToOutboundSeats' | abpLocalization }}</span>
         </button>
         <button
           nz-button
@@ -462,8 +484,8 @@
           [disabled]="!selectedReturnTrip()"
           (click)="proceedToReturnSeats()"
         >
-          <span>متابعة لاختيار مقاعد العودة</span>
-          <nz-icon nzType="arrow-left" />
+          <span>{{ 'Bookings::Pos:ProceedToReturnSeats' | abpLocalization }}</span>
+          <nz-icon [nzType]="forwardArrowIcon" />
         </button>
       </div>
     </div>
@@ -475,17 +497,19 @@
       @if (returnSeatMap(); as seatMap) {
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div class="lg:col-span-5">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
                 <div>
-                  <h3 class="m-0 text-base font-bold text-slate-800">اختر مقاعد العودة</h3>
+                  <h3 class="m-0 text-base font-bold text-slate-800">
+                    {{ 'Bookings::Pos:SelectReturnSeatsTitle' | abpLocalization }}
+                  </h3>
                   <p class="mt-0.5 mb-0 text-xs text-slate-500">
                     {{ seatMap.fromStationName }} ← {{ seatMap.toStationName }} • {{ seatMap.departureTime }}
                   </p>
                 </div>
-                <div class="text-left">
+                <div class="text-end">
                   <div class="text-sm font-extrabold text-blue-700">
-                    {{ returnLiveTotal() | number : '1.0-2' }} ج.م
+                    {{ returnLiveTotal() | number : '1.0-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                   </div>
                   <div class="text-[11px] text-slate-400">
                     {{ selectedReturnSeats().length }} × {{ seatMap.unitSeatPrice | number : '1.0-2' }}
@@ -504,13 +528,15 @@
           </div>
 
           <div class="lg:col-span-7">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="m-0 text-base font-bold text-slate-800">بيانات ركاب العودة</h3>
+                <h3 class="m-0 text-base font-bold text-slate-800">
+                  {{ 'Bookings::Pos:ReturnPassengersTitle' | abpLocalization }}
+                </h3>
                 @if (returnPassengers().length > 1) {
                   <button nz-button nzType="dashed" nzSize="small" type="button" (click)="fillAllReturnLikeFirst()">
                     <nz-icon nzType="copy" />
-                    <span>تعبئة الكل مثل الأول</span>
+                    <span>{{ 'Bookings::Pos:FillAllLikeFirst' | abpLocalization }}</span>
                   </button>
                 }
               </div>
@@ -519,20 +545,24 @@
                 <nz-alert
                   nzType="info"
                   nzShowIcon
-                  nzMessage="يرجى اختيار مقاعد العودة من خريطة الأتوبيس"
+                  [nzMessage]="'Bookings::Pos:SelectReturnSeatsPrompt' | abpLocalization"
                 />
               } @else {
                 <div class="space-y-3">
                   @for (p of returnPassengers(); track p.seatNumber; let i = $index) {
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                       <div class="mb-3 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">راكب العودة #{{ i + 1 }}</span>
-                        <nz-tag nzColor="cyan">مقعد {{ p.seatNumber }}</nz-tag>
+                        <span class="text-xs font-bold text-slate-700">
+                          {{ 'Bookings::Pos:ReturnPassengerNumber' | abpLocalization: (i + 1).toString() }}
+                        </span>
+                        <nz-tag nzColor="cyan">
+                          {{ 'Bookings::Pos:SeatBadge' | abpLocalization: p.seatNumber }}
+                        </nz-tag>
                       </div>
                       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                           <label class="mb-1 block text-xs text-slate-600">
-                            الاسم الكامل <span class="text-rose-500">*</span>
+                            {{ 'Bookings::Pos:FullName' | abpLocalization }} <span class="text-rose-500">*</span>
                           </label>
                           <input
                             nz-input
@@ -542,7 +572,7 @@
                         </div>
                         <div>
                           <label class="mb-1 block text-xs text-slate-600">
-                            رقم الهوية <span class="text-rose-500">*</span>
+                            {{ 'Bookings::Pos:IdNumberShort' | abpLocalization }} <span class="text-rose-500">*</span>
                           </label>
                           <input
                             nz-input
@@ -551,7 +581,9 @@
                           />
                         </div>
                         <div>
-                          <label class="mb-1 block text-xs text-slate-600">الجوال (اختياري)</label>
+                          <label class="mb-1 block text-xs text-slate-600">
+                            {{ 'Bookings::Pos:MobileOptional' | abpLocalization }}
+                          </label>
                           <input
                             nz-input
                             [ngModel]="p.phone"
@@ -566,8 +598,8 @@
 
               <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <button nz-button nzType="default" type="button" (click)="stage.set('return-search')">
-                  <nz-icon nzType="arrow-right" />
-                  <span>رجوع لرحلات العودة</span>
+                  <nz-icon [nzType]="backArrowIcon" />
+                  <span>{{ 'Bookings::Pos:BackToReturnSearch' | abpLocalization }}</span>
                 </button>
                 <button
                   nz-button
@@ -577,8 +609,8 @@
                   [disabled]="returnPassengers().length === 0"
                   (click)="continueFromReturnSeats()"
                 >
-                  <span>متابعة للدفع</span>
-                  <nz-icon nzType="arrow-left" />
+                  <span>{{ 'Bookings::Pos:ProceedToPayment' | abpLocalization }}</span>
+                  <nz-icon [nzType]="forwardArrowIcon" />
                 </button>
               </div>
             </div>
@@ -595,8 +627,10 @@
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <!-- Payment Method & Card Form (7 cols) -->
           <div class="lg:col-span-7 space-y-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-              <h3 class="m-0 text-base font-bold text-slate-800">اختر وسيلة الدفع</h3>
+            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+              <h3 class="m-0 text-base font-bold text-slate-800">
+                {{ 'Bookings::Pos:SelectPaymentMethod' | abpLocalization }}
+              </h3>
 
               <div class="grid grid-cols-3 gap-3">
                 <button
@@ -609,7 +643,7 @@
                   (click)="paymentMethod.set(paymentMethodEnum.Cash)"
                 >
                   <nz-icon nzType="dollar" class="text-2xl" />
-                  <span class="text-sm font-bold">نقدي</span>
+                  <span class="text-sm font-bold">{{ 'Bookings::Enum:PaymentMethod.0' | abpLocalization }}</span>
                 </button>
 
                 <button
@@ -622,7 +656,7 @@
                   (click)="paymentMethod.set(paymentMethodEnum.Card)"
                 >
                   <nz-icon nzType="credit-card" class="text-2xl" />
-                  <span class="text-sm font-bold">بطاقة</span>
+                  <span class="text-sm font-bold">{{ 'Bookings::Enum:PaymentMethod.1' | abpLocalization }}</span>
                 </button>
 
                 <button
@@ -635,17 +669,19 @@
                   (click)="paymentMethod.set(paymentMethodEnum.Wallet)"
                 >
                   <nz-icon nzType="wallet" class="text-2xl" />
-                  <span class="text-sm font-bold">محفظة</span>
+                  <span class="text-sm font-bold">{{ 'Bookings::Enum:PaymentMethod.2' | abpLocalization }}</span>
                 </button>
               </div>
 
               @if (paymentMethod() === paymentMethodEnum.Card) {
                 <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                   <div class="text-xs font-bold text-slate-600">
-                    بيانات البطاقة (للتحقق فقط — يُحفظ آخر 4 أرقام فقط)
+                    {{ 'Bookings::Pos:CardDetailsHint' | abpLocalization }}
                   </div>
                   <div>
-                    <label class="mb-1 block text-xs text-slate-600">رقم البطاقة</label>
+                    <label class="mb-1 block text-xs text-slate-600">
+                      {{ 'Bookings::Pos:CardNumber' | abpLocalization }}
+                    </label>
                     <input
                       nz-input
                       placeholder="4242 4242 4242 4242"
@@ -656,7 +692,9 @@
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
-                      <label class="mb-1 block text-xs text-slate-600">تاريخ الانتهاء (MM/YY)</label>
+                      <label class="mb-1 block text-xs text-slate-600">
+                        {{ 'Bookings::Pos:CardExpiry' | abpLocalization }}
+                      </label>
                       <input
                         nz-input
                         placeholder="08/28"
@@ -666,7 +704,9 @@
                       />
                     </div>
                     <div>
-                      <label class="mb-1 block text-xs text-slate-600">رمز الأمان (CVV)</label>
+                      <label class="mb-1 block text-xs text-slate-600">
+                        {{ 'Bookings::Pos:CardCvv' | abpLocalization }}
+                      </label>
                       <input
                         nz-input
                         type="password"
@@ -684,18 +724,18 @@
               <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 space-y-2">
                 <div class="flex items-center gap-2 text-xs font-bold text-amber-900">
                   <nz-icon nzType="safety-certificate" />
-                  <span>ملخص سياسة الإلغاء والاسترجاع</span>
+                  <span>{{ 'Bookings::Pos:RefundPolicySummary' | abpLocalization }}</span>
                 </div>
                 <div class="flex flex-wrap gap-2 text-xs text-amber-800">
                   <span class="rounded bg-white px-2.5 py-1 ring-1 ring-amber-200">
-                    خلال {{ preview.activeRefundPolicy.freeWindowMinutes }} دقيقة: استرجاع 100%
+                    {{ 'Bookings::Pos:FreeWindowSummary' | abpLocalization: preview.activeRefundPolicy.freeWindowMinutes.toString() }}
                   </span>
                   @for (tier of preview.activeRefundPolicy.tiers; track tier.id) {
                     <span class="rounded bg-white px-2.5 py-1 ring-1 ring-amber-200">
                       @if (tier.hoursBeforeDeparture > 0) {
-                        قبل {{ tier.hoursBeforeDeparture }} ساعة: {{ tier.refundPercent }}%
+                        {{ 'Bookings::Pos:BeforeDepartureTier' | abpLocalization: tier.hoursBeforeDeparture.toString() : tier.refundPercent.toString() }}
                       } @else {
-                        بعد ذلك: {{ tier.refundPercent }}%
+                        {{ 'Bookings::Pos:AfterTier' | abpLocalization: tier.refundPercent.toString() }}
                       }
                     </span>
                   }
@@ -706,43 +746,45 @@
 
           <!-- Breakdown & Confirm (5 cols) -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-              <h3 class="m-0 text-base font-bold text-slate-800">ملخص الفاتورة</h3>
+            <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <h3 class="m-0 text-base font-bold text-slate-800">
+                {{ 'Bookings::Pos:InvoiceSummary' | abpLocalization }}
+              </h3>
 
               <div class="space-y-2.5 text-sm">
                 <div class="flex items-center justify-between text-slate-600">
-                  <span>السعر الأساسي (ذهاب: {{ outboundPassengers().length }} مقعد)</span>
+                  <span>{{ 'Bookings::Pos:OutboundBasePrice' | abpLocalization: outboundPassengers().length.toString() }}</span>
                   <span class="font-semibold text-slate-800">
-                    {{ preview.outboundTotalPrice | number : '1.2-2' }} ج.م
+                    {{ preview.outboundTotalPrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                   </span>
                 </div>
 
                 @if (preview.returnTotalPrice) {
                   <div class="flex items-center justify-between text-slate-600">
-                    <span>رحلة العودة ({{ returnPassengers().length }} مقعد)</span>
+                    <span>{{ 'Bookings::Pos:ReturnTripBasePrice' | abpLocalization: returnPassengers().length.toString() }}</span>
                     <span class="font-semibold text-slate-800">
-                      {{ preview.returnTotalPrice | number : '1.2-2' }} ج.م
+                      {{ preview.returnTotalPrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                     </span>
                   </div>
                 }
 
                 <div class="flex items-center justify-between border-t border-slate-100 pt-2 text-slate-600">
-                  <span>إجمالي السعر الأساسي</span>
+                  <span>{{ 'Bookings::Pos:TotalBasePrice' | abpLocalization }}</span>
                   <span class="font-bold text-slate-800">
-                    {{ preview.basePrice | number : '1.2-2' }} ج.م
+                    {{ preview.basePrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                   </span>
                 </div>
 
                 <div class="flex items-center justify-between text-slate-600">
-                  <span>رسوم الخدمة ({{ preview.serviceFeePercent }}%)</span>
+                  <span>{{ 'Bookings::Bookings:ServiceFee' | abpLocalization: preview.serviceFeePercent.toString() }}</span>
                   <span class="font-semibold text-slate-800">
-                    {{ preview.serviceFeeAmount | number : '1.2-2' }} ج.م
+                    {{ preview.serviceFeeAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
                   </span>
                 </div>
 
                 <div class="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-extrabold text-emerald-700">
-                  <span>الإجمالي المطلوب</span>
-                  <span>{{ preview.totalAmount | number : '1.2-2' }} ج.م</span>
+                  <span>{{ 'Bookings::Pos:TotalDue' | abpLocalization }}</span>
+                  <span>{{ preview.totalAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}</span>
                 </div>
               </div>
 
@@ -758,12 +800,12 @@
                   (click)="issueTicket()"
                 >
                   <nz-icon nzType="check-circle" />
-                  <span>إصدار التذكرة — {{ preview.totalAmount | number : '1.2-2' }} ج.م</span>
+                  <span>{{ 'Bookings::Pos:IssueTicketBtn' | abpLocalization: ((preview.totalAmount | number : '1.2-2') ?? '') }}</span>
                 </button>
 
                 <button nz-button nzType="default" type="button" class="w-full" (click)="backFromPayment()">
-                  <nz-icon nzType="arrow-right" />
-                  <span>رجوع لتعديل المقاعد</span>
+                  <nz-icon [nzType]="backArrowIcon" />
+                  <span>{{ 'Bookings::Pos:BackToEditSeats' | abpLocalization }}</span>
                 </button>
               </div>
             </div>
@@ -775,72 +817,116 @@
 
   <!-- STAGE 6: Issued Ticket -->
   @if (stage() === 'ticket' && issuedBooking(); as ticket) {
-    <div class="print-ticket-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+    <div class="print-ticket-sheet mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
       <!-- Top Ticket Banner -->
       <div class="flex flex-col gap-3 border-b border-dashed border-slate-300 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div class="text-xs font-semibold text-slate-400">رقم الحجز (PNR)</div>
+          <div class="text-xs font-semibold text-slate-400">{{ 'Bookings::Pos:PnrLabel' | abpLocalization }}</div>
           <div class="mt-1 inline-flex items-center gap-3">
             <span class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-mono text-2xl font-extrabold tracking-wider text-white">
               {{ ticket.pnr }}
             </span>
             <nz-tag [nzColor]="ticket.tripType === tripBookingType.RoundTrip ? 'purple' : 'blue'">
-              {{ ticket.tripType === tripBookingType.RoundTrip ? 'ذهاب وعودة' : 'ذهاب فقط' }}
+              {{
+                (ticket.tripType === tripBookingType.RoundTrip
+                  ? 'Bookings::Enum:TripBookingType.1'
+                  : 'Bookings::Enum:TripBookingType.0') | abpLocalization
+              }}
             </nz-tag>
-            <nz-tag nzColor="success">مؤكد</nz-tag>
+            <nz-tag nzColor="success">{{ 'Bookings::Pos:Confirmed' | abpLocalization }}</nz-tag>
           </div>
         </div>
 
         <div class="text-sm text-slate-600">
-          <div>هاتف الحاجز: <span class="font-bold text-slate-900">{{ ticket.bookerPhone }}</span></div>
-          <div>الراكب الرئيسي: <span class="font-bold text-slate-900">{{ ticket.primaryPassengerName }}</span></div>
+          <div>
+            {{ 'Bookings::Pos:BookerPhoneLabel' | abpLocalization }}
+            <span class="font-bold text-slate-900">{{ ticket.bookerPhone }}</span>
+          </div>
+          <div>
+            {{ 'Bookings::Pos:PrimaryPassengerLabel' | abpLocalization }}
+            <span class="font-bold text-slate-900">{{ ticket.primaryPassengerName }}</span>
+          </div>
         </div>
       </div>
 
       <!-- Outbound Trip Card -->
       <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-sm font-bold text-blue-900">رحلة الذهاب • {{ ticket.outboundRouteName }}</span>
+          <span class="text-sm font-bold text-blue-900">
+            {{ 'Bookings::Pos:OutboundLegPrefix' | abpLocalization: ticket.outboundRouteName }}
+          </span>
           <span class="font-mono text-xs font-bold text-blue-700">{{ ticket.outboundTripCode }}</span>
         </div>
         <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 sm:grid-cols-4">
-          <div><span class="text-slate-400">المحطات:</span> {{ ticket.outboundFromStationName }} ← {{ ticket.outboundToStationName }}</div>
-          <div><span class="text-slate-400">التاريخ:</span> {{ ticket.outboundTripDate }}</div>
-          <div><span class="text-slate-400">الوقت:</span> {{ ticket.outboundDepartureTime }} - {{ ticket.outboundArrivalTime || '--:--' }}</div>
-          <div><span class="text-slate-400">المقاعد:</span> <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Outbound) }}</span></div>
+          <div>
+            <span class="text-slate-400">{{ 'Bookings::Pos:StationsLabel' | abpLocalization }}</span>
+            {{ ticket.outboundFromStationName }} ← {{ ticket.outboundToStationName }}
+          </div>
+          <div>
+            <span class="text-slate-400">{{ 'Bookings::Bookings:DateLabel' | abpLocalization }}</span>
+            {{ ticket.outboundTripDate }}
+          </div>
+          <div>
+            <span class="text-slate-400">{{ 'Bookings::Pos:TimeLabel' | abpLocalization }}</span>
+            {{ ticket.outboundDepartureTime }} - {{ ticket.outboundArrivalTime || '--:--' }}
+          </div>
+          <div>
+            <span class="text-slate-400">{{ 'Bookings::Pos:SeatsLabel' | abpLocalization }}</span>
+            <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Outbound) }}</span>
+          </div>
         </div>
-        <div class="text-xs font-bold text-emerald-700">قيمة الذهاب: {{ ticket.outboundPrice | number : '1.2-2' }} ج.م</div>
+        <div class="text-xs font-bold text-emerald-700">
+          {{ 'Bookings::Pos:OutboundPrice' | abpLocalization: ((ticket.outboundPrice | number : '1.2-2') ?? '') }}
+        </div>
       </div>
 
       <!-- Optional Return Trip Card -->
       @if (ticket.returnTripId) {
         <div class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-bold text-cyan-900">رحلة العودة • {{ ticket.returnRouteName }}</span>
+            <span class="text-sm font-bold text-cyan-900">
+              {{ 'Bookings::Pos:ReturnLegPrefix' | abpLocalization: (ticket.returnRouteName ?? '') }}
+            </span>
             <span class="font-mono text-xs font-bold text-cyan-700">{{ ticket.returnTripCode }}</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 sm:grid-cols-4">
-            <div><span class="text-slate-400">المحطات:</span> {{ ticket.returnFromStationName }} ← {{ ticket.returnToStationName }}</div>
-            <div><span class="text-slate-400">التاريخ:</span> {{ ticket.returnTripDate }}</div>
-            <div><span class="text-slate-400">الوقت:</span> {{ ticket.returnDepartureTime }} - {{ ticket.returnArrivalTime || '--:--' }}</div>
-            <div><span class="text-slate-400">المقاعد:</span> <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Return) }}</span></div>
+            <div>
+              <span class="text-slate-400">{{ 'Bookings::Pos:StationsLabel' | abpLocalization }}</span>
+              {{ ticket.returnFromStationName }} ← {{ ticket.returnToStationName }}
+            </div>
+            <div>
+              <span class="text-slate-400">{{ 'Bookings::Bookings:DateLabel' | abpLocalization }}</span>
+              {{ ticket.returnTripDate }}
+            </div>
+            <div>
+              <span class="text-slate-400">{{ 'Bookings::Pos:TimeLabel' | abpLocalization }}</span>
+              {{ ticket.returnDepartureTime }} - {{ ticket.returnArrivalTime || '--:--' }}
+            </div>
+            <div>
+              <span class="text-slate-400">{{ 'Bookings::Pos:SeatsLabel' | abpLocalization }}</span>
+              <span class="font-bold">{{ getSeatsListByLeg(ticket, bookingLegType.Return) }}</span>
+            </div>
           </div>
-          <div class="text-xs font-bold text-emerald-700">قيمة العودة: {{ ticket.returnPrice | number : '1.2-2' }} ج.م</div>
+          <div class="text-xs font-bold text-emerald-700">
+            {{ 'Bookings::Pos:ReturnPrice' | abpLocalization: ((ticket.returnPrice | number : '1.2-2') ?? '') }}
+          </div>
         </div>
       }
 
       <!-- Passengers Table -->
       <div>
-        <h4 class="mb-2 text-sm font-bold text-slate-700">كشف الركاب ({{ ticket.passengers.length }})</h4>
+        <h4 class="mb-2 text-sm font-bold text-slate-700">
+          {{ 'Bookings::Pos:PassengerManifestCount' | abpLocalization: ticket.passengers.length.toString() }}
+        </h4>
         <div class="overflow-hidden rounded-lg border border-slate-200">
-          <table class="w-full text-right text-xs">
+          <table class="w-full text-start text-xs">
             <thead class="bg-slate-50 text-slate-500">
               <tr>
-                <th class="p-2.5">الرحلة</th>
-                <th class="p-2.5">المقعد</th>
-                <th class="p-2.5">اسم الراكب</th>
-                <th class="p-2.5">رقم الهوية</th>
-                <th class="p-2.5">السعر</th>
+                <th class="p-2.5">{{ 'Bookings::Bookings:ColLeg' | abpLocalization }}</th>
+                <th class="p-2.5">{{ 'Bookings::Bookings:ColSeat' | abpLocalization }}</th>
+                <th class="p-2.5">{{ 'Bookings::Pos:ColPassengerName' | abpLocalization }}</th>
+                <th class="p-2.5">{{ 'Bookings::Pos:ColIdNumber' | abpLocalization }}</th>
+                <th class="p-2.5">{{ 'Bookings::Bookings:ColPrice' | abpLocalization }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -848,13 +934,19 @@
                 <tr>
                   <td class="p-2.5">
                     <nz-tag [nzColor]="p.legType === bookingLegType.Outbound ? 'blue' : 'cyan'">
-                      {{ p.legType === bookingLegType.Outbound ? 'ذهاب' : 'عودة' }}
+                      {{
+                        (p.legType === bookingLegType.Outbound
+                          ? 'Bookings::Enum:BookingLegType.0'
+                          : 'Bookings::Enum:BookingLegType.1') | abpLocalization
+                      }}
                     </nz-tag>
                   </td>
                   <td class="p-2.5 font-mono font-bold">{{ p.seatNumber }}</td>
                   <td class="p-2.5 font-medium text-slate-800">{{ p.passengerName }}</td>
                   <td class="p-2.5 font-mono">{{ p.idNumber }}</td>
-                  <td class="p-2.5 font-semibold">{{ p.seatPrice | number : '1.2-2' }} ج.م</td>
+                  <td class="p-2.5 font-semibold">
+                    {{ p.seatPrice | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+                  </td>
                 </tr>
               }
             </tbody>
@@ -865,16 +957,19 @@
       <!-- Total Paid & Payment Method -->
       <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-4">
         <div class="text-xs text-slate-600">
-          <span>طريقة الدفع:</span>
-          <span class="mr-1 font-bold text-slate-900">{{ paymentMethodLabels[ticket.paymentMethod] }}</span>
+          <span>{{ 'Bookings::Pos:PaymentMethodLabel' | abpLocalization }}</span>
+          <span class="ms-1 font-bold text-slate-900">{{ paymentMethodLabels[ticket.paymentMethod] | abpLocalization }}</span>
           @if (ticket.cardLast4) {
-            <span class="mr-1 font-mono text-slate-500">(**** {{ ticket.cardLast4 }})</span>
+            <span class="ms-1 font-mono text-slate-500">(**** {{ ticket.cardLast4 }})</span>
           }
           <span class="mx-2 text-slate-300">|</span>
-          <span>رسوم الخدمة ({{ ticket.serviceFeePercent }}%): {{ ticket.serviceFeeAmount | number : '1.2-2' }} ج.م</span>
+          <span>
+            {{ 'Bookings::Bookings:ServiceFee' | abpLocalization: ticket.serviceFeePercent.toString() }}:
+            {{ ticket.serviceFeeAmount | number : '1.2-2' }} {{ 'Bookings::Currency' | abpLocalization }}
+          </span>
         </div>
         <div class="text-lg font-extrabold text-emerald-700">
-          الإجمالي المدفوع: {{ ticket.totalAmount | number : '1.2-2' }} ج.م
+          {{ 'Bookings::Pos:TotalPaidLabel' | abpLocalization: ((ticket.totalAmount | number : '1.2-2') ?? '') }}
         </div>
       </div>
 
@@ -882,11 +977,11 @@
       <div class="no-print flex flex-wrap items-center justify-end gap-3 pt-2">
         <button nz-button nzType="default" nzSize="large" type="button" (click)="printTicket()">
           <nz-icon nzType="printer" />
-          <span>طباعة التذكرة</span>
+          <span>{{ 'Bookings::Pos:PrintTicket' | abpLocalization }}</span>
         </button>
         <button nz-button nzType="primary" nzSize="large" type="button" (click)="resetWizard()">
           <nz-icon nzType="plus" />
-          <span>حجز جديد</span>
+          <span>{{ 'Bookings::Pos:NewBooking' | abpLocalization }}</span>
         </button>
       </div>
     </div>

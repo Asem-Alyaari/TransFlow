@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { RefundPolicyTimelineComponent } from '@trans-flow/pricing';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -46,6 +46,7 @@ import { SeatMapComponent } from '../shared/seat-map.component';
     DatePipe,
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzTableModule,
     NzButtonModule,
@@ -66,7 +67,12 @@ import { SeatMapComponent } from '../shared/seat-map.component';
 export class BookingsListComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  get drawerPlacement(): 'left' | 'right' {
+    return this.localization.currentLang?.startsWith('ar') ? 'left' : 'right';
+  }
 
   readonly bookingStatus = BookingStatus;
   readonly bookingLegType = BookingLegType;
@@ -76,13 +82,13 @@ export class BookingsListComponent implements OnInit {
   readonly paymentMethodLabels = PAYMENT_METHOD_LABELS;
 
   readonly statusOptions = [
-    { value: BookingStatus.Pending, label: 'معلق' },
-    { value: BookingStatus.Confirmed, label: 'مؤكد' },
-    { value: BookingStatus.CheckedIn, label: 'تم الصعود' },
-    { value: BookingStatus.Cancelled, label: 'ملغى' },
-    { value: BookingStatus.NoShow, label: 'لم يحضر' },
-    { value: BookingStatus.Completed, label: 'مكتمل' },
-    { value: BookingStatus.Refunded, label: 'مسترجع' },
+    { value: BookingStatus.Pending, labelKey: 'Bookings::Enum:BookingStatus.0' },
+    { value: BookingStatus.Confirmed, labelKey: 'Bookings::Enum:BookingStatus.1' },
+    { value: BookingStatus.CheckedIn, labelKey: 'Bookings::Enum:BookingStatus.2' },
+    { value: BookingStatus.Cancelled, labelKey: 'Bookings::Enum:BookingStatus.3' },
+    { value: BookingStatus.NoShow, labelKey: 'Bookings::Enum:BookingStatus.4' },
+    { value: BookingStatus.Completed, labelKey: 'Bookings::Enum:BookingStatus.5' },
+    { value: BookingStatus.Refunded, labelKey: 'Bookings::Enum:BookingStatus.6' },
   ];
 
   // Table state
@@ -263,8 +269,12 @@ export class BookingsListComponent implements OnInit {
           this.isCancelModalOpen.set(false);
           this.message.success(
             updated.refundAmount && updated.refundAmount > 0
-              ? `تم إلغاء الحجز ${updated.pnr} واسترجاع ${updated.refundAmount} ج.م`
-              : `تم إلغاء الحجز ${updated.pnr}`,
+              ? this.localization.instant(
+                  'Bookings::Bookings:CancelRefundSuccess',
+                  updated.pnr,
+                  String(updated.refundAmount),
+                )
+              : this.localization.instant('Bookings::Bookings:CancelSuccess', updated.pnr),
           );
           this.loadBookings();
           if (this.selectedDetail()?.id === updated.id) {
@@ -327,7 +337,9 @@ export class BookingsListComponent implements OnInit {
     const requiredCount = opts.currentOutboundSeats.length;
     const selected = this.modifySelectedSeats();
     if (selected.length !== requiredCount) {
-      this.message.warning(`يجب اختيار ${requiredCount} مقعد تماماً`);
+      this.message.warning(
+        this.localization.instant('Bookings::Bookings:ExactSeatsWarning', String(requiredCount)),
+      );
       return;
     }
 
@@ -343,7 +355,9 @@ export class BookingsListComponent implements OnInit {
         next: updated => {
           this.modifying.set(false);
           this.isModifyModalOpen.set(false);
-          this.message.success(`تم تعديل الحجز ${updated.pnr} بنجاح`);
+          this.message.success(
+            this.localization.instant('Bookings::Bookings:ModifySuccess', updated.pnr),
+          );
           this.loadBookings();
           if (this.selectedDetail()?.id === updated.id) {
             this.selectedDetail.set(updated);

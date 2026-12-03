@@ -3,11 +3,13 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   signal,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { LocalizationPipe, LocalizationService } from '@abp/ng.core';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzSelectModule } from 'ng-zorro-antd/select';
@@ -26,6 +28,7 @@ import {
   imports: [
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     NzSelectModule,
     NzInputNumberModule,
     NzTagModule,
@@ -34,6 +37,7 @@ import {
   templateUrl: './live-price-preview.component.html',
 })
 export class LivePricePreviewComponent {
+  private readonly localization = inject(LocalizationService);
   readonly matrix = input<RoutePricingMatrixDto | null>(null);
   readonly seasons = input<SeasonalFactorDto[]>([]);
 
@@ -108,7 +112,7 @@ export class LivePricePreviewComponent {
       distanceKm: fare?.distanceKm ?? 0,
       unitBasePrice,
       multiplier,
-      seasonLabel: season?.label ?? 'السعر الأساسي',
+      seasonLabel: season?.label ?? this.localization.instant('Pricing::LivePreview:BasePriceLabel'),
       baseTotal,
       serviceFeePercent,
       serviceFeeAmount,

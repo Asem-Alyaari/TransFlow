@@ -9,7 +9,8 @@ import {
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -34,6 +35,7 @@ import { RefundPolicyTimelineComponent } from '../shared/refund-policy-timeline.
   imports: [
     DecimalPipe,
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzButtonModule,
     NzDrawerModule,
@@ -52,12 +54,20 @@ export class RefundPoliciesComponent implements OnInit {
   private readonly refundPolicyService = inject(RefundPolicyService);
   private readonly message = inject(NzMessageService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly localization = inject(LocalizationService);
+  private readonly currentLang = toSignal(this.localization.languageChange$, {
+    initialValue: this.localization.currentLang,
+  });
+
+  get drawerPlacement(): 'left' | 'right' {
+    return this.currentLang()?.startsWith('ar') ? 'left' : 'right';
+  }
 
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly isDrawerOpen = signal(false);
 
-  readonly policyName = signal('السياسة الافتراضية');
+  readonly policyName = signal(this.localization.instant('Pricing::Refund:DefaultPolicyName'));
   readonly freeWindowMinutes = signal(20);
   readonly allowDateChange = signal(true);
   readonly allowSeatChange = signal(true);
@@ -78,10 +88,19 @@ export class RefundPoliciesComponent implements OnInit {
   readonly demoHours = signal(36);
 
   readonly modificationFeeType = ModificationFeeType;
-  readonly modFeeOptions = [
-    { label: 'مبلغ ثابت (ج.م)', value: ModificationFeeType.Fixed },
-    { label: 'نسبة %', value: ModificationFeeType.Percent },
-  ];
+  readonly modFeeOptions = computed(() => {
+    this.currentLang();
+    return [
+      {
+        label: this.localization.instant('Pricing::Enum:ModificationFeeType.0'),
+        value: ModificationFeeType.Fixed,
+      },
+      {
+        label: this.localization.instant('Pricing::Enum:ModificationFeeType.1'),
+        value: ModificationFeeType.Percent,
+      },
+    ];
+  });
 
   readonly calcResult = computed(() => {
     const price = Math.max(0, Number(this.demoPrice() || 0));
@@ -108,7 +127,9 @@ export class RefundPoliciesComponent implements OnInit {
 
     this.refundPolicyService.getActivePolicy().subscribe({
       next: policy => {
-        this.policyName.set(policy.name || 'السياسة الافتراضية');
+        this.policyName.set(
+          policy.name || this.localization.instant('Pricing::Refund:DefaultPolicyName'),
+        );
         this.freeWindowMinutes.set(policy.freeWindowMinutes);
         this.allowDateChange.set(policy.allowDateChange);
         this.allowSeatChange.set(policy.allowSeatChange);
@@ -185,13 +206,13 @@ export class RefundPoliciesComponent implements OnInit {
   saveAndActivate(): void {
     const currentTiers = this.tiers();
     if (currentTiers.length === 0) {
-      this.message.warning('يجب وجود شريحة استرجاع واحدة على الأقل');
+      this.message.warning(this.localization.instant('Pricing::Refund:WarnAtLeastOneTier'));
       return;
     }
 
     const hoursSet = new Set(currentTiers.map(t => t.hoursBeforeDeparture));
     if (hoursSet.size !== currentTiers.length) {
-      this.message.warning('لا يمكن تكرار عدد الساعات بين شرائح الاسترجاع');
+      this.message.warning(this.localization.instant('Pricing::Refund:WarnDuplicateHours'));
       return;
     }
 
@@ -221,7 +242,7 @@ export class RefundPoliciesComponent implements OnInit {
             })),
           );
           this.saving.set(false);
-          this.message.success('تم حفظ وتفعيل سياسة الاسترجاع والتعديل بنجاح');
+          this.message.success(this.localization.instant('Pricing::Refund:SuccessSaved'));
           this.cdr.markForCheck();
         },
         error: () => {

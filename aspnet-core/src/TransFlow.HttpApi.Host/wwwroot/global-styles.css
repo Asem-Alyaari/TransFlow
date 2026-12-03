@@ -1,6 +1,295 @@
 /* Your Global Styles */
 
+:root {
+    --lpx-brand: #2563eb;
+    --lpx-primary: #2563eb;
+}
+
 :root .lpx-brand-logo {
-    --lpx-logo: url('/images/logo/leptonx/logo-light.png');
+    --lpx-logo: url('/images/logo/transflow-login-logo.svg');
     --lpx-logo-icon: url('/images/logo/leptonx/logo-light-thumbnail.png');
+}
+
+/* ==========================================================================
+   TransFlow Auth / Login Page Styling (LeptonXLite Account Layout)
+   Scoped cleanly to body.abp-account-layout so both Arabic (RTL) and English (LTR)
+   match the unified TransFlow Slate/Blue design system.
+   ========================================================================== */
+
+body.abp-account-layout {
+    --lpx-brand: #2563eb;
+    --lpx-primary: #2563eb;
+    --bs-primary: #2563eb;
+    --bs-primary-rgb: 37, 99, 235;
+    --bs-link-color: #2563eb;
+    --bs-link-hover-color: #1d4ed8;
+
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f8fafc;
+    background-image:
+        radial-gradient(at 88% 12%, rgba(37, 99, 235, 0.10) 0px, transparent 48%),
+        radial-gradient(at 12% 88%, rgba(14, 165, 233, 0.08) 0px, transparent 45%),
+        radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+    color: #0f172a;
+}
+
+body.abp-account-layout .lpx-content-container,
+body.abp-account-layout .lpx-content,
+body.abp-account-layout .lpx-login-area {
+    background: transparent !important;
+    min-height: 100vh;
+}
+
+body.abp-account-layout .lpx-login-bg {
+    display: none !important;
+}
+
+body.abp-account-layout .container {
+    padding-top: clamp(2.25rem, 8vh, 5.25rem);
+    padding-bottom: 3rem;
+}
+
+body.abp-account-layout .container > .row > .col-md-8.col-lg-5.mx-auto,
+body.abp-account-layout .col-md-8.col-lg-5.mx-auto {
+    max-width: 470px;
+    width: 100%;
+    padding-inline: 1rem;
+}
+
+/* Override LeptonXLite inline header <style> for the brand logo */
+html body.abp-account-layout .lpx-brand-logo.lpx-login-logo {
+    --lpx-logo: url('/images/logo/transflow-login-logo.svg');
+    background-image: url('/images/logo/transflow-login-logo.svg') !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    width: 100%;
+    max-width: 290px;
+    height: 62px !important;
+    margin-bottom: 1.35rem !important;
+}
+
+/* Elevated Login Card */
+body.abp-account-layout .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #2563eb;
+    border-radius: 20px;
+    box-shadow:
+        0 24px 50px -14px rgba(15, 23, 42, 0.10),
+        0 4px 16px -4px rgba(15, 23, 42, 0.04);
+}
+
+body.abp-account-layout .card .card-body {
+    padding: 2rem 2rem 1.85rem;
+}
+
+/* Card Header Title & Language Switcher */
+body.abp-account-layout .lpx-login-title {
+    font-size: 1.4rem !important;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+}
+
+body.abp-account-layout .dropdown > .dropdown-toggle,
+body.abp-account-layout #dropdownMenuButton1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.375rem 0.85rem;
+    font-size: 0.825rem;
+    font-weight: 600;
+    color: #334155;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    transition: all 0.15s ease;
+}
+
+body.abp-account-layout .dropdown > .dropdown-toggle:hover,
+body.abp-account-layout #dropdownMenuButton1:hover {
+    color: #1d4ed8;
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+body.abp-account-layout .dropdown-menu {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.35rem;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.10);
+}
+
+body.abp-account-layout .dropdown-item {
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+}
+
+body.abp-account-layout .dropdown-item:hover,
+body.abp-account-layout .dropdown-item:focus {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+body.abp-account-layout hr {
+    margin: 1rem 0 1.25rem;
+    border-color: #e2e8f0;
+    opacity: 0.7;
+}
+
+/* Tenant Switch Bar */
+body.abp-account-layout #AbpTenantSwitchLink {
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.75rem;
+    border-color: #cbd5e1;
+    color: #2563eb;
+}
+
+body.abp-account-layout #AbpTenantSwitchLink:hover {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+/* Form Labels & Inputs */
+body.abp-account-layout .form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+}
+
+body.abp-account-layout .form-control {
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-size: 0.925rem;
+    padding-inline: 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+body.abp-account-layout .form-control:focus {
+    background-color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Password Input Group + Visibility Eye Button */
+body.abp-account-layout .input-group > .form-control {
+    border-start-start-radius: 10px;
+    border-end-start-radius: 10px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+body.abp-account-layout #PasswordVisibilityButton {
+    height: 44px;
+    padding-inline: 0.95rem;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 10px;
+    border-end-end-radius: 10px;
+    transition: all 0.15s ease;
+}
+
+body.abp-account-layout #PasswordVisibilityButton:hover,
+body.abp-account-layout #PasswordVisibilityButton:focus {
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-color: #93c5fd;
+    box-shadow: none;
+}
+
+/* Checkbox & Links */
+body.abp-account-layout .form-check-input {
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 5px;
+    border-color: #cbd5e1;
+    cursor: pointer;
+}
+
+body.abp-account-layout .form-check-input:checked {
+    background-color: #2563eb;
+    border-color: #2563eb;
+}
+
+body.abp-account-layout .form-check-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+}
+
+body.abp-account-layout a:not(.btn):not(.dropdown-item) {
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+body.abp-account-layout a:not(.btn):not(.dropdown-item):hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+/* Primary Sign-In Button */
+body.abp-account-layout .btn-primary.btn-lg,
+body.abp-account-layout button[type='submit'].btn-primary {
+    height: 46px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+body.abp-account-layout .btn-primary.btn-lg:hover,
+body.abp-account-layout button[type='submit'].btn-primary:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -6px rgba(37, 99, 235, 0.55);
+}
+
+body.abp-account-layout .btn-primary.btn-lg:active,
+body.abp-account-layout button[type='submit'].btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Validation & Alerts */
+body.abp-account-layout .alert {
+    border-radius: 12px;
+    font-size: 0.875rem;
+    border-width: 1px;
+}
+
+body.abp-account-layout .field-validation-error {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+@media (max-width: 575.98px) {
+    body.abp-account-layout .card .card-body {
+        padding: 1.5rem 1.25rem;
+    }
 }

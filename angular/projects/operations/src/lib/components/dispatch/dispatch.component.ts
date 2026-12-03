@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -34,6 +34,7 @@ import { DispatchService } from '../../services/dispatch.service';
   imports: [
     FormsModule,
     ReactiveFormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzTableModule,
     NzButtonModule,
@@ -51,15 +52,16 @@ export class DispatchComponent implements OnInit {
   private readonly dispatchService = inject(DispatchService);
   private readonly fb = inject(FormBuilder);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly tripStatus = TripStatus;
   readonly issueTypeOptions = [
-    { value: TripIssueType.Delay, label: 'تأخير' },
-    { value: TripIssueType.Breakdown, label: 'عطل ميكانيكي' },
-    { value: TripIssueType.Accident, label: 'حادث' },
-    { value: TripIssueType.PassengerIssue, label: 'مشكلة مع راكب' },
-    { value: TripIssueType.Other, label: 'أخرى' },
+    { value: TripIssueType.Delay, labelKey: 'Operations::Enum:TripIssueType.0' },
+    { value: TripIssueType.Breakdown, labelKey: 'Operations::Enum:TripIssueType.1' },
+    { value: TripIssueType.Accident, labelKey: 'Operations::Enum:TripIssueType.2' },
+    { value: TripIssueType.PassengerIssue, labelKey: 'Operations::Enum:TripIssueType.3' },
+    { value: TripIssueType.Other, labelKey: 'Operations::Enum:TripIssueType.4' },
   ];
 
   readonly selectedDate = signal<string>(new Date().toISOString().slice(0, 10));
@@ -106,14 +108,18 @@ export class DispatchComponent implements OnInit {
 
   markDeparted(trip: DispatchTripDto): void {
     this.dispatchService.markDeparted(trip.id).subscribe(() => {
-      this.message.success(`تم تسجيل مغادرة الرحلة ${trip.tripCode}`);
+      this.message.success(
+        this.localization.instant('Operations::Dispatch:DepartedSuccess', trip.tripCode),
+      );
       this.loadDashboard();
     });
   }
 
   markArrived(trip: DispatchTripDto): void {
     this.dispatchService.markArrived(trip.id).subscribe(() => {
-      this.message.success(`تم تسجيل وصول الرحلة ${trip.tripCode}`);
+      this.message.success(
+        this.localization.instant('Operations::Dispatch:ArrivedSuccess', trip.tripCode),
+      );
       this.loadDashboard();
     });
   }
@@ -146,7 +152,9 @@ export class DispatchComponent implements OnInit {
       next: () => {
         this.isReporting.set(false);
         this.isIssueModalOpen.set(false);
-        this.message.success('تم تسجيل البلاغ التشغيلي بنجاح');
+        this.message.success(
+          this.localization.instant('Operations::Dispatch:IssueReportedSuccess'),
+        );
         this.loadDashboard();
         this.cdr.markForCheck();
       },
@@ -157,16 +165,16 @@ export class DispatchComponent implements OnInit {
     });
   }
 
-  getStatusMeta(status: TripStatus): { label: string; color: string } {
+  getStatusMeta(status: TripStatus): { labelKey: string; color: string } {
     switch (status) {
       case TripStatus.Scheduled:
-        return { label: 'مجدولة', color: 'orange' };
+        return { labelKey: 'Operations::Enum:TripStatus.Dispatch.0', color: 'orange' };
       case TripStatus.Running:
-        return { label: 'في الطريق', color: 'blue' };
+        return { labelKey: 'Operations::Enum:TripStatus.Dispatch.1', color: 'blue' };
       case TripStatus.Completed:
-        return { label: 'وصلت', color: 'green' };
+        return { labelKey: 'Operations::Enum:TripStatus.Dispatch.2', color: 'green' };
       case TripStatus.Cancelled:
-        return { label: 'ملغاة', color: 'red' };
+        return { labelKey: 'Operations::Enum:TripStatus.Dispatch.3', color: 'red' };
     }
   }
 

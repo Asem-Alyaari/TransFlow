@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PermissionDirective } from '@abp/ng.core';
+import { LocalizationPipe, LocalizationService, PermissionDirective } from '@abp/ng.core';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -31,6 +31,7 @@ import { ManifestService } from '../../services/manifest.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    LocalizationPipe,
     PermissionDirective,
     NzTableModule,
     NzButtonModule,
@@ -61,6 +62,7 @@ import { ManifestService } from '../../services/manifest.service';
 export class ManifestComponent implements OnInit {
   private readonly manifestService = inject(ManifestService);
   private readonly message = inject(NzMessageService);
+  private readonly localization = inject(LocalizationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly tripsLookup = signal<ManifestTripLookupDto[]>([]);
@@ -135,9 +137,12 @@ export class ManifestComponent implements OnInit {
       });
 
       this.message.success(
-        updated.isCheckedIn
-          ? `تم تسجيل صعود ${updated.passengerName}`
-          : `تم إلغاء صعود ${updated.passengerName}`,
+        this.localization.instant(
+          updated.isCheckedIn
+            ? 'Operations::Manifest:PassengerCheckedInSuccess'
+            : 'Operations::Manifest:PassengerUncheckedSuccess',
+          updated.passengerName,
+        ),
       );
       this.cdr.markForCheck();
     });
@@ -154,7 +159,9 @@ export class ManifestComponent implements OnInit {
       next: updated => {
         this.manifest.set(updated);
         this.checkingAll.set(false);
-        this.message.success('تم تسجيل صعود جميع الركاب بنجاح');
+        this.message.success(
+          this.localization.instant('Operations::Manifest:AllCheckedInSuccess'),
+        );
         this.cdr.markForCheck();
       },
       error: () => {
@@ -171,13 +178,13 @@ export class ManifestComponent implements OnInit {
   getStatusLabel(status: TripStatus): string {
     switch (status) {
       case TripStatus.Scheduled:
-        return 'مجدولة';
+        return this.localization.instant('Operations::Enum:TripStatus.0');
       case TripStatus.Running:
-        return 'جارية';
+        return this.localization.instant('Operations::Enum:TripStatus.1');
       case TripStatus.Completed:
-        return 'مكتملة';
+        return this.localization.instant('Operations::Enum:TripStatus.2');
       case TripStatus.Cancelled:
-        return 'ملغاة';
+        return this.localization.instant('Operations::Enum:TripStatus.3');
     }
   }
 }

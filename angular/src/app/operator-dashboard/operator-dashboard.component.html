@@ -1,4 +1,4 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header -->
   <div
     class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
@@ -6,15 +6,17 @@
     <div>
       <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
         <nz-icon nzType="dashboard" class="text-blue-600" />
-        <span>لوحة تحكم المشغل</span>
+        <span>{{ '::Dashboard:Title' | abpLocalization }}</span>
       </h2>
       <p class="mt-1 mb-0 text-sm text-slate-500">
-        ملخص التشغيل اليومي، نسب الإشغال، الإيرادات، وجاهزية الأسطول والسائقين
+        {{ '::Dashboard:Subtitle' | abpLocalization }}
       </p>
     </div>
 
     <div class="flex items-center gap-3">
-      <label class="text-sm font-medium text-slate-600" for="dashboardDateFilter">تاريخ العرض:</label>
+      <label class="text-sm font-medium text-slate-600" for="dashboardDateFilter">
+        {{ '::Dashboard:DateFilter' | abpLocalization }}
+      </label>
       <input
         id="dashboardDateFilter"
         type="date"
@@ -31,18 +33,18 @@
       <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <nz-statistic
-            nzTitle="رحلات اليوم"
+            [nzTitle]="'::Dashboard:TodayTripsKpi' | abpLocalization"
             [nzValue]="data.kpis.totalTrips"
             [nzPrefix]="tripsIcon"
           />
           <ng-template #tripsIcon>
-            <nz-icon nzType="calendar" class="ml-1 text-blue-600" />
+            <nz-icon nzType="calendar" class="me-1 text-blue-600" />
           </ng-template>
         </div>
 
         <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
           <nz-statistic
-            nzTitle="نسبة الإشغال"
+            [nzTitle]="'::Dashboard:OccupancyRateKpi' | abpLocalization"
             [nzValue]="data.kpis.occupancyRate"
             nzSuffix="%"
             [nzValueStyle]="{ color: '#047857' }"
@@ -51,9 +53,9 @@
 
         <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
           <nz-statistic
-            nzTitle="إيرادات اليوم"
+            [nzTitle]="'::Dashboard:TodayRevenueKpi' | abpLocalization"
             [nzValue]="data.kpis.todayRevenue"
-            nzSuffix="ج.م"
+            [nzSuffix]="'::Dashboard:Currency' | abpLocalization"
             [nzValueStyle]="{ color: '#1d4ed8' }"
           />
         </div>
@@ -67,7 +69,7 @@
           "
         >
           <nz-statistic
-            nzTitle="التنبيهات"
+            [nzTitle]="'::Dashboard:AlertsKpi' | abpLocalization"
             [nzValue]="data.kpis.alertsCount"
             [nzPrefix]="alertsIcon"
             [nzValueStyle]="{ color: data.kpis.alertsCount > 0 ? '#b45309' : '#1e293b' }"
@@ -75,7 +77,7 @@
           <ng-template #alertsIcon>
             <nz-icon
               nzType="bell"
-              class="ml-1"
+              class="me-1"
               [class]="data.kpis.alertsCount > 0 ? 'text-amber-600' : 'text-slate-500'"
             />
           </ng-template>
@@ -99,15 +101,17 @@
         <!-- 3. Today's Trips Table -->
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
           <div class="mb-4 flex items-center justify-between">
-            <h3 class="m-0 text-base font-bold text-slate-800">رحلات اليوم</h3>
+            <h3 class="m-0 text-base font-bold text-slate-800">
+              {{ '::Dashboard:TodayTripsTitle' | abpLocalization }}
+            </h3>
             <span class="text-xs text-slate-500">
-              إجمالي الرحلات: {{ data.todayTrips.length }}
+              {{ '::Dashboard:TotalTripsCount' | abpLocalization: data.todayTrips.length.toString() }}
             </span>
           </div>
 
           @if (data.todayTrips.length === 0) {
             <div class="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
-              لا توجد رحلات مجدولة لهذا التاريخ
+              {{ '::Dashboard:NoTripsForDate' | abpLocalization }}
             </div>
           } @else {
             <nz-table
@@ -119,12 +123,12 @@
             >
               <thead>
                 <tr>
-                  <th>رقم الرحلة</th>
-                  <th>الخط</th>
-                  <th>التاريخ</th>
-                  <th>المقاعد</th>
-                  <th class="w-40">نسبة الإشغال</th>
-                  <th>الحالة</th>
+                  <th>{{ '::Dashboard:ColTripCode' | abpLocalization }}</th>
+                  <th>{{ '::Dashboard:ColRoute' | abpLocalization }}</th>
+                  <th>{{ '::Dashboard:ColDate' | abpLocalization }}</th>
+                  <th>{{ '::Dashboard:ColSeats' | abpLocalization }}</th>
+                  <th class="w-40">{{ '::Dashboard:ColOccupancy' | abpLocalization }}</th>
+                  <th>{{ '::Dashboard:ColStatus' | abpLocalization }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -154,7 +158,7 @@
                             nzSize="small"
                           />
                         </div>
-                        <span class="w-11 text-left text-xs font-bold text-slate-700">
+                        <span class="w-11 text-end text-xs font-bold text-slate-700">
                           {{ trip.occupancyPercent }}%
                         </span>
                       </div>
@@ -163,7 +167,7 @@
                       @let meta = getStatusMeta(trip.status);
                       <nz-tag [nzColor]="meta.color" class="inline-flex items-center gap-1">
                         <nz-icon [nzType]="meta.icon" [nzSpin]="!!meta.spin" />
-                        <span>{{ meta.label }}</span>
+                        <span>{{ meta.labelKey | abpLocalization }}</span>
                       </nz-tag>
                     </td>
                   </tr>
@@ -180,7 +184,7 @@
             <div class="mb-3 flex items-center justify-between">
               <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
                 <nz-icon nzType="bell" class="text-amber-600" />
-                <span>الإشعارات والتنبيهات</span>
+                <span>{{ '::Dashboard:NotificationsTitle' | abpLocalization }}</span>
               </h3>
               @if (data.notifications.length > 0) {
                 <nz-tag nzColor="orange">{{ data.notifications.length }}</nz-tag>
@@ -189,7 +193,7 @@
 
             @if (data.notifications.length === 0) {
               <div class="rounded-lg border border-dashed border-slate-200 py-6 text-center text-sm text-slate-400">
-                لا توجد تنبيهات نشطة حالياً
+                {{ '::Dashboard:NoNotifications' | abpLocalization }}
               </div>
             } @else {
               <div class="space-y-2.5">
@@ -202,7 +206,7 @@
                         <span>{{ item.title }}</span>
                       </div>
                       <nz-tag [nzColor]="nMeta.badgeColor" class="m-0 text-[11px]">
-                        {{ nMeta.badgeLabel }}
+                        {{ nMeta.badgeLabelKey | abpLocalization }}
                       </nz-tag>
                     </div>
                     <p class="mt-1 mb-0 text-xs leading-relaxed text-slate-600">
@@ -216,23 +220,25 @@
 
           <!-- 5. Quick Summary Card -->
           <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 class="mb-4 text-base font-bold text-slate-800">ملخص الأسطول والسائقين</h3>
+            <h3 class="mb-4 text-base font-bold text-slate-800">
+              {{ '::Dashboard:FleetDriverSummaryTitle' | abpLocalization }}
+            </h3>
 
             <!-- Fleet Breakdown -->
             <div class="mb-4 rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
               <div class="mb-2.5 flex items-center justify-between">
                 <span class="flex items-center gap-1.5 text-sm font-bold text-slate-700">
                   <nz-icon nzType="car" class="text-blue-600" />
-                  <span>الأسطول</span>
+                  <span>{{ '::Dashboard:FleetLabel' | abpLocalization }}</span>
                 </span>
                 <span class="text-xs font-semibold text-slate-500">
-                  الإجمالي: {{ data.fleetSummary.totalVehicles }}
+                  {{ '::Dashboard:Total' | abpLocalization: data.fleetSummary.totalVehicles.toString() }}
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <nz-tag nzColor="green">نشط: {{ data.fleetSummary.activeVehicles }}</nz-tag>
-                <nz-tag nzColor="orange">صيانة: {{ data.fleetSummary.maintenanceVehicles }}</nz-tag>
-                <nz-tag nzColor="red">غير نشط: {{ data.fleetSummary.inactiveVehicles }}</nz-tag>
+                <nz-tag nzColor="green">{{ '::Dashboard:Active' | abpLocalization }}: {{ data.fleetSummary.activeVehicles }}</nz-tag>
+                <nz-tag nzColor="orange">{{ '::Dashboard:Maintenance' | abpLocalization }}: {{ data.fleetSummary.maintenanceVehicles }}</nz-tag>
+                <nz-tag nzColor="red">{{ '::Dashboard:Inactive' | abpLocalization }}: {{ data.fleetSummary.inactiveVehicles }}</nz-tag>
               </div>
             </div>
 
@@ -241,19 +247,19 @@
               <div class="mb-2.5 flex items-center justify-between">
                 <span class="flex items-center gap-1.5 text-sm font-bold text-slate-700">
                   <nz-icon nzType="team" class="text-emerald-600" />
-                  <span>السائقون</span>
+                  <span>{{ '::Dashboard:DriversLabel' | abpLocalization }}</span>
                 </span>
                 <span class="text-xs font-semibold text-slate-500">
-                  الإجمالي: {{ data.driverSummary.totalDrivers }}
+                  {{ '::Dashboard:Total' | abpLocalization: data.driverSummary.totalDrivers.toString() }}
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <nz-tag nzColor="green">نشط: {{ data.driverSummary.activeDrivers }}</nz-tag>
-                <nz-tag nzColor="orange">إجازة: {{ data.driverSummary.onLeaveDrivers }}</nz-tag>
-                <nz-tag nzColor="red">غياب: {{ data.driverSummary.offDutyDrivers }}</nz-tag>
+                <nz-tag nzColor="green">{{ '::Dashboard:Active' | abpLocalization }}: {{ data.driverSummary.activeDrivers }}</nz-tag>
+                <nz-tag nzColor="orange">{{ '::Dashboard:OnLeave' | abpLocalization }}: {{ data.driverSummary.onLeaveDrivers }}</nz-tag>
+                <nz-tag nzColor="red">{{ '::Dashboard:Absent' | abpLocalization }}: {{ data.driverSummary.offDutyDrivers }}</nz-tag>
                 @if (data.driverSummary.expiringLicensesCount > 0) {
                   <nz-tag nzColor="volcano">
-                    رخص قريبة الانتهاء: {{ data.driverSummary.expiringLicensesCount }}
+                    {{ '::Dashboard:ExpiringLicenses' | abpLocalization }}: {{ data.driverSummary.expiringLicensesCount }}
                   </nz-tag>
                 }
               </div>

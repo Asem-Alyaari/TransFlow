@@ -1,12 +1,12 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header & Global Actions -->
   <div
     class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
     <div>
-      <h2 class="m-0 text-xl font-bold text-slate-800">مصفوفة الأسعار المتقدمة</h2>
+      <h2 class="m-0 text-xl font-bold text-slate-800">{{ 'Pricing::MatrixPage:Title' | abpLocalization }}</h2>
       <p class="mt-1 mb-0 text-sm text-slate-500">
-        إدارة مصفوفة الأسعار لكل خط، المواسم ومعاملات الضرب، ومعاينة الأسعار النهائية
+        {{ 'Pricing::MatrixPage:Subtitle' | abpLocalization }}
       </p>
     </div>
 
@@ -18,7 +18,7 @@
         [disabled]="!hasUnsavedChanges()"
         (click)="cancelEdits()"
       >
-        <span>إلغاء</span>
+        <span>{{ 'Pricing::Cancel' | abpLocalization }}</span>
       </button>
       <button
         *abpPermission="'Pricing.Matrix.Edit'"
@@ -29,7 +29,7 @@
         (click)="saveMatrix()"
       >
         <nz-icon nzType="check-circle" />
-        <span>حفظ</span>
+        <span>{{ 'Pricing::Save' | abpLocalization }}</span>
       </button>
     </div>
   </div>
@@ -41,7 +41,7 @@
         <nz-select
           class="w-72"
           nzShowSearch
-          nzPlaceHolder="اختر خط السير..."
+          [nzPlaceHolder]="'Pricing::MatrixPage:SelectRoutePlaceholder' | abpLocalization"
           [ngModel]="selectedRouteId()"
           (ngModelChange)="onRouteChange($event)"
         >
@@ -59,8 +59,8 @@
               [nzType]="isClassSelected(fc) ? 'primary' : 'default'"
               (click)="toggleClassFilter(fc)"
             >
-              <nz-tag [nzColor]="fareClassMeta[fc].color" class="m-0 ml-1">
-                {{ fareClassMeta[fc].shortLabel }}
+              <nz-tag [nzColor]="fareClassMeta[fc].color" class="m-0 ms-1">
+                {{ fareClassMeta[fc].shortLabelKey | abpLocalization }}
               </nz-tag>
             </button>
           }
@@ -69,7 +69,7 @@
 
       <div class="flex items-center gap-4">
         <div class="rounded-lg bg-slate-50 px-4 py-2 text-center">
-          <div class="text-xs text-slate-500">عدد الأسعار المحددة</div>
+          <div class="text-xs text-slate-500">{{ 'Pricing::MatrixPage:DefinedFaresLabel' | abpLocalization }}</div>
           <div class="text-lg font-bold text-slate-800">{{ visiblePriceCount() }}</div>
         </div>
       </div>
@@ -80,7 +80,7 @@
   <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
     <nz-tabs [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabChange($event)">
       <!-- Tab 1: Price Matrix -->
-      <nz-tab nzTitle="مصفوفة الأسعار">
+      <nz-tab [nzTitle]="'Pricing::MatrixPage:TabMatrix' | abpLocalization">
         <nz-spin [nzSpinning]="loading()">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -92,7 +92,7 @@
                 [nzLoading]="saving()"
                 (click)="autoGenerateCurrentRoute()"
               >
-                <span>توليد تلقائي</span>
+                <span>{{ 'Pricing::MatrixPage:AutoGenerate' | abpLocalization }}</span>
               </button>
               <button
                 *abpPermission="'Pricing.Matrix.Edit'"
@@ -117,7 +117,7 @@
             </div>
 
             @if (hasUnsavedChanges()) {
-              <nz-tag nzColor="warning">توجد تعديلات غير محفوظة</nz-tag>
+              <nz-tag nzColor="warning">{{ 'Pricing::MatrixPage:UnsavedChanges' | abpLocalization }}</nz-tag>
             }
           </div>
 
@@ -131,10 +131,10 @@
       </nz-tab>
 
       <!-- Tab 2: Seasons Management -->
-      <nz-tab nzTitle="المواسم ومعاملات الضرب">
+      <nz-tab [nzTitle]="'Pricing::MatrixPage:TabSeasons' | abpLocalization">
         <div class="mb-4 flex items-center justify-between">
           <div class="text-sm text-slate-500">
-            إدارة معاملات الضرب للأوقات والمواسم لتعديل الأسعار ديناميكياً
+            {{ 'Pricing::MatrixPage:SeasonsDesc' | abpLocalization }}
           </div>
           <button
             *abpPermission="'Pricing.Seasons.Create'"
@@ -144,19 +144,19 @@
             (click)="openAddSeasonModal()"
           >
             <nz-icon nzType="plus" />
-            <span>إضافة موسم</span>
+            <span>{{ 'Pricing::MatrixPage:AddSeason' | abpLocalization }}</span>
           </button>
         </div>
 
         <nz-table [nzData]="seasons()" [nzLoading]="seasonsLoading()" [nzShowPagination]="false">
           <thead>
             <tr>
-              <th>الأيقونة</th>
-              <th>اسم الموسم</th>
-              <th>المعامل ونسبة التغيير</th>
-              <th>الفترة الزمنية</th>
-              <th>الحالة</th>
-              <th>الإجراءات</th>
+              <th>{{ 'Pricing::MatrixPage:ColIcon' | abpLocalization }}</th>
+              <th>{{ 'Pricing::MatrixPage:ColSeasonName' | abpLocalization }}</th>
+              <th>{{ 'Pricing::MatrixPage:ColMultiplierAndChange' | abpLocalization }}</th>
+              <th>{{ 'Pricing::MatrixPage:ColTimeRange' | abpLocalization }}</th>
+              <th>{{ 'Pricing::MatrixPage:ColStatus' | abpLocalization }}</th>
+              <th>{{ 'Pricing::MatrixPage:ColActions' | abpLocalization }}</th>
             </tr>
           </thead>
           <tbody>
@@ -176,7 +176,7 @@
                   @if (season.startTime && season.endTime) {
                     {{ season.startTime }} — {{ season.endTime }}
                   } @else {
-                    <span class="text-slate-400">طوال اليوم</span>
+                    <span class="text-slate-400">{{ 'Pricing::AllDay' | abpLocalization }}</span>
                   }
                 </td>
                 <td>
@@ -203,7 +203,7 @@
                       nzDanger
                       type="button"
                       nz-popconfirm
-                      nzPopconfirmTitle="هل تريد حذف هذا الموسم؟"
+                      [nzPopconfirmTitle]="'Pricing::MatrixPage:DeleteSeasonConfirm' | abpLocalization"
                       (nzOnConfirm)="deleteSeason(season.id)"
                     >
                       <nz-icon nzType="delete" />
@@ -217,15 +217,15 @@
       </nz-tab>
 
       <!-- Tab 3: Price Preview -->
-      <nz-tab nzTitle="معاينة الأسعار">
+      <nz-tab [nzTitle]="'Pricing::MatrixPage:TabPreview' | abpLocalization">
         <nz-spin [nzSpinning]="previewLoading()">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-slate-700">تطبيق معامل الموسم:</span>
+              <span class="text-sm font-semibold text-slate-700">{{ 'Pricing::MatrixPage:ApplySeasonLabel' | abpLocalization }}</span>
               <nz-select
                 class="w-72"
                 nzAllowClear
-                nzPlaceHolder="الأسعار الأساسية (1.0x)"
+                [nzPlaceHolder]="'Pricing::MatrixPage:BasePricesOption' | abpLocalization"
                 [ngModel]="previewSeasonId()"
                 (ngModelChange)="onPreviewSeasonChange($event)"
               >
@@ -244,28 +244,28 @@
             <div class="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <nz-statistic
-                  nzTitle="أقل سعر"
+                  [nzTitle]="'Pricing::MatrixPage:StatMinPrice' | abpLocalization"
                   [nzValue]="preview.stats.min"
-                  nzSuffix="ج.م"
+                  [nzSuffix]="'Pricing::Currency' | abpLocalization"
                 />
               </div>
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <nz-statistic
-                  nzTitle="متوسط السعر"
+                  [nzTitle]="'Pricing::MatrixPage:StatAvgPrice' | abpLocalization"
                   [nzValue]="preview.stats.avg"
-                  nzSuffix="ج.م"
+                  [nzSuffix]="'Pricing::Currency' | abpLocalization"
                 />
               </div>
               <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
                 <nz-statistic
-                  nzTitle="أعلى سعر"
+                  [nzTitle]="'Pricing::MatrixPage:StatMaxPrice' | abpLocalization"
                   [nzValue]="preview.stats.max"
-                  nzSuffix="ج.م"
+                  [nzSuffix]="'Pricing::Currency' | abpLocalization"
                 />
               </div>
               <div class="rounded-lg border border-blue-200 bg-blue-50/60 p-4">
                 <nz-statistic
-                  nzTitle="المعامل الحالي"
+                  [nzTitle]="'Pricing::MatrixPage:CurrentMultiplier' | abpLocalization"
                   [nzValue]="preview.stats.currentMultiplier"
                   nzPrefix="×"
                 />
@@ -287,29 +287,30 @@
 
   <!-- Add/Edit Season Modal -->
   <nz-modal
+    nzDraggable
     [nzVisible]="isSeasonModalOpen()"
-    [nzTitle]="editingSeasonId() ? 'تعديل موسم' : 'إضافة موسم جديد'"
+    [nzTitle]="(editingSeasonId() ? 'Pricing::MatrixPage:EditSeasonTitle' : 'Pricing::MatrixPage:AddSeasonTitle') | abpLocalization"
     [nzOkLoading]="seasonSaving()"
-    nzOkText="حفظ"
-    nzCancelText="إلغاء"
+    [nzOkText]="'Pricing::Save' | abpLocalization"
+    [nzCancelText]="'Pricing::Cancel' | abpLocalization"
     (nzOnCancel)="isSeasonModalOpen.set(false)"
     (nzOnOk)="saveSeasonModal()"
   >
     <ng-container *nzModalContent>
-      <div class="space-y-4" dir="rtl">
+      <div class="space-y-4">
         <div>
-          <label class="mb-1 block text-sm font-medium text-slate-700">اسم الموسم</label>
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ 'Pricing::MatrixPage:SeasonNameLabel' | abpLocalization }}</label>
           <input
             nz-input
             type="text"
-            placeholder="مثال: موسم الأعياد"
+            [placeholder]="'Pricing::MatrixPage:SeasonNamePlaceholder' | abpLocalization"
             [ngModel]="seasonLabel()"
             (ngModelChange)="seasonLabel.set($event)"
           />
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-slate-700">الأيقونة</label>
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ 'Pricing::MatrixPage:IconLabel' | abpLocalization }}</label>
           <div class="flex flex-wrap gap-2">
             @for (icon of allowedIcons; track icon) {
               <button
@@ -327,7 +328,7 @@
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-slate-700">معامل الضرب</label>
+          <label class="mb-1 block text-sm font-medium text-slate-700">{{ 'Pricing::MatrixPage:MultiplierLabel' | abpLocalization }}</label>
           <nz-input-number
             class="w-full"
             [nzMin]="0.1"
@@ -340,7 +341,7 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-600">وقت البداية (اختياري)</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::MatrixPage:StartTimeOptional' | abpLocalization }}</label>
             <input
               nz-input
               type="time"
@@ -349,7 +350,7 @@
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-slate-600">وقت النهاية (اختياري)</label>
+            <label class="mb-1 block text-xs font-medium text-slate-600">{{ 'Pricing::MatrixPage:EndTimeOptional' | abpLocalization }}</label>
             <input
               nz-input
               type="time"
@@ -360,7 +361,7 @@
         </div>
 
         <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
-          <span class="text-sm font-medium text-slate-700">تفعيل الموسم</span>
+          <span class="text-sm font-medium text-slate-700">{{ 'Pricing::MatrixPage:ActivateSeason' | abpLocalization }}</span>
           <nz-switch [ngModel]="seasonIsActive()" (ngModelChange)="seasonIsActive.set($event)" />
         </div>
       </div>

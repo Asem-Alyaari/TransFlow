@@ -1,12 +1,14 @@
-<div class="space-y-4" dir="rtl">
+<div class="space-y-4">
   <!-- Header & Selector -->
   <div
     class="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
   >
     <div>
-      <h2 class="m-0 text-xl font-bold text-slate-800">كشف الركاب (المانيفست)</h2>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Operations::Manifest:Title' | abpLocalization }}
+      </h2>
       <p class="mt-1 mb-0 text-sm text-slate-500">
-        إدارة صعود الركاب، التحقق من التذاكر، وطباعة الكشف الرسمي للرحلة
+        {{ 'Operations::Manifest:Subtitle' | abpLocalization }}
       </p>
     </div>
 
@@ -14,7 +16,7 @@
       <nz-select
         class="w-80"
         nzShowSearch
-        nzPlaceHolder="اختر الرحلة..."
+        [nzPlaceHolder]="'Operations::Manifest:SelectTrip' | abpLocalization"
         [ngModel]="selectedTripId()"
         [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="onTripSelected($event)"
@@ -38,7 +40,7 @@
         (click)="checkInAll()"
       >
         <nz-icon nzType="check-circle" />
-        <span>تسجيل صعود الجميع</span>
+        <span>{{ 'Operations::Manifest:CheckInAll' | abpLocalization }}</span>
       </button>
 
       <button
@@ -51,7 +53,7 @@
         (click)="printManifest()"
       >
         <nz-icon nzType="printer" />
-        <span>طباعة الكشف</span>
+        <span>{{ 'Operations::Manifest:Print' | abpLocalization }}</span>
       </button>
     </div>
   </div>
@@ -59,14 +61,14 @@
   <!-- Print Only Header -->
   @if (manifest(); as data) {
     <div class="print-only-header mb-6 border-b-2 border-slate-800 pb-4">
-      <h1 class="text-2xl font-bold">كشف ركاب الرحلة الرسمي - TransFlow</h1>
+      <h1 class="text-2xl font-bold">{{ 'Operations::Manifest:PrintTitle' | abpLocalization }}</h1>
       <div class="mt-2 grid grid-cols-3 gap-4 text-sm">
-        <div>رقم الرحلة: <strong>{{ data.tripCode }}</strong></div>
-        <div>الخط: <strong>{{ data.routeName }}</strong></div>
-        <div>التاريخ والوقت: <strong>{{ data.tripDate }} - {{ data.departureTime }}</strong></div>
-        <div>المركبة: <strong>{{ data.vehiclePlate || '---' }}</strong></div>
-        <div>السائق: <strong>{{ data.driverName || '---' }}</strong></div>
-        <div>إجمالي الركاب: <strong>{{ data.totalCount }}</strong></div>
+        <div>{{ 'Operations::Manifest:TripCode' | abpLocalization }} <strong>{{ data.tripCode }}</strong></div>
+        <div>{{ 'Operations::Manifest:Route' | abpLocalization }} <strong>{{ data.routeName }}</strong></div>
+        <div>{{ 'Operations::Manifest:DateTime' | abpLocalization }} <strong>{{ data.tripDate }} - {{ data.departureTime }}</strong></div>
+        <div>{{ 'Operations::Manifest:Vehicle' | abpLocalization }} <strong>{{ data.vehiclePlate || '---' }}</strong></div>
+        <div>{{ 'Operations::Manifest:Driver' | abpLocalization }} <strong>{{ data.driverName || '---' }}</strong></div>
+        <div>{{ 'Operations::Manifest:TotalPassengers' | abpLocalization }} <strong>{{ data.totalCount }}</strong></div>
       </div>
     </div>
   }
@@ -76,15 +78,21 @@
       <!-- 3 Stats Cards -->
       <div class="no-print mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
-          <div class="text-sm text-emerald-700">تم الصعود</div>
+          <div class="text-sm text-emerald-700">
+            {{ 'Operations::Manifest:CheckedInCount' | abpLocalization }}
+          </div>
           <div class="mt-2 text-2xl font-bold text-emerald-700">{{ data.checkedInCount }}</div>
         </div>
         <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
-          <div class="text-sm text-amber-700">لم يتم الصعود بعد</div>
+          <div class="text-sm text-amber-700">
+            {{ 'Operations::Manifest:NotCheckedInCount' | abpLocalization }}
+          </div>
           <div class="mt-2 text-2xl font-bold text-amber-700">{{ data.notCheckedInCount }}</div>
         </div>
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div class="text-sm text-slate-500">إجمالي الركاب في الكشف</div>
+          <div class="text-sm text-slate-500">
+            {{ 'Operations::Manifest:TotalManifestCount' | abpLocalization }}
+          </div>
           <div class="mt-2 text-2xl font-bold text-slate-800">{{ data.totalCount }}</div>
         </div>
       </div>
@@ -92,18 +100,18 @@
       <!-- Passenger Table -->
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         @if (data.passengers.length === 0) {
-          <nz-empty nzNotFoundContent="لا يوجد ركاب مسجلين على هذه الرحلة حتى الآن" />
+          <nz-empty [nzNotFoundContent]="'Operations::Manifest:EmptyPassengers' | abpLocalization" />
         } @else {
           <nz-table #manifestTable [nzData]="data.passengers" [nzFrontPagination]="false" [nzShowPagination]="false">
             <thead>
               <tr>
-                <th>المقعد</th>
-                <th>اسم الراكب</th>
-                <th>رقم الهوية / جواز السفر</th>
-                <th>كود الحجز (PNR)</th>
-                <th>محطة الصعود</th>
-                <th>محطة النزول</th>
-                <th class="text-center">حالة الصعود</th>
+                <th>{{ 'Operations::Manifest:ColSeat' | abpLocalization }}</th>
+                <th>{{ 'Operations::Manifest:ColPassenger' | abpLocalization }}</th>
+                <th>{{ 'Operations::Manifest:ColIdNumber' | abpLocalization }}</th>
+                <th>{{ 'Operations::Manifest:ColPnr' | abpLocalization }}</th>
+                <th>{{ 'Operations::Manifest:ColPickup' | abpLocalization }}</th>
+                <th>{{ 'Operations::Manifest:ColDropoff' | abpLocalization }}</th>
+                <th class="text-center">{{ 'Operations::Manifest:ColCheckInStatus' | abpLocalization }}</th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +136,7 @@
                         (ngModelChange)="toggleCheckIn(p)"
                       />
                       <nz-tag [nzColor]="p.isCheckedIn ? 'success' : 'default'">
-                        {{ p.isCheckedIn ? 'تم الصعود' : 'في الانتظار' }}
+                        {{ (p.isCheckedIn ? 'Operations::Manifest:CheckedIn' : 'Operations::Manifest:Waiting') | abpLocalization }}
                       </nz-tag>
                     </div>
                   </td>
@@ -140,7 +148,7 @@
       </div>
     } @else if (!loading()) {
       <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <nz-empty nzNotFoundContent="يرجى اختيار رحلة لعرض كشف الركاب" />
+        <nz-empty [nzNotFoundContent]="'Operations::Manifest:SelectTripEmpty' | abpLocalization" />
       </div>
     }
   </nz-spin>
