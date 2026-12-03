@@ -33,6 +33,20 @@ export const appRoutes: Routes = [
     path: 'operator',
     children: [
       {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'dashboard',
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./operator-dashboard/operator-dashboard.component').then(
+            m => m.OperatorDashboardComponent,
+          ),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'TransFlow.OperatorDashboard' },
+      },
+      {
         path: 'pricing',
         loadComponent: () =>
           import('@trans-flow/pricing').then(m => m.PricingWizardComponent),
@@ -73,6 +87,20 @@ export const appRoutes: Routes = [
           import('@trans-flow/bookings').then(m => m.RentalQuotesComponent),
         canActivate: [authGuard, permissionGuard],
         data: { requiredPolicy: 'Bookings.Quotes' },
+      },
+      {
+        path: 'fleet',
+        loadComponent: () =>
+          import('@trans-flow/fleet').then(m => m.VehiclesComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Fleet.Vehicles' },
+      },
+      {
+        path: 'drivers',
+        loadComponent: () =>
+          import('@trans-flow/fleet').then(m => m.DriversComponent),
+        canActivate: [authGuard, permissionGuard],
+        data: { requiredPolicy: 'Fleet.Drivers' },
       },
       {
         path: '',

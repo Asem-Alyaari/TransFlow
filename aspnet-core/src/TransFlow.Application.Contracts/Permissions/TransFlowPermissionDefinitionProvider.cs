@@ -1,4 +1,4 @@
-﻿using TransFlow.Localization;
+using TransFlow.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
 
@@ -8,9 +8,8 @@ public class TransFlowPermissionDefinitionProvider : PermissionDefinitionProvide
 {
     public override void Define(IPermissionDefinitionContext context)
     {
-        var myGroup = context.AddGroup(TransFlowPermissions.GroupName);
-        //Define your own permissions here. Example:
-        //myGroup.AddPermission(TransFlowPermissions.MyPermission1, L("Permission:MyPermission1"));
+        var myGroup = context.AddGroup(TransFlowPermissions.GroupName, L("Permission:TransFlow"));
+        myGroup.AddPermission(TransFlowPermissions.OperatorDashboard.Default, L("Permission:OperatorDashboard"));
     }
 
     private static LocalizableString L(string name)

@@ -1,0 +1,59 @@
+<nz-modal
+  [nzVisible]="visible()"
+  (nzVisibleChange)="visibleChange.emit($event)"
+  [nzTitle]="station() ? 'تعديل المحطة' : 'إضافة محطة جديدة'"
+  [nzOkLoading]="saving()"
+  nzOkText="حفظ"
+  nzCancelText="إلغاء"
+  (nzOnCancel)="close()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-3 pt-1" dir="rtl">
+      <nz-form-item class="mb-0">
+        <nz-form-label nzRequired>كود المحطة</nz-form-label>
+        <nz-form-control nzErrorTip="يرجى إدخال كود المحطة (حد أقصى 32 حرف)">
+          <input
+            nz-input
+            formControlName="code"
+            maxlength="32"
+            placeholder="مثال: CAI-RMS أو ALX-MHR"
+            class="font-mono uppercase"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="mb-0">
+        <nz-form-label nzRequired>اسم المحطة</nz-form-label>
+        <nz-form-control nzErrorTip="يرجى إدخال اسم المحطة">
+          <input
+            nz-input
+            formControlName="name"
+            maxlength="128"
+            placeholder="مثال: محطة رمسيس الرئيسية"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item class="mb-0">
+        <nz-form-label nzRequired>المدينة</nz-form-label>
+        <nz-form-control nzErrorTip="يرجى إدخال اسم المدينة">
+          <input
+            nz-input
+            formControlName="city"
+            maxlength="128"
+            placeholder="مثال: القاهرة"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+        <div>
+          <div class="text-sm font-semibold text-slate-700">حالة المحطة (نشط)</div>
+          <div class="text-xs text-slate-400">المحطات النشطة فقط تظهر في خطوط السير ونقطة البيع</div>
+        </div>
+        <nz-switch formControlName="isActive" />
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

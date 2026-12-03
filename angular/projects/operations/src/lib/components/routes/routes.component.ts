@@ -27,9 +27,11 @@ import {
   CreateUpdateRouteStopDto,
   RouteCardDto,
   RouteDetailDto,
+  StationDto,
   StationLookupDto,
 } from '../../models/operations.model';
 import { RouteService } from '../../services/route.service';
+import { StationFormModalComponent } from '../stations/station-form-modal.component';
 
 @Component({
   selector: 'lib-routes',
@@ -52,6 +54,7 @@ import { RouteService } from '../../services/route.service';
     NzIconModule,
     NzSpinModule,
     NzEmptyModule,
+    StationFormModalComponent,
   ],
   templateUrl: './routes.component.html',
 })
@@ -77,6 +80,10 @@ export class RoutesComponent implements OnInit {
   readonly wizardStep = signal(0);
   readonly isSaving = signal(false);
   readonly wizardStops = signal<CreateUpdateRouteStopDto[]>([]);
+
+  // Quick-Add Station Modal inside RouteWizard
+  readonly isQuickStationModalOpen = signal(false);
+  readonly quickAddStopIndex = signal<number | null>(null);
 
   basicForm = this.fb.nonNullable.group({
     shortName: ['', [Validators.required, Validators.maxLength(32)]],
@@ -313,5 +320,40 @@ export class RoutesComponent implements OnInit {
   getStationLabel(stationId: string): string {
     const st = this.stations().find(s => s.id === stationId);
     return st ? `${st.name} (${st.city})` : 'غير محدد';
+  }
+
+  openQuickAddStation(stopIndex: number): void {
+    this.quickAddStopIndex.set(stopIndex);
+    this.isQuickStationModalOpen.set(true);
+  }
+
+  onQuickStationCreated(created: StationDto): void {
+    const targetIdx = this.quickAddStopIndex();
+    this.loadStations();
+
+    if (created.isActive) {
+      this.stations.update(list =>
+        list.some(s => s.id === created.id)
+          ? list
+          : [
+              ...list,
+              {
+                id: created.id,
+                code: created.code,
+                name: created.name,
+                city: created.city,
+              },
+            ],
+      );
+
+      if (targetIdx !== null && targetIdx >= 0 && targetIdx < this.wizardStops().length) {
+        this.updateStopField(targetIdx, 'stationId', created.id);
+      }
+    } else {
+      this.message.info('تم حفظ المحطة كغير نشطة ولن تظهر في قائمة الاختيار حتى يتم تفعيلها');
+    }
+
+    this.quickAddStopIndex.set(null);
+    this.cdr.markForCheck();
   }
 }

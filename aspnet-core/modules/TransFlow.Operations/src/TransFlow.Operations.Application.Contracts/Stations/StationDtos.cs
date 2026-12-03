@@ -10,6 +10,7 @@ public class StationDto : FullAuditedEntityDto<Guid>
     public string Name { get; set; } = string.Empty;
     public string City { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public int UsedInRoutesCount { get; set; }
 }
 
 public class CreateUpdateStationDto
@@ -32,6 +33,7 @@ public class CreateUpdateStationDto
 public class GetStationsInput : PagedAndSortedResultRequestDto
 {
     public string? Filter { get; set; }
+    public string? City { get; set; }
     public bool? IsActive { get; set; }
 }
 

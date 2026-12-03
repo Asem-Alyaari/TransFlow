@@ -97,4 +97,37 @@ public class FleetIntegrationService : ApplicationService, IFleetIntegrationServ
             Status = driver.Status,
         };
     }
+
+    public async Task<FleetAndDriverSummaryDto> GetFleetAndDriverSummaryAsync()
+    {
+        var vehicleCounts = await AsyncExecuter.ToListAsync(
+            (await _vehicleRepository.GetQueryableAsync())
+                .GroupBy(v => v.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() }));
+
+        var driverCounts = await AsyncExecuter.ToListAsync(
+            (await _driverRepository.GetQueryableAsync())
+                .GroupBy(d => d.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() }));
+
+        var availableVehicles = vehicleCounts.FirstOrDefault(x => x.Status == VehicleStatus.Available)?.Count ?? 0;
+        var onTripVehicles = vehicleCounts.FirstOrDefault(x => x.Status == VehicleStatus.OnTrip)?.Count ?? 0;
+        var maintenanceVehicles = vehicleCounts.FirstOrDefault(x => x.Status == VehicleStatus.Maintenance)?.Count ?? 0;
+
+        var activeDrivers = driverCounts.FirstOrDefault(x => x.Status == DriverStatus.Active)?.Count ?? 0;
+        var inactiveDrivers = driverCounts.FirstOrDefault(x => x.Status == DriverStatus.Inactive)?.Count ?? 0;
+
+        return new FleetAndDriverSummaryDto
+        {
+            TotalVehicles = availableVehicles + onTripVehicles + maintenanceVehicles,
+            ActiveVehicles = availableVehicles + onTripVehicles,
+            MaintenanceVehicles = maintenanceVehicles,
+            InactiveVehicles = 0,
+            TotalDrivers = activeDrivers + inactiveDrivers,
+            ActiveDrivers = activeDrivers,
+            OffDutyDrivers = inactiveDrivers,
+            OnLeaveDrivers = 0,
+            ExpiringLicensesCount = 0,
+        };
+    }
 }

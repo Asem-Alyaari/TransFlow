@@ -22,4 +22,5 @@ public interface IOperationsIntegrationService : IApplicationService
     Task ReleaseBookingSeatsAsync(Guid bookingId, Guid? tripId = null);
     Task<List<SeedTripInfoDto>> GetOrEnsureTripsForBookingSeedAsync(string targetDate);
     Task<OperationalSummaryDto> GetTodayOperationalSummaryAsync(string date);
+    Task<OperationsDashboardDataDto> GetDashboardDataAsync(DateOnly date);
 }

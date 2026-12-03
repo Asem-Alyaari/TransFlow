@@ -12,6 +12,7 @@ public interface IStationAppService : IApplicationService
     Task<StationDto> GetAsync(Guid id);
     Task<StationDto> CreateAsync(CreateUpdateStationDto input);
     Task<StationDto> UpdateAsync(Guid id, CreateUpdateStationDto input);
+    Task<StationDto> ToggleActiveAsync(Guid id);
     Task DeleteAsync(Guid id);
     Task<List<StationLookupDto>> GetLookupAsync();
 }

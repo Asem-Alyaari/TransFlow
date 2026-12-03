@@ -12,6 +12,8 @@ public static class OperationsErrorCodes
 
     public const string StationNotFound = "Operations:Station:0001";
     public const string StationCodeAlreadyExists = "Operations:Station:0002";
+    public const string StationInUseByRoutes = "Operations:Station:0003";
+    public const string StationInUseByTrips = "Operations:Station:0004";
 
     public const string InvalidTripStatusTransition = "Operations:Trip:0001";
     public const string VehicleNotFoundOrInactive = "Operations:Trip:0002";

@@ -37,6 +37,11 @@ public class StationController : OperationsController, IStationAppService
     public Task<StationDto> UpdateAsync(Guid id, CreateUpdateStationDto input)
         => _stationAppService.UpdateAsync(id, input);
 
+    [HttpPut]
+    [Route("{id}/toggle-active")]
+    public Task<StationDto> ToggleActiveAsync(Guid id)
+        => _stationAppService.ToggleActiveAsync(id);
+
     [HttpDelete]
     [Route("{id}")]
     public Task DeleteAsync(Guid id)

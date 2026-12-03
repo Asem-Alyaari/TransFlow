@@ -28,6 +28,29 @@ export interface StationLookupDto {
   city: string;
 }
 
+export interface StationDto {
+  id: string;
+  code: string;
+  name: string;
+  city: string;
+  isActive: boolean;
+  usedInRoutesCount: number;
+  creationTime: string;
+}
+
+export interface CreateUpdateStationDto {
+  code: string;
+  name: string;
+  city: string;
+  isActive: boolean;
+}
+
+export interface GetStationsInput extends PagedAndSortedResultRequestDto {
+  filter?: string;
+  city?: string;
+  isActive?: boolean;
+}
+
 export interface RouteCardDto {
   id: string;
   shortName: string;

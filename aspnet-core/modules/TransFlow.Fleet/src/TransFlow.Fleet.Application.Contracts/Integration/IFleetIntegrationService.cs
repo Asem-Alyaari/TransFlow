@@ -13,4 +13,5 @@ public interface IFleetIntegrationService : IApplicationService
     Task<List<FleetDriverLookupDto>> GetActiveDriversAsync();
     Task<FleetVehicleLookupDto?> FindVehicleAsync(Guid id);
     Task<FleetDriverLookupDto?> FindDriverAsync(Guid id);
+    Task<FleetAndDriverSummaryDto> GetFleetAndDriverSummaryAsync();
 }

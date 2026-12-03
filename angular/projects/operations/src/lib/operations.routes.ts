@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { DispatchComponent } from './components/dispatch/dispatch.component';
 import { ManifestComponent } from './components/manifest/manifest.component';
 import { RoutesComponent } from './components/routes/routes.component';
+import { StationsComponent } from './components/stations/stations.component';
 import { TripsComponent } from './components/trips/trips.component';
 
 export const operationsRoutes: Routes = [
@@ -15,6 +16,14 @@ export const operationsRoutes: Routes = [
         path: '',
         pathMatch: 'full',
         redirectTo: 'dispatch',
+      },
+      {
+        path: 'stations',
+        component: StationsComponent,
+        canActivate: [permissionGuard],
+        data: {
+          requiredPolicy: 'Operations.Stations',
+        },
       },
       {
         path: 'routes',

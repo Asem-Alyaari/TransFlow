@@ -723,6 +723,64 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
         };
     }
 
+    public async Task<OperationsDashboardDataDto> GetDashboardDataAsync(DateOnly date)
+    {
+        var trips = await AsyncExecuter.ToListAsync(
+            (await _tripRepository.GetQueryableAsync())
+                .Where(t => t.TripDate == date)
+                .OrderBy(t => t.DepartureTime));
+
+        if (trips.Count == 0)
+        {
+            return new OperationsDashboardDataDto { Date = date };
+        }
+
+        var routeIds = trips.Select(t => t.RouteId).Distinct().ToList();
+        var routes = await AsyncExecuter.ToListAsync(
+            (await _routeRepository.GetQueryableAsync())
+                .Where(r => routeIds.Contains(r.Id)));
+        var routeMap = routes.ToDictionary(r => r.Id, r => r.Name);
+
+        var tripIds = trips.Select(t => t.Id).ToList();
+        var tripMap = trips.ToDictionary(t => t.Id);
+
+        var unresolvedIssues = await AsyncExecuter.ToListAsync(
+            (await _issueRepository.GetQueryableAsync())
+                .Where(i => tripIds.Contains(i.TripId) && !i.IsResolved)
+                .OrderByDescending(i => i.CreationTime));
+
+        return new OperationsDashboardDataDto
+        {
+            Date = date,
+            Trips = trips.Select(t => new OperationsDashboardTripDto
+            {
+                TripId = t.Id,
+                TripCode = t.TripCode,
+                RouteName = routeMap.TryGetValue(t.RouteId, out var routeName) ? routeName : string.Empty,
+                TripDate = t.TripDate,
+                DepartureTime = t.DepartureTime,
+                BookedSeats = t.BookedSeats,
+                TotalSeats = t.TotalSeats,
+                Status = t.Status,
+            }).ToList(),
+            UnresolvedIssues = unresolvedIssues.Select(i =>
+            {
+                tripMap.TryGetValue(i.TripId, out var trip);
+                var routeName = trip != null && routeMap.TryGetValue(trip.RouteId, out var rn) ? rn : string.Empty;
+                return new OperationsDashboardIssueDto
+                {
+                    IssueId = i.Id,
+                    TripId = i.TripId,
+                    TripCode = trip?.TripCode ?? string.Empty,
+                    RouteName = routeName,
+                    Type = i.Type,
+                    Description = i.Description,
+                    CreationTime = i.CreationTime,
+                };
+            }).ToList(),
+        };
+    }
+
     private static List<string> GenerateSeatLabels(int totalSeats)
     {
         var seats = new List<string>(totalSeats);

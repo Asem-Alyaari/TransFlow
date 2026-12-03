@@ -123,3 +123,33 @@ public class SeedTripInfoDto
     public string? MidStationName { get; set; }
     public int? MidStopOrder { get; set; }
 }
+
+public class OperationsDashboardDataDto
+{
+    public DateOnly Date { get; set; }
+    public List<OperationsDashboardTripDto> Trips { get; set; } = new();
+    public List<OperationsDashboardIssueDto> UnresolvedIssues { get; set; } = new();
+}
+
+public class OperationsDashboardTripDto
+{
+    public Guid TripId { get; set; }
+    public string TripCode { get; set; } = string.Empty;
+    public string RouteName { get; set; } = string.Empty;
+    public DateOnly TripDate { get; set; }
+    public TimeOnly DepartureTime { get; set; }
+    public int BookedSeats { get; set; }
+    public int TotalSeats { get; set; }
+    public TripStatus Status { get; set; }
+}
+
+public class OperationsDashboardIssueDto
+{
+    public Guid IssueId { get; set; }
+    public Guid TripId { get; set; }
+    public string TripCode { get; set; } = string.Empty;
+    public string RouteName { get; set; } = string.Empty;
+    public TripIssueType Type { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public DateTime CreationTime { get; set; }
+}

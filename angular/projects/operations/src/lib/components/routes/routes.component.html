@@ -264,9 +264,23 @@
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
-                    <label class="mb-1 block text-xs font-medium text-slate-600">المحطة</label>
+                    <div class="mb-1 flex items-center justify-between gap-2">
+                      <label class="text-xs font-medium text-slate-600">المحطة</label>
+                      <button
+                        *abpPermission="'Operations.Stations.Create'"
+                        nz-button
+                        nzType="link"
+                        nzSize="small"
+                        type="button"
+                        class="h-auto p-0 text-xs font-semibold"
+                        (click)="openQuickAddStation(i)"
+                      >
+                        + محطة جديدة
+                      </button>
+                    </div>
                     <nz-select
                       class="w-full"
+                      nzShowSearch
                       nzPlaceHolder="اختر المحطة"
                       [ngModel]="stop.stationId"
                       [ngModelOptions]="{ standalone: true }"
@@ -386,3 +400,10 @@
     </div>
   </ng-template>
 </nz-modal>
+
+<lib-station-form-modal
+  [visible]="isQuickStationModalOpen()"
+  [station]="null"
+  (visibleChange)="isQuickStationModalOpen.set($event)"
+  (saved)="onQuickStationCreated($event)"
+/>

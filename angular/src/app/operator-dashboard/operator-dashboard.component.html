@@ -1,0 +1,266 @@
+<div class="space-y-4" dir="rtl">
+  <!-- Header -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
+        <nz-icon nzType="dashboard" class="text-blue-600" />
+        <span>لوحة تحكم المشغل</span>
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        ملخص التشغيل اليومي، نسب الإشغال، الإيرادات، وجاهزية الأسطول والسائقين
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label class="text-sm font-medium text-slate-600" for="dashboardDateFilter">تاريخ العرض:</label>
+      <input
+        id="dashboardDateFilter"
+        type="date"
+        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-blue-500"
+        [value]="selectedDate()"
+        (change)="onDateChange($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (dashboard(); as data) {
+      <!-- 1. Top KPI Cards Row -->
+      <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <nz-statistic
+            nzTitle="رحلات اليوم"
+            [nzValue]="data.kpis.totalTrips"
+            [nzPrefix]="tripsIcon"
+          />
+          <ng-template #tripsIcon>
+            <nz-icon nzType="calendar" class="ml-1 text-blue-600" />
+          </ng-template>
+        </div>
+
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+          <nz-statistic
+            nzTitle="نسبة الإشغال"
+            [nzValue]="data.kpis.occupancyRate"
+            nzSuffix="%"
+            [nzValueStyle]="{ color: '#047857' }"
+          />
+        </div>
+
+        <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 shadow-sm">
+          <nz-statistic
+            nzTitle="إيرادات اليوم"
+            [nzValue]="data.kpis.todayRevenue"
+            nzSuffix="ج.م"
+            [nzValueStyle]="{ color: '#1d4ed8' }"
+          />
+        </div>
+
+        <div
+          class="rounded-xl border p-4 shadow-sm"
+          [class]="
+            data.kpis.alertsCount > 0
+              ? 'border-amber-200 bg-amber-50/40'
+              : 'border-slate-200 bg-white'
+          "
+        >
+          <nz-statistic
+            nzTitle="التنبيهات"
+            [nzValue]="data.kpis.alertsCount"
+            [nzPrefix]="alertsIcon"
+            [nzValueStyle]="{ color: data.kpis.alertsCount > 0 ? '#b45309' : '#1e293b' }"
+          />
+          <ng-template #alertsIcon>
+            <nz-icon
+              nzType="bell"
+              class="ml-1"
+              [class]="data.kpis.alertsCount > 0 ? 'text-amber-600' : 'text-slate-500'"
+            />
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- 2. Conditional Low Occupancy Alert Banner -->
+      @if (data.lowOccupancyTrips.length > 0) {
+        <div class="mb-4">
+          <nz-alert
+            nzType="warning"
+            nzShowIcon
+            [nzMessage]="lowOccupancyBannerTitle()"
+            [nzDescription]="lowOccupancyBannerDescription()"
+          />
+        </div>
+      }
+
+      <!-- Main Grid: Today's Trips Table + Side Column (Notifications & Fleet/Drivers Summary) -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <!-- 3. Today's Trips Table -->
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="m-0 text-base font-bold text-slate-800">رحلات اليوم</h3>
+            <span class="text-xs text-slate-500">
+              إجمالي الرحلات: {{ data.todayTrips.length }}
+            </span>
+          </div>
+
+          @if (data.todayTrips.length === 0) {
+            <div class="rounded-lg border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+              لا توجد رحلات مجدولة لهذا التاريخ
+            </div>
+          } @else {
+            <nz-table
+              #todayTripsTable
+              [nzData]="data.todayTrips"
+              [nzFrontPagination]="false"
+              [nzShowPagination]="false"
+              nzSize="middle"
+            >
+              <thead>
+                <tr>
+                  <th>رقم الرحلة</th>
+                  <th>الخط</th>
+                  <th>التاريخ</th>
+                  <th>المقاعد</th>
+                  <th class="w-40">نسبة الإشغال</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (trip of todayTripsTable.data; track trip.tripId) {
+                  <tr>
+                    <td class="font-mono text-xs font-bold text-slate-800">
+                      {{ trip.tripCode }}
+                    </td>
+                    <td class="text-sm font-medium text-slate-700">
+                      {{ trip.routeName }}
+                    </td>
+                    <td class="text-xs text-slate-600">
+                      <div>{{ trip.tripDate }}</div>
+                      <div class="font-semibold text-blue-700">{{ trip.departureTime }}</div>
+                    </td>
+                    <td class="text-sm">
+                      <span class="font-semibold text-slate-800">{{ trip.bookedSeats }}</span>
+                      <span class="text-slate-400"> / {{ trip.totalSeats }}</span>
+                    </td>
+                    <td>
+                      <div class="flex items-center gap-2">
+                        <div class="flex-1">
+                          <nz-progress
+                            [nzPercent]="trip.occupancyPercent"
+                            [nzShowInfo]="false"
+                            [nzStatus]="getProgressStatus(trip.occupancyPercent)"
+                            nzSize="small"
+                          />
+                        </div>
+                        <span class="w-11 text-left text-xs font-bold text-slate-700">
+                          {{ trip.occupancyPercent }}%
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      @let meta = getStatusMeta(trip.status);
+                      <nz-tag [nzColor]="meta.color" class="inline-flex items-center gap-1">
+                        <nz-icon [nzType]="meta.icon" [nzSpin]="!!meta.spin" />
+                        <span>{{ meta.label }}</span>
+                      </nz-tag>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          }
+        </div>
+
+        <!-- Side Column -->
+        <div class="space-y-4">
+          <!-- 4. Notifications Card -->
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+                <nz-icon nzType="bell" class="text-amber-600" />
+                <span>الإشعارات والتنبيهات</span>
+              </h3>
+              @if (data.notifications.length > 0) {
+                <nz-tag nzColor="orange">{{ data.notifications.length }}</nz-tag>
+              }
+            </div>
+
+            @if (data.notifications.length === 0) {
+              <div class="rounded-lg border border-dashed border-slate-200 py-6 text-center text-sm text-slate-400">
+                لا توجد تنبيهات نشطة حالياً
+              </div>
+            } @else {
+              <div class="space-y-2.5">
+                @for (item of data.notifications; track item.id) {
+                  @let nMeta = getNotificationMeta(item);
+                  <div class="rounded-lg border p-3" [class]="nMeta.containerClass">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-1.5 text-sm font-bold text-slate-800">
+                        <nz-icon [nzType]="nMeta.icon" [class]="nMeta.iconClass" />
+                        <span>{{ item.title }}</span>
+                      </div>
+                      <nz-tag [nzColor]="nMeta.badgeColor" class="m-0 text-[11px]">
+                        {{ nMeta.badgeLabel }}
+                      </nz-tag>
+                    </div>
+                    <p class="mt-1 mb-0 text-xs leading-relaxed text-slate-600">
+                      {{ item.description }}
+                    </p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- 5. Quick Summary Card -->
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="mb-4 text-base font-bold text-slate-800">ملخص الأسطول والسائقين</h3>
+
+            <!-- Fleet Breakdown -->
+            <div class="mb-4 rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
+              <div class="mb-2.5 flex items-center justify-between">
+                <span class="flex items-center gap-1.5 text-sm font-bold text-slate-700">
+                  <nz-icon nzType="car" class="text-blue-600" />
+                  <span>الأسطول</span>
+                </span>
+                <span class="text-xs font-semibold text-slate-500">
+                  الإجمالي: {{ data.fleetSummary.totalVehicles }}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <nz-tag nzColor="green">نشط: {{ data.fleetSummary.activeVehicles }}</nz-tag>
+                <nz-tag nzColor="orange">صيانة: {{ data.fleetSummary.maintenanceVehicles }}</nz-tag>
+                <nz-tag nzColor="red">غير نشط: {{ data.fleetSummary.inactiveVehicles }}</nz-tag>
+              </div>
+            </div>
+
+            <!-- Drivers Breakdown -->
+            <div class="rounded-lg border border-slate-100 bg-slate-50/70 p-3.5">
+              <div class="mb-2.5 flex items-center justify-between">
+                <span class="flex items-center gap-1.5 text-sm font-bold text-slate-700">
+                  <nz-icon nzType="team" class="text-emerald-600" />
+                  <span>السائقون</span>
+                </span>
+                <span class="text-xs font-semibold text-slate-500">
+                  الإجمالي: {{ data.driverSummary.totalDrivers }}
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <nz-tag nzColor="green">نشط: {{ data.driverSummary.activeDrivers }}</nz-tag>
+                <nz-tag nzColor="orange">إجازة: {{ data.driverSummary.onLeaveDrivers }}</nz-tag>
+                <nz-tag nzColor="red">غياب: {{ data.driverSummary.offDutyDrivers }}</nz-tag>
+                @if (data.driverSummary.expiringLicensesCount > 0) {
+                  <nz-tag nzColor="volcano">
+                    رخص قريبة الانتهاء: {{ data.driverSummary.expiringLicensesCount }}
+                  </nz-tag>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </nz-spin>
+</div>

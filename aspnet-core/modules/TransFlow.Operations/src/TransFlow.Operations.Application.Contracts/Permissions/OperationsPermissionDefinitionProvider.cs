@@ -14,6 +14,7 @@ public class OperationsPermissionDefinitionProvider : PermissionDefinitionProvid
         stationsPermission.AddChild(OperationsPermissions.Stations.Create, L("Permission:Stations.Create"));
         stationsPermission.AddChild(OperationsPermissions.Stations.Edit, L("Permission:Stations.Edit"));
         stationsPermission.AddChild(OperationsPermissions.Stations.Delete, L("Permission:Stations.Delete"));
+        stationsPermission.AddChild(OperationsPermissions.Stations.ToggleActive, L("Permission:Stations.ToggleActive"));
 
         var routesPermission = operationsGroup.AddPermission(OperationsPermissions.Routes.Default, L("Permission:Routes"));
         routesPermission.AddChild(OperationsPermissions.Routes.Create, L("Permission:Routes.Create"));

@@ -12,25 +12,18 @@ export function configureRoutes() {
   const routesService = inject(RoutesService);
   routesService.add([
     {
-      path: '/fleet',
-      name: eFleetRouteNames.Fleet,
-      iconClass: 'fas fa-truck',
-      layout: eLayoutType.application,
-      order: 2,
-    },
-    {
-      path: '/fleet/vehicles',
+      path: '/operator/fleet',
       name: eFleetRouteNames.Vehicles,
-      parentName: eFleetRouteNames.Fleet,
+      parentName: '::Menu:FleetGroup',
       iconClass: 'fas fa-car',
       layout: eLayoutType.application,
       order: 1,
       requiredPolicy: 'Fleet.Vehicles',
     },
     {
-      path: '/fleet/drivers',
+      path: '/operator/drivers',
       name: eFleetRouteNames.Drivers,
-      parentName: eFleetRouteNames.Fleet,
+      parentName: '::Menu:FleetGroup',
       iconClass: 'fas fa-id-card',
       layout: eLayoutType.application,
       order: 2,
