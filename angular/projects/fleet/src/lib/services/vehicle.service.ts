@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { PagedResultDto, RestService } from '@abp/ng.core';
+import type { DriverLookupDto } from '../models/driver.model';
 import type {
   CreateUpdateVehicleDto,
   GetVehiclesInput,
@@ -33,6 +34,7 @@ export class VehicleService {
           filter: input.filter,
           status: input.status,
           type: input.type,
+          vehicleGroupId: input.vehicleGroupId,
           sorting: input.sorting,
           skipCount: input.skipCount,
           maxResultCount: input.maxResultCount,
@@ -80,6 +82,19 @@ export class VehicleService {
       {
         method: 'DELETE',
         url: `/api/fleet/vehicles/${id}`,
+      },
+      { apiName: this.apiName },
+    );
+  }
+
+  searchDriversLookup(filter?: string) {
+    return this.restService.request<void, DriverLookupDto[]>(
+      {
+        method: 'GET',
+        url: '/api/fleet/vehicles/drivers-lookup',
+        params: {
+          filter: filter || undefined,
+        },
       },
       { apiName: this.apiName },
     );

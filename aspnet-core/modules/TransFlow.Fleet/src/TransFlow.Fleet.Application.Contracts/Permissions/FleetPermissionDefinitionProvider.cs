@@ -23,6 +23,27 @@ public class FleetPermissionDefinitionProvider : PermissionDefinitionProvider
         driversPermission.AddChild(FleetPermissions.Drivers.Create, L("Permission:Drivers.Create"));
         driversPermission.AddChild(FleetPermissions.Drivers.Edit, L("Permission:Drivers.Edit"));
         driversPermission.AddChild(FleetPermissions.Drivers.Delete, L("Permission:Drivers.Delete"));
+
+        var vehicleTypesPermission = fleetGroup.AddPermission(
+            FleetPermissions.VehicleTypes.Default,
+            L("Permission:VehicleTypes"));
+        vehicleTypesPermission.AddChild(FleetPermissions.VehicleTypes.Create, L("Permission:VehicleTypes.Create"));
+        vehicleTypesPermission.AddChild(FleetPermissions.VehicleTypes.Edit, L("Permission:VehicleTypes.Edit"));
+        vehicleTypesPermission.AddChild(FleetPermissions.VehicleTypes.Delete, L("Permission:VehicleTypes.Delete"));
+
+        var vehicleServicesPermission = fleetGroup.AddPermission(
+            FleetPermissions.VehicleServices.Default,
+            L("Permission:VehicleServices"));
+        vehicleServicesPermission.AddChild(FleetPermissions.VehicleServices.Create, L("Permission:VehicleServices.Create"));
+        vehicleServicesPermission.AddChild(FleetPermissions.VehicleServices.Edit, L("Permission:VehicleServices.Edit"));
+        vehicleServicesPermission.AddChild(FleetPermissions.VehicleServices.Delete, L("Permission:VehicleServices.Delete"));
+
+        var vehicleGroupsPermission = fleetGroup.AddPermission(
+            FleetPermissions.VehicleGroups.Default,
+            L("Permission:VehicleGroups"));
+        vehicleGroupsPermission.AddChild(FleetPermissions.VehicleGroups.Create, L("Permission:VehicleGroups.Create"));
+        vehicleGroupsPermission.AddChild(FleetPermissions.VehicleGroups.Edit, L("Permission:VehicleGroups.Edit"));
+        vehicleGroupsPermission.AddChild(FleetPermissions.VehicleGroups.Delete, L("Permission:VehicleGroups.Delete"));
     }
 
     private static LocalizableString L(string name)

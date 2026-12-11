@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using TransFlow.Bookings.Integration;
+using TransFlow.Cargo.Integration;
 using TransFlow.Fleet.Integration;
 using TransFlow.Operations.Integration;
 using TransFlow.Operations.Trips;
@@ -20,15 +21,18 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
     private readonly IFleetIntegrationService _fleetIntegrationService;
     private readonly IOperationsIntegrationService _operationsIntegrationService;
     private readonly IBookingsIntegrationService _bookingsIntegrationService;
+    private readonly ICargoIntegrationService _cargoIntegrationService;
 
     public OperatorDashboardAppService(
         IFleetIntegrationService fleetIntegrationService,
         IOperationsIntegrationService operationsIntegrationService,
-        IBookingsIntegrationService bookingsIntegrationService)
+        IBookingsIntegrationService bookingsIntegrationService,
+        ICargoIntegrationService cargoIntegrationService)
     {
         _fleetIntegrationService = fleetIntegrationService;
         _operationsIntegrationService = operationsIntegrationService;
         _bookingsIntegrationService = bookingsIntegrationService;
+        _cargoIntegrationService = cargoIntegrationService;
     }
 
     public async Task<OperatorDashboardDto> GetAsync(DateOnly? date = null)
@@ -37,6 +41,7 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
 
         var opsData = await _operationsIntegrationService.GetDashboardDataAsync(targetDate);
         var bookingMetrics = await _bookingsIntegrationService.GetDailyBookingMetricsAsync(targetDate);
+        var cargoMetrics = await _cargoIntegrationService.GetDailyCargoMetricsAsync(targetDate);
         var fleetAndDriverSummary = await _fleetIntegrationService.GetFleetAndDriverSummaryAsync();
 
         var todayTrips = opsData.Trips
@@ -83,7 +88,10 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
             opsData.UnresolvedIssues,
             fleetAndDriverSummary,
             lowOccupancyTrips,
-            bookingMetrics);
+            bookingMetrics,
+            cargoMetrics);
+
+        var cargoRevenue = cargoMetrics.TodayParcelRevenue + cargoMetrics.TodayBaggageRevenue;
 
         return new OperatorDashboardDto
         {
@@ -92,7 +100,9 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
             {
                 TotalTrips = todayTrips.Count,
                 OccupancyRate = overallOccupancyRate,
-                TodayRevenue = bookingMetrics.TodayRevenue,
+                TodayRevenue = bookingMetrics.TodayRevenue + cargoRevenue,
+                TicketRevenue = bookingMetrics.TodayRevenue,
+                CargoRevenue = cargoRevenue,
                 AlertsCount = notifications.Count,
             },
             LowOccupancyTrips = lowOccupancyTrips,
@@ -120,7 +130,8 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
         List<OperationsDashboardIssueDto> unresolvedIssues,
         FleetAndDriverSummaryDto fleetSummary,
         List<LowOccupancyTripAlertDto> lowOccupancyTrips,
-        DailyBookingMetricsDto bookingMetrics)
+        DailyBookingMetricsDto bookingMetrics,
+        DailyCargoMetricsDto cargoMetrics)
     {
         var notifications = new List<DashboardNotificationDto>();
 
@@ -174,6 +185,32 @@ public class OperatorDashboardAppService : TransFlowAppService, IOperatorDashboa
                 Severity = "info",
                 Title = $"طلبات تأجير بانتظار التسعير ({bookingMetrics.OpenRfqCount})",
                 Description = $"يوجد {bookingMetrics.OpenRfqCount} طلب تأجير مفتوح يحتاج إلى مراجعة وتقديم عرض سعر.",
+                Timestamp = Clock.Now,
+            });
+        }
+
+        if (cargoMetrics.PendingOriginParcelsCount > 0)
+        {
+            notifications.Add(new DashboardNotificationDto
+            {
+                Id = "cargo-pending-origin",
+                Category = "CargoPendingOrigin",
+                Severity = "warning",
+                Title = L["Dashboard:CargoPendingOriginTitle", cargoMetrics.PendingOriginParcelsCount],
+                Description = L["Dashboard:CargoPendingOriginDesc", cargoMetrics.PendingOriginParcelsCount],
+                Timestamp = Clock.Now,
+            });
+        }
+
+        if (cargoMetrics.ArrivedUnclaimedParcelsCount > 0)
+        {
+            notifications.Add(new DashboardNotificationDto
+            {
+                Id = "cargo-arrived-unclaimed",
+                Category = "CargoArrivedUnclaimed",
+                Severity = "info",
+                Title = L["Dashboard:CargoArrivedUnclaimedTitle", cargoMetrics.ArrivedUnclaimedParcelsCount],
+                Description = L["Dashboard:CargoArrivedUnclaimedDesc", cargoMetrics.ArrivedUnclaimedParcelsCount],
                 Timestamp = Clock.Now,
             });
         }

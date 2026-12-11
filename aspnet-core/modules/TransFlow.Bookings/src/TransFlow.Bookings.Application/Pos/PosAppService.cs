@@ -140,6 +140,7 @@ public class PosAppService : BookingsAppService, IPosAppService
             FareClass = tripInfo.FareClass,
             VehicleModelSnapshot = tripInfo.VehicleModelSnapshot,
             SeatLayout = tripInfo.SeatLayout,
+            SeatLayoutJson = tripInfo.SeatLayoutJson,
             TotalSeats = tripInfo.TotalSeats,
             AvailableSeatsCount = tripInfo.AvailableSeatsCount,
             OccupiedSeatNumbers = tripInfo.OccupiedSeatNumbers,

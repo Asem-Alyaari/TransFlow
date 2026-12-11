@@ -137,6 +137,7 @@ public class AlternativeTripOptionDto
     public int TotalSeats { get; set; }
     public int AvailableSeatsCount { get; set; }
     public string SeatLayout { get; set; } = "Standard 2+2";
+    public string? SeatLayoutJson { get; set; }
     public decimal EffectiveSeatPrice { get; set; }
     public List<string> OccupiedSeatNumbers { get; set; } = new();
     public List<string> AvailableSeatNumbers { get; set; } = new();
@@ -159,6 +160,7 @@ public class BookingModificationOptionsDto
     public List<string> CurrentOutboundSeats { get; set; } = new();
     public int CurrentTotalSeats { get; set; }
     public string CurrentSeatLayout { get; set; } = "Standard 2+2";
+    public string? CurrentSeatLayoutJson { get; set; }
     public List<string> CurrentOccupiedSeats { get; set; } = new();
     public List<string> CurrentAvailableSeats { get; set; } = new();
 

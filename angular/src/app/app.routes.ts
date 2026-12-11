@@ -91,10 +91,37 @@ export const appRoutes: Routes = [
       },
       {
         path: 'fleet',
-        loadComponent: () =>
-          import('@trans-flow/fleet').then(m => m.VehiclesComponent),
-        canActivate: [authGuard, permissionGuard],
-        data: { requiredPolicy: 'Fleet.Vehicles' },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('@trans-flow/fleet').then(m => m.VehiclesComponent),
+            canActivate: [authGuard, permissionGuard],
+            data: { requiredPolicy: 'Fleet.Vehicles' },
+          },
+          {
+            path: 'vehicle-types',
+            loadComponent: () =>
+              import('@trans-flow/fleet').then(m => m.VehicleTypesComponent),
+            canActivate: [authGuard, permissionGuard],
+            data: { requiredPolicy: 'Fleet.VehicleTypes' },
+          },
+          {
+            path: 'vehicle-services',
+            loadComponent: () =>
+              import('@trans-flow/fleet').then(m => m.VehicleServicesComponent),
+            canActivate: [authGuard, permissionGuard],
+            data: { requiredPolicy: 'Fleet.VehicleServices' },
+          },
+          {
+            path: 'vehicle-groups',
+            loadComponent: () =>
+              import('@trans-flow/fleet').then(m => m.VehicleGroupsComponent),
+            canActivate: [authGuard, permissionGuard],
+            data: { requiredPolicy: 'Fleet.VehicleGroups' },
+          },
+        ],
       },
       {
         path: 'drivers',
@@ -102,6 +129,10 @@ export const appRoutes: Routes = [
           import('@trans-flow/fleet').then(m => m.DriversComponent),
         canActivate: [authGuard, permissionGuard],
         data: { requiredPolicy: 'Fleet.Drivers' },
+      },
+      {
+        path: 'cargo',
+        loadChildren: () => import('@trans-flow/cargo').then(m => m.cargoRoutes),
       },
       {
         path: '',

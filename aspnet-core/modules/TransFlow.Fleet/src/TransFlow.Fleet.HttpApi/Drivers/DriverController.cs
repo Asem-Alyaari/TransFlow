@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp;
@@ -56,5 +57,12 @@ public class DriverController : FleetController, IDriverAppService
     public Task DeleteAsync(Guid id)
     {
         return _driverAppService.DeleteAsync(id);
+    }
+
+    [HttpGet]
+    [Route("lookup")]
+    public Task<List<DriverLookupDto>> GetLookupAsync([FromQuery] string? filter = null)
+    {
+        return _driverAppService.GetLookupAsync(filter);
     }
 }

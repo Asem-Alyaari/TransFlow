@@ -1,0 +1,134 @@
+<nz-modal
+  nzDraggable
+  [nzWidth]="700"
+  [nzVisible]="visible()"
+  (nzVisibleChange)="visibleChange.emit($event)"
+  [nzTitle]="
+    (editingItem() ? 'Fleet::EditVehicleService' : 'Fleet::AddNewVehicleService')
+      | abpLocalization
+  "
+  [nzOkLoading]="isSaving()"
+  [nzOkText]="'Fleet::Save' | abpLocalization"
+  [nzCancelText]="'Fleet::Cancel' | abpLocalization"
+  (nzOnCancel)="close()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-4 pt-1">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label nzRequired>{{ 'Fleet::Name' | abpLocalization }}</nz-form-label>
+          <nz-form-control [nzErrorTip]="'Fleet::NameRequired' | abpLocalization">
+            <input nz-input formControlName="name" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ 'Fleet::ForeignName' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="foreignName" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <!-- Icon Picker with Live Preview -->
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
+        <nz-form-item class="mb-0 sm:col-span-9">
+          <nz-form-label>{{ 'Fleet::Icon' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzShowSearch
+              nzAllowClear
+              formControlName="icon"
+              class="w-full"
+              [nzPlaceHolder]="'Fleet::SelectIcon' | abpLocalization"
+              [nzCustomTemplate]="selectedIconTpl"
+            >
+              @for (opt of iconOptions; track opt.value) {
+                <nz-option
+                  nzCustomContent
+                  [nzValue]="opt.value"
+                  [nzLabel]="isArabic() ? opt.labelAr : opt.labelEn"
+                >
+                  <div class="flex items-center gap-2.5">
+                    <span
+                      class="inline-flex h-6 w-6 items-center justify-center rounded bg-blue-50 text-blue-600"
+                    >
+                      <i [class]="opt.value"></i>
+                    </span>
+                    <span class="font-medium text-slate-700">
+                      {{ isArabic() ? opt.labelAr : opt.labelEn }}
+                    </span>
+                    <span class="ms-auto font-mono text-[11px] text-slate-400">
+                      {{ opt.value }}
+                    </span>
+                  </div>
+                </nz-option>
+              }
+            </nz-select>
+            <ng-template #selectedIconTpl let-selected>
+              <span class="inline-flex items-center gap-2">
+                <i [class]="selected.nzValue" class="text-blue-600"></i>
+                <span>{{ selected.nzLabel }}</span>
+              </span>
+            </ng-template>
+          </nz-form-control>
+        </nz-form-item>
+
+        <div class="sm:col-span-3">
+          <div
+            class="flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3"
+          >
+            @if (form.controls.icon.value) {
+              <i [class]="form.controls.icon.value" class="text-lg text-blue-600"></i>
+              <span class="text-xs text-slate-500">{{ 'Fleet::IconPreview' | abpLocalization }}</span>
+            } @else {
+              <span class="text-xs text-slate-400">--</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <nz-divider
+        nzOrientation="left"
+        [nzText]="'Fleet::Description' | abpLocalization"
+        class="my-2"
+      />
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ 'Fleet::Description' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <textarea
+              nz-input
+              formControlName="description"
+              maxlength="500"
+              [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ 'Fleet::ForeignDescription' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <textarea
+              nz-input
+              formControlName="foreignDescription"
+              maxlength="500"
+              [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      @if (editingItem()) {
+        <div class="flex items-center gap-3 pt-1">
+          <nz-switch formControlName="isActive" />
+          <span class="text-sm font-medium text-slate-700">
+            {{ 'Fleet::Active' | abpLocalization }}
+          </span>
+        </div>
+      }
+    </form>
+  </ng-container>
+</nz-modal>

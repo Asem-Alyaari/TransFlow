@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using TransFlow.Fleet.Integration;
+using TransFlow.Fleet.VehicleGroups;
 using TransFlow.Operations.Routes;
 using TransFlow.Operations.Stations;
 using TransFlow.Operations.Trips;
@@ -257,13 +258,15 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var allSeats = GenerateSeatLabels(trip.TotalSeats);
+        var (seatLayout, seatLayoutJson, allSeats) = await ResolveSeatLayoutAsync(trip.VehicleId, trip.TotalSeats);
         var available = allSeats.Where(s => !occupiedSet.Contains(s)).ToList();
 
         return new TripSegmentSeatAvailabilityDto
         {
             TripId = trip.Id,
             TotalSeats = trip.TotalSeats,
+            SeatLayout = seatLayout,
+            SeatLayoutJson = seatLayoutJson,
             OccupiedSeatNumbers = occupiedSet.OrderBy(s => s).ToList(),
             AvailableSeatNumbers = available,
         };
@@ -313,7 +316,7 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var allSeats = GenerateSeatLabels(trip.TotalSeats);
+        var (seatLayout, seatLayoutJson, allSeats) = await ResolveSeatLayoutAsync(trip.VehicleId, trip.TotalSeats);
         var available = allSeats.Where(s => !occupiedSet.Contains(s)).ToList();
 
         var depTime = fromStopTime != null
@@ -347,7 +350,8 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
             AvailableSeatsCount = available.Count,
             VehicleModelSnapshot = trip.VehicleModelSnapshot,
             VehiclePlateSnapshot = trip.VehiclePlateSnapshot,
-            SeatLayout = "Standard 2+2",
+            SeatLayout = seatLayout,
+            SeatLayoutJson = seatLayoutJson,
             OccupiedSeatNumbers = occupiedSet.OrderBy(s => s).ToList(),
             AvailableSeatNumbers = available,
         };
@@ -779,6 +783,191 @@ public class OperationsIntegrationService : ApplicationService, IOperationsInteg
                 };
             }).ToList(),
         };
+    }
+
+    public async Task<List<AvailableTripForCargoDto>> GetTripsAvailableForCargoAsync(
+        Guid originStationId,
+        Guid destinationStationId,
+        DateOnly? date = null)
+    {
+        var routesQuery = await _routeRepository.WithDetailsAsync(r => r.Stops);
+        var activeRoutes = await AsyncExecuter.ToListAsync(routesQuery.Where(r => r.IsActive));
+
+        var matchingRoutes = new Dictionary<Guid, (Route Route, int OriginOrder, int DestOrder)>();
+        foreach (var route in activeRoutes)
+        {
+            var originStop = route.Stops.FirstOrDefault(s => s.StationId == originStationId);
+            var destStop = route.Stops.FirstOrDefault(s => s.StationId == destinationStationId);
+            if (originStop != null && destStop != null && originStop.StopOrder < destStop.StopOrder)
+            {
+                matchingRoutes[route.Id] = (route, originStop.StopOrder, destStop.StopOrder);
+            }
+        }
+
+        if (matchingRoutes.Count == 0)
+        {
+            return new List<AvailableTripForCargoDto>();
+        }
+
+        var matchingRouteIds = matchingRoutes.Keys.ToList();
+        var tripsQuery = (await _tripRepository.WithDetailsAsync(t => t.StopTimes))
+            .Where(t => matchingRouteIds.Contains(t.RouteId) && t.Status == TripStatus.Scheduled);
+
+        if (date.HasValue)
+        {
+            tripsQuery = tripsQuery.Where(t => t.TripDate == date.Value);
+        }
+
+        var trips = await AsyncExecuter.ToListAsync(
+            tripsQuery.OrderBy(t => t.TripDate).ThenBy(t => t.DepartureTime));
+
+        return trips.Select(trip =>
+        {
+            var (route, _, destOrder) = matchingRoutes[trip.RouteId];
+            var destStopTime = trip.StopTimes.FirstOrDefault(st => st.StopOrder == destOrder);
+            return new AvailableTripForCargoDto
+            {
+                TripId = trip.Id,
+                TripCode = trip.TripCode,
+                RouteId = trip.RouteId,
+                RouteName = route.Name,
+                TripDate = trip.TripDate,
+                DepartureTime = trip.DepartureTime,
+                ArrivalTime = destStopTime != null ? TimeOnly.FromDateTime(destStopTime.ScheduledArrivalTime) : null,
+                FareClass = trip.FareClass,
+                Status = trip.Status,
+                VehiclePlateSnapshot = trip.VehiclePlateSnapshot,
+                DriverNameSnapshot = trip.DriverNameSnapshot,
+                MaxCargoWeightKg = trip.MaxCargoWeightKg,
+                BookedCargoWeightKg = trip.BookedCargoWeightKg,
+                RemainingCargoWeightKg = Math.Max(0m, trip.MaxCargoWeightKg - trip.BookedCargoWeightKg),
+            };
+        }).ToList();
+    }
+
+    public async Task ReserveCargoWeightAsync(Guid tripId, decimal weightKg)
+    {
+        var trip = await _tripRepository.FindAsync(tripId);
+        if (trip == null)
+        {
+            throw new BusinessException(OperationsErrorCodes.TripNotFound);
+        }
+
+        trip.ReserveCargoWeight(weightKg);
+        await _tripRepository.UpdateAsync(trip, autoSave: true);
+
+        if (CurrentUnitOfWork != null)
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+    }
+
+    public async Task ReleaseCargoWeightAsync(Guid tripId, decimal weightKg)
+    {
+        var trip = await _tripRepository.FindAsync(tripId);
+        if (trip == null)
+        {
+            return;
+        }
+
+        trip.ReleaseCargoWeight(weightKg);
+        await _tripRepository.UpdateAsync(trip, autoSave: true);
+
+        if (CurrentUnitOfWork != null)
+        {
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+    }
+
+    public async Task<TripCargoCapacityDto> GetTripCargoCapacityAsync(Guid tripId)
+    {
+        var trip = await _tripRepository.FindAsync(tripId);
+        if (trip == null)
+        {
+            throw new BusinessException(OperationsErrorCodes.TripNotFound);
+        }
+
+        var route = await _routeRepository.FindAsync(trip.RouteId);
+        return new TripCargoCapacityDto
+        {
+            TripId = trip.Id,
+            TripCode = trip.TripCode,
+            RouteId = trip.RouteId,
+            RouteName = route?.Name ?? string.Empty,
+            TripDate = trip.TripDate,
+            DepartureTime = trip.DepartureTime,
+            FareClass = trip.FareClass,
+            Status = trip.Status,
+            VehiclePlateSnapshot = trip.VehiclePlateSnapshot,
+            DriverNameSnapshot = trip.DriverNameSnapshot,
+            MaxCargoWeightKg = trip.MaxCargoWeightKg,
+            BookedCargoWeightKg = trip.BookedCargoWeightKg,
+            RemainingCargoWeightKg = Math.Max(0m, trip.MaxCargoWeightKg - trip.BookedCargoWeightKg),
+        };
+    }
+
+    public async Task<List<OperationsTripLookupDto>> GetTripsLookupAsync(string? filter = null)
+    {
+        var tripQuery = await _tripRepository.GetQueryableAsync();
+        if (!string.IsNullOrWhiteSpace(filter))
+        {
+            var f = filter.Trim();
+            tripQuery = tripQuery.Where(t => t.TripCode.Contains(f));
+        }
+
+        var trips = await AsyncExecuter.ToListAsync(
+            tripQuery
+                .OrderByDescending(t => t.TripDate)
+                .ThenBy(t => t.DepartureTime)
+                .Take(100));
+
+        var routeIds = trips.Select(t => t.RouteId).Distinct().ToList();
+        var routes = await AsyncExecuter.ToListAsync(
+            (await _routeRepository.GetQueryableAsync()).Where(r => routeIds.Contains(r.Id)));
+        var routeMap = routes.ToDictionary(r => r.Id);
+
+        return trips.Select(t =>
+        {
+            routeMap.TryGetValue(t.RouteId, out var route);
+            return new OperationsTripLookupDto
+            {
+                Id = t.Id,
+                TripCode = t.TripCode,
+                RouteName = route?.Name ?? string.Empty,
+                TripDate = t.TripDate,
+                DepartureTime = t.DepartureTime,
+                Status = t.Status,
+                MaxCargoWeightKg = t.MaxCargoWeightKg,
+                BookedCargoWeightKg = t.BookedCargoWeightKg,
+            };
+        }).ToList();
+    }
+
+    private async Task<(string SeatLayout, string? SeatLayoutJson, List<string> SeatLabels)> ResolveSeatLayoutAsync(
+        Guid? vehicleId,
+        int totalSeats)
+    {
+        if (vehicleId.HasValue)
+        {
+            var fleetIntegration = _serviceProvider.GetService<IFleetIntegrationService>();
+            var vehicle = fleetIntegration != null
+                ? await fleetIntegration.FindVehicleAsync(vehicleId.Value)
+                : null;
+
+            if (vehicle != null && !string.IsNullOrWhiteSpace(vehicle.SeatLayoutJson))
+            {
+                var extractedLabels = SeatLayoutHelper.ExtractSeatLabels(vehicle.SeatLayoutJson);
+                if (extractedLabels.Count > 0)
+                {
+                    return (
+                        string.IsNullOrWhiteSpace(vehicle.SeatLayout) ? "Standard 2+2" : vehicle.SeatLayout,
+                        vehicle.SeatLayoutJson,
+                        extractedLabels);
+                }
+            }
+        }
+
+        return ("Standard 2+2", null, GenerateSeatLabels(totalSeats));
     }
 
     private static List<string> GenerateSeatLabels(int totalSeats)

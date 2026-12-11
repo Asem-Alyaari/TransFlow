@@ -1,0 +1,188 @@
+<div class="space-y-4">
+  <!-- Header Card -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ 'Fleet::VehicleGroups' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Fleet::VehicleGroupsSubtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <button
+      *abpPermission="'Fleet.VehicleGroups.Create'"
+      nz-button
+      nzType="primary"
+      type="button"
+      class="inline-flex items-center gap-1.5"
+      (click)="openCreateWizard()"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Fleet::AddNewVehicleGroup' | abpLocalization }}</span>
+    </button>
+  </div>
+
+  <!-- Table Card -->
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-xs">
+          <input
+            nz-input
+            type="text"
+            [value]="filter()"
+            [placeholder]="'Fleet::Search' | abpLocalization"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </nz-input-group>
+        <ng-template #searchIcon>
+          <nz-icon nzType="search" class="text-slate-400" />
+        </ng-template>
+
+        <nz-select
+          class="w-full sm:w-52"
+          nzAllowClear
+          [nzPlaceHolder]="'Fleet::AllVehicleTypes' | abpLocalization"
+          [ngModel]="selectedTypeId()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onTypeFilterChange($event)"
+        >
+          @for (vt of vehicleTypes(); track vt.id) {
+            <nz-option [nzValue]="vt.id" [nzLabel]="vt.name" />
+          }
+        </nz-select>
+
+        <nz-select
+          class="w-full sm:w-44"
+          nzAllowClear
+          [nzPlaceHolder]="'Fleet::AllStatuses' | abpLocalization"
+          [ngModel]="activeFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="onActiveFilterChange($event)"
+        >
+          <nz-option [nzValue]="true" [nzLabel]="'Fleet::Active' | abpLocalization" />
+          <nz-option [nzValue]="false" [nzLabel]="'Fleet::Inactive' | abpLocalization" />
+        </nz-select>
+      </div>
+
+      <span
+        class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-600 shadow-xs"
+      >
+        {{ 'Fleet::TotalCount' | abpLocalization : totalCount().toString() }}
+      </span>
+    </div>
+
+    <nz-table
+      #groupsTable
+      nzShowSizeChanger
+      [nzPageSizeOptions]="[10, 50, 100]"
+      [nzData]="items()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="name" [nzSortFn]="true">
+            {{ 'Fleet::Name' | abpLocalization }}
+          </th>
+          <th>{{ 'Fleet::VehicleType' | abpLocalization }}</th>
+          <th nzColumnKey="decksCount" [nzSortFn]="true" class="text-center">
+            {{ 'Fleet::DecksCount' | abpLocalization }}
+          </th>
+          <th nzColumnKey="totalSeats" [nzSortFn]="true" class="text-center">
+            {{ 'Fleet::TotalSeats' | abpLocalization }}
+          </th>
+          <th class="text-center">{{ 'Fleet::ServicesCount' | abpLocalization }}</th>
+          <th nzColumnKey="isActive" [nzSortFn]="true" class="w-28 text-center">
+            {{ 'Fleet::Active' | abpLocalization }}
+          </th>
+          <th class="w-32 text-center">{{ 'Fleet::Actions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of groupsTable.data; track item.id) {
+          <tr class="transition-colors hover:bg-slate-50/80">
+            <td>
+              <div class="font-semibold text-slate-800">{{ item.name }}</div>
+              @if (item.foreignName) {
+                <div class="text-xs text-slate-400">{{ item.foreignName }}</div>
+              }
+            </td>
+            <td>
+              <nz-tag nzColor="blue" class="rounded-full">{{ item.vehicleTypeName }}</nz-tag>
+            </td>
+            <td class="text-center font-medium text-slate-700">{{ item.decksCount }}</td>
+            <td class="text-center">
+              <span
+                class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700"
+              >
+                {{ item.totalSeats }} {{ 'Fleet::SeatsUnit' | abpLocalization }}
+              </span>
+            </td>
+            <td class="text-center">
+              <span
+                class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700"
+              >
+                {{ item.servicesCount }}
+              </span>
+            </td>
+            <td class="text-center">
+              <nz-switch
+                [ngModel]="item.isActive"
+                [nzLoading]="togglingId() === item.id"
+                [nzDisabled]="!canEdit()"
+                (ngModelChange)="toggleActive(item)"
+              />
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  *abpPermission="'Fleet.VehicleGroups.Edit'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Fleet::Edit' | abpLocalization"
+                  (click)="openEditWizard(item)"
+                >
+                  <nz-icon nzType="edit" />
+                </button>
+
+                <button
+                  *abpPermission="'Fleet.VehicleGroups.Delete'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="
+                    'Fleet::VehicleGroupDeletionConfirmationMessage' | abpLocalization : item.name
+                  "
+                  (nzOnConfirm)="delete(item)"
+                >
+                  <nz-icon nzType="delete" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<lib-vehicle-group-wizard-modal
+  [visible]="isWizardOpen()"
+  [editingGroupId]="editingGroupId()"
+  (visibleChange)="isWizardOpen.set($event)"
+  (saved)="onSaved()"
+/>

@@ -23,4 +23,9 @@ public interface IOperationsIntegrationService : IApplicationService
     Task<List<SeedTripInfoDto>> GetOrEnsureTripsForBookingSeedAsync(string targetDate);
     Task<OperationalSummaryDto> GetTodayOperationalSummaryAsync(string date);
     Task<OperationsDashboardDataDto> GetDashboardDataAsync(DateOnly date);
+    Task<List<AvailableTripForCargoDto>> GetTripsAvailableForCargoAsync(Guid originStationId, Guid destinationStationId, DateOnly? date = null);
+    Task ReserveCargoWeightAsync(Guid tripId, decimal weightKg);
+    Task ReleaseCargoWeightAsync(Guid tripId, decimal weightKg);
+    Task<TripCargoCapacityDto> GetTripCargoCapacityAsync(Guid tripId);
+    Task<List<OperationsTripLookupDto>> GetTripsLookupAsync(string? filter = null);
 }

@@ -1,0 +1,606 @@
+<nz-modal
+  nzDraggable
+  [nzWidth]="1060"
+  [nzVisible]="visible()"
+  (nzVisibleChange)="visibleChange.emit($event)"
+  [nzTitle]="
+    (editingGroupId() ? 'Fleet::EditVehicleGroup' : 'Fleet::AddNewVehicleGroup')
+      | abpLocalization
+  "
+  [nzFooter]="wizardFooter"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <nz-spin [nzSpinning]="loadingData()">
+      <!-- STRICTLY 3 STEPS: المعلومات -> التصميم -> الخدمات -->
+      <div class="mb-6 rounded-xl border border-slate-200 bg-slate-50/70 px-6 py-4">
+        <nz-steps [nzCurrent]="currentStep()" nzSize="small">
+          <nz-step [nzTitle]="'Fleet::WizardStepInfo' | abpLocalization" />
+          <nz-step [nzTitle]="'Fleet::WizardStepDesign' | abpLocalization" />
+          <nz-step [nzTitle]="'Fleet::WizardStepServices' | abpLocalization" />
+        </nz-steps>
+      </div>
+
+      <!-- STEP 1: المعلومات (Information) -->
+      @if (currentStep() === 0) {
+        <form nz-form nzLayout="vertical" [formGroup]="infoForm" class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
+            <nz-form-item class="mb-0 md:col-span-8">
+              <nz-form-label nzRequired>
+                {{ 'Fleet::SelectVehicleTypeRequired' | abpLocalization }}
+              </nz-form-label>
+              <nz-form-control [nzErrorTip]="'Fleet::FieldRequired' | abpLocalization">
+                <nz-select
+                  nzShowSearch
+                  formControlName="vehicleTypeId"
+                  class="w-full"
+                  [nzPlaceHolder]="'Fleet::SelectVehicleTypeRequired' | abpLocalization"
+                >
+                  @for (vt of vehicleTypes(); track vt.id) {
+                    <nz-option [nzValue]="vt.id" [nzLabel]="vt.name" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+
+            <div class="md:col-span-4">
+              <button
+                type="button"
+                nz-button
+                class="inline-flex w-full items-center justify-center gap-1.5 border-emerald-600 bg-emerald-600 text-white hover:border-emerald-500 hover:bg-emerald-500"
+                (click)="openInlineTypeModal()"
+              >
+                <nz-icon nzType="plus" />
+                <span>{{ 'Fleet::AddVehicleTypeInline' | abpLocalization }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <nz-form-item class="mb-0">
+              <nz-form-label nzRequired>{{ 'Fleet::Name' | abpLocalization }}</nz-form-label>
+              <nz-form-control [nzErrorTip]="'Fleet::NameRequired' | abpLocalization">
+                <input nz-input formControlName="name" maxlength="128" />
+              </nz-form-control>
+            </nz-form-item>
+
+            <nz-form-item class="mb-0">
+              <nz-form-label>{{ 'Fleet::ForeignName' | abpLocalization }}</nz-form-label>
+              <nz-form-control>
+                <input nz-input formControlName="foreignName" maxlength="128" />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+
+          @if (editingGroupId()) {
+            <div class="flex items-center gap-3 pt-1">
+              <nz-switch formControlName="isActive" />
+              <span class="text-sm font-medium text-slate-700">
+                {{ 'Fleet::Active' | abpLocalization }}
+              </span>
+            </div>
+          }
+        </form>
+      }
+
+      <!-- STEP 2: التصميم (Interactive Bus Seat Map Designer) -->
+      @if (currentStep() === 1) {
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Right Tools Panel (أدوات الرسم) -->
+          <div
+            class="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:col-span-4"
+          >
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h3 class="m-0 text-sm font-bold text-slate-800">
+                {{ 'Fleet::DrawingTools' | abpLocalization }}
+              </h3>
+              <nz-tag [nzColor]="totalSeats() > 0 ? 'blue' : 'error'" class="m-0 font-bold">
+                {{ 'Fleet::TotalSeats' | abpLocalization }}: {{ totalSeats() }}
+              </nz-tag>
+            </div>
+
+            <!-- Steering & Decks -->
+            <div class="space-y-3">
+              <label
+                nz-checkbox
+                [ngModel]="steeringOnLeft()"
+                (ngModelChange)="steeringOnLeft.set($event)"
+              >
+                {{ 'Fleet::SteeringOnLeft' | abpLocalization }}
+              </label>
+
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">
+                  {{ 'Fleet::DecksCount' | abpLocalization }}
+                </label>
+                <nz-input-number
+                  class="w-full"
+                  [ngModel]="decksCount()"
+                  [nzMin]="1"
+                  [nzMax]="2"
+                  [nzStep]="1"
+                  (ngModelChange)="onDecksCountChange($event)"
+                />
+              </div>
+            </div>
+
+            <!-- Deck Tabs when 2 Decks -->
+            @if (decksCount() === 2) {
+              <div class="flex gap-2">
+                @for (d of deckNumbers(); track d) {
+                  <button
+                    type="button"
+                    nz-button
+                    class="flex-1"
+                    [nzType]="activeDeckIndex() === d ? 'primary' : 'default'"
+                    (click)="activeDeckIndex.set(d)"
+                  >
+                    {{ 'Fleet::Deck' | abpLocalization }} {{ d }}
+                  </button>
+                }
+              </div>
+            }
+
+            <!-- Rows & Columns + Draw -->
+            <div class="rounded-lg border border-slate-200 bg-white p-3 space-y-3">
+              <div class="text-xs font-bold text-slate-700">
+                {{ 'Fleet::Deck' | abpLocalization }} {{ activeDeckIndex() }}
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="mb-1 block text-[11px] font-medium text-slate-500">
+                    {{ 'Fleet::RowsCount' | abpLocalization }}
+                  </label>
+                  <nz-input-number
+                    class="w-full"
+                    [ngModel]="activeDeckDim().rows"
+                    [nzMin]="1"
+                    [nzMax]="30"
+                    (ngModelChange)="onDeckDimensionChange('rows', $event)"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-[11px] font-medium text-slate-500">
+                    {{ 'Fleet::ColumnsCount' | abpLocalization }}
+                  </label>
+                  <nz-input-number
+                    class="w-full"
+                    [ngModel]="activeDeckDim().columns"
+                    [nzMin]="2"
+                    [nzMax]="7"
+                    (ngModelChange)="onDeckDimensionChange('columns', $event)"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                nz-button
+                nzType="primary"
+                class="w-full"
+                (click)="drawActiveDeck()"
+              >
+                <nz-icon nzType="border-outer" />
+                <span>{{ 'Fleet::DrawGrid' | abpLocalization }}</span>
+              </button>
+            </div>
+
+            <!-- Numbering & Selection Options -->
+            <div class="flex flex-col gap-2">
+              <label
+                nz-checkbox
+                [ngModel]="autoNumberSeats()"
+                (ngModelChange)="onAutoNumberChange($event)"
+              >
+                {{ 'Fleet::AutoNumberSeats' | abpLocalization }}
+              </label>
+
+              <label
+                nz-checkbox
+                [ngModel]="alphanumericNumbering()"
+                (ngModelChange)="onAlphanumericChange($event)"
+              >
+                {{ 'Fleet::AlphanumericNumbering' | abpLocalization }}
+              </label>
+
+              <label
+                nz-checkbox
+                [ngModel]="multiSelect()"
+                (ngModelChange)="onMultiSelectChange($event)"
+              >
+                {{ 'Fleet::MultiSelect' | abpLocalization }}
+              </label>
+            </div>
+
+            <!-- Brush / Multi-select Action Bar -->
+            @if (multiSelect()) {
+              <div class="rounded-lg border border-blue-200 bg-blue-50/70 p-3 space-y-2">
+                <div class="flex items-center justify-between text-xs font-semibold text-blue-800">
+                  <span>{{ 'Fleet::ApplyToSelected' | abpLocalization }} ({{ selectedCellKeys().size }})</span>
+                  @if (selectedCellKeys().size > 0) {
+                    <button
+                      type="button"
+                      class="cursor-pointer border-0 bg-transparent text-[11px] text-blue-600 underline"
+                      (click)="clearSelection()"
+                    >
+                      {{ 'Fleet::ClearSelection' | abpLocalization }}
+                    </button>
+                  }
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    nz-button
+                    nzSize="small"
+                    [disabled]="selectedCellKeys().size === 0"
+                    (click)="applyTypeToSelectedCells('Seat')"
+                  >
+                    {{ 'Fleet::CellModeSeat' | abpLocalization }}
+                  </button>
+                  <button
+                    type="button"
+                    nz-button
+                    nzSize="small"
+                    [disabled]="selectedCellKeys().size === 0"
+                    (click)="applyTypeToSelectedCells('Aisle')"
+                  >
+                    {{ 'Fleet::CellModeAisle' | abpLocalization }}
+                  </button>
+                  <button
+                    type="button"
+                    nz-button
+                    nzSize="small"
+                    [disabled]="selectedCellKeys().size === 0"
+                    (click)="applyTypeToSelectedCells('Door')"
+                  >
+                    {{ 'Fleet::CellModeDoor' | abpLocalization }}
+                  </button>
+                  <button
+                    type="button"
+                    nz-button
+                    nzSize="small"
+                    [disabled]="selectedCellKeys().size === 0"
+                    (click)="applyTypeToSelectedCells('Empty')"
+                  >
+                    {{ 'Fleet::CellModeEmpty' | abpLocalization }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="space-y-1.5">
+                <nz-select
+                  class="w-full"
+                  [ngModel]="brushMode()"
+                  (ngModelChange)="brushMode.set($event)"
+                >
+                  <nz-option
+                    nzValue="toggle"
+                    [nzLabel]="'Fleet::CellModeToggle' | abpLocalization"
+                  />
+                  <nz-option
+                    nzValue="Seat"
+                    [nzLabel]="'Fleet::CellModeSeat' | abpLocalization"
+                  />
+                  <nz-option
+                    nzValue="Aisle"
+                    [nzLabel]="'Fleet::CellModeAisle' | abpLocalization"
+                  />
+                  <nz-option
+                    nzValue="Door"
+                    [nzLabel]="'Fleet::CellModeDoor' | abpLocalization"
+                  />
+                  <nz-option
+                    nzValue="Empty"
+                    [nzLabel]="'Fleet::CellModeEmpty' | abpLocalization"
+                  />
+                </nz-select>
+              </div>
+            }
+
+            <button
+              type="button"
+              nz-button
+              nzDanger
+              class="w-full"
+              (click)="clearDesign()"
+            >
+              <nz-icon nzType="delete" />
+              <span>{{ 'Fleet::ClearDesign' | abpLocalization }}</span>
+            </button>
+
+            <p class="m-0 text-[11px] leading-relaxed text-slate-500">
+              {{ 'Fleet::SeatDesignerHint' | abpLocalization }}
+            </p>
+          </div>
+
+          <!-- Interactive Bus Canvas -->
+          <div class="lg:col-span-8">
+            <div
+              class="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-100/60 p-4"
+            >
+              @if (totalSeats() < 1) {
+                <nz-alert
+                  nzType="warning"
+                  nzShowIcon
+                  class="mb-3 w-full"
+                  [nzMessage]="'Fleet::AtLeastOneSeatRequired' | abpLocalization"
+                />
+              }
+
+              <!-- Bus Chassis Outline -->
+              <div
+                class="w-full max-w-md rounded-3xl border-2 border-slate-300 bg-white p-4 shadow-sm"
+              >
+                <!-- Bus Windshield / Steering Cab -->
+                <div
+                  dir="ltr"
+                  class="mb-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-100 px-4 py-2.5"
+                >
+                  @if (steeringOnLeft()) {
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      <i class="fas fa-dharmachakra"></i>
+                      <span>{{ 'Fleet::DriverSeat' | abpLocalization }}</span>
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">
+                      {{ 'Fleet::FrontOfBus' | abpLocalization }}
+                    </span>
+                    <span class="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      {{ 'Fleet::DoorLabel' | abpLocalization }}
+                    </span>
+                  } @else {
+                    <span class="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      {{ 'Fleet::DoorLabel' | abpLocalization }}
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">
+                      {{ 'Fleet::FrontOfBus' | abpLocalization }}
+                    </span>
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-white"
+                    >
+                      <i class="fas fa-dharmachakra"></i>
+                      <span>{{ 'Fleet::DriverSeat' | abpLocalization }}</span>
+                    </span>
+                  }
+                </div>
+
+                <!-- Interactive Cells Grid -->
+                <div dir="ltr" class="space-y-1.5">
+                  @for (row of activeDeckGrid(); track $index) {
+                    <div
+                      class="grid gap-1.5"
+                      [style.grid-template-columns]="
+                        'repeat(' + activeDeckDim().columns + ', minmax(0, 1fr))'
+                      "
+                    >
+                      @for (cell of row; track cell.col) {
+                        @let selected = isCellSelected(cell);
+                        <button
+                          type="button"
+                          (click)="onCellClick(cell)"
+                          class="flex h-11 cursor-pointer flex-col items-center justify-center rounded-lg border text-xs font-bold transition-all"
+                          [class.ring-2]="selected"
+                          [class.ring-amber-500]="selected"
+                          [class.border-amber-500]="selected"
+                          [class.border-emerald-400]="!selected && cell.cellType === 'Seat'"
+                          [class.bg-emerald-50]="!selected && cell.cellType === 'Seat'"
+                          [class.text-emerald-800]="cell.cellType === 'Seat'"
+                          [class.hover:bg-emerald-100]="cell.cellType === 'Seat'"
+                          [class.border-dashed]="cell.cellType === 'Aisle' || cell.cellType === 'Empty'"
+                          [class.border-slate-200]="!selected && (cell.cellType === 'Aisle' || cell.cellType === 'Empty')"
+                          [class.bg-slate-50]="cell.cellType === 'Aisle'"
+                          [class.text-slate-300]="cell.cellType === 'Aisle' || cell.cellType === 'Empty'"
+                          [class.bg-white]="cell.cellType === 'Empty'"
+                          [class.border-amber-300]="!selected && cell.cellType === 'Door'"
+                          [class.bg-amber-50]="cell.cellType === 'Door'"
+                          [class.text-amber-700]="cell.cellType === 'Door'"
+                        >
+                          @if (cell.cellType === 'Seat') {
+                            <i class="fas fa-chair text-[11px] text-emerald-600"></i>
+                            <span class="leading-tight">{{ cell.seatLabel }}</span>
+                          } @else if (cell.cellType === 'Door') {
+                            <i class="fas fa-door-open text-xs"></i>
+                            <span class="text-[9px]">{{ 'Fleet::DoorLabel' | abpLocalization }}</span>
+                          } @else if (cell.cellType === 'Aisle') {
+                            <span class="text-[10px]">|</span>
+                          } @else {
+                            <span class="text-[10px]">·</span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 3: الخدمات (Services) -->
+      @if (currentStep() === 2) {
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-slate-700">
+              {{ 'Fleet::WizardStepServices' | abpLocalization }}
+            </span>
+
+            <button
+              type="button"
+              nz-button
+              class="inline-flex items-center gap-1.5 border-emerald-600 bg-emerald-600 text-white hover:border-emerald-500 hover:bg-emerald-500"
+              (click)="openInlineServiceModal()"
+            >
+              <nz-icon nzType="plus" />
+              <span>{{ 'Fleet::AddNewVehicleService' | abpLocalization }}</span>
+            </button>
+          </div>
+
+          @if (serviceRows().length === 0) {
+            <nz-alert
+              nzType="info"
+              nzShowIcon
+              [nzMessage]="'Fleet::NoServicesAvailable' | abpLocalization"
+            />
+          } @else {
+            <nz-table
+              #servicesSelectTable
+              [nzData]="serviceRows()"
+              [nzFrontPagination]="false"
+              nzSize="small"
+            >
+              <thead>
+                <tr>
+                  <th class="w-12 text-center">
+                    <label
+                      nz-checkbox
+                      [ngModel]="allServicesSelected()"
+                      [nzIndeterminate]="someServicesSelected()"
+                      (ngModelChange)="toggleSelectAllServices($event)"
+                    ></label>
+                  </th>
+                  <th class="w-16 text-center">{{ 'Fleet::Icon' | abpLocalization }}</th>
+                  <th>{{ 'Fleet::Name' | abpLocalization }}</th>
+                  <th class="w-48">{{ 'Fleet::AmountOrPercent' | abpLocalization }}</th>
+                  <th class="w-32">{{ 'Fleet::Currency' | abpLocalization }}</th>
+                  <th>{{ 'Fleet::Description' | abpLocalization }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of servicesSelectTable.data; track row.vehicleServiceId) {
+                  <tr>
+                    <td class="text-center">
+                      <label
+                        nz-checkbox
+                        [ngModel]="row.selected"
+                        (ngModelChange)="toggleServiceRow(row.vehicleServiceId, $event)"
+                      ></label>
+                    </td>
+                    <td class="text-center">
+                      @if (row.icon) {
+                        <span
+                          class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-blue-50 text-blue-600"
+                        >
+                          <i [class]="row.icon"></i>
+                        </span>
+                      } @else {
+                        <span class="text-slate-400">--</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="font-semibold text-slate-800">{{ row.name }}</div>
+                      @if (row.foreignName) {
+                        <div class="text-xs text-slate-400">{{ row.foreignName }}</div>
+                      }
+                    </td>
+                    <td>
+                      @if (row.selected) {
+                        <div class="flex items-center gap-1.5">
+                          <nz-input-number
+                            class="w-24"
+                            nzSize="small"
+                            [nzMin]="0"
+                            [nzStep]="1"
+                            [(ngModel)]="row.amountOrPercent"
+                          />
+                          <label
+                            nz-checkbox
+                            [(ngModel)]="row.isPercentage"
+                            class="text-xs whitespace-nowrap"
+                          >
+                            %
+                          </label>
+                        </div>
+                      } @else {
+                        <span class="text-slate-400">--</span>
+                      }
+                    </td>
+                    <td>
+                      @if (row.selected && row.amountOrPercent !== null && row.amountOrPercent !== undefined) {
+                        <input
+                          nz-input
+                          nzSize="small"
+                          maxlength="16"
+                          [(ngModel)]="row.currency"
+                          [placeholder]="'Fleet::Currency' | abpLocalization"
+                        />
+                      } @else {
+                        <span class="text-slate-400">--</span>
+                      }
+                    </td>
+                    <td>
+                      @if (row.selected) {
+                        <input
+                          nz-input
+                          nzSize="small"
+                          maxlength="300"
+                          [(ngModel)]="row.notes"
+                          [placeholder]="row.description || ('Fleet::Notes' | abpLocalization)"
+                        />
+                      } @else {
+                        <span class="text-xs text-slate-500">{{ row.description || '--' }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          }
+        </div>
+      }
+    </nz-spin>
+  </ng-container>
+
+  <ng-template #wizardFooter>
+    <div class="flex items-center justify-between">
+      <button nz-button nzType="default" type="button" (click)="close()">
+        {{ 'Fleet::Cancel' | abpLocalization }}
+      </button>
+
+      <div class="flex items-center gap-2">
+        @if (currentStep() > 0) {
+          <button nz-button nzType="default" type="button" (click)="prevStep()">
+            {{ 'Fleet::Previous' | abpLocalization }}
+          </button>
+        }
+
+        @if (currentStep() < 2) {
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            [disabled]="currentStep() === 1 && totalSeats() < 1"
+            (click)="nextStep()"
+          >
+            {{ 'Fleet::Next' | abpLocalization }}
+          </button>
+        } @else {
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            [nzLoading]="isSaving()"
+            (click)="save()"
+          >
+            {{ 'Fleet::Save' | abpLocalization }}
+          </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</nz-modal>
+
+<!-- Reusable Inline Modals -->
+<lib-vehicle-type-form-modal
+  [visible]="isTypeModalOpen()"
+  [editingItem]="null"
+  (visibleChange)="isTypeModalOpen.set($event)"
+  (saved)="onInlineTypeCreated($event)"
+/>
+
+<lib-vehicle-service-form-modal
+  [visible]="isServiceModalOpen()"
+  [editingItem]="null"
+  (visibleChange)="isServiceModalOpen.set($event)"
+  (saved)="onInlineServiceCreated($event)"
+/>

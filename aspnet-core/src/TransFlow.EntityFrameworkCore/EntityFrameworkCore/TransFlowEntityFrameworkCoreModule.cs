@@ -16,6 +16,7 @@ using TransFlow.Fleet.EntityFrameworkCore;
 using TransFlow.Operations.EntityFrameworkCore;
 using TransFlow.Pricing.EntityFrameworkCore;
 using TransFlow.Bookings.EntityFrameworkCore;
+using TransFlow.Cargo.EntityFrameworkCore;
 
 namespace TransFlow.EntityFrameworkCore;
 
@@ -35,6 +36,7 @@ namespace TransFlow.EntityFrameworkCore;
     [DependsOn(typeof(OperationsEntityFrameworkCoreModule))]
     [DependsOn(typeof(PricingEntityFrameworkCoreModule))]
     [DependsOn(typeof(BookingsEntityFrameworkCoreModule))]
+    [DependsOn(typeof(CargoEntityFrameworkCoreModule))]
     public class TransFlowEntityFrameworkCoreModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

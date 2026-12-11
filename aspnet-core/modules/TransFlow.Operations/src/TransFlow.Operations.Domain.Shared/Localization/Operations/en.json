@@ -56,6 +56,8 @@
     "Operations:Trip:0003": "Driver not found or inactive.",
     "Operations:Trip:0004": "Vehicle capacity is less than booked seats.",
     "Operations:Trip:0005": "Trip not found.",
+    "Operations:Trip:0006": "Requested cargo weight ({RequestedWeightKg} kg) exceeds remaining capacity on trip {TripCode} ({RemainingCargoWeightKg} kg available of {MaxCargoWeightKg} kg).",
+    "Operations:Trip:0007": "Cargo weight must be greater than zero.",
     "Operations:Dispatch:0001": "Issues can only be reported for running trips.",
     "Operations:Dispatch:0002": "Issue not found.",
     "Operations:Manifest:0001": "Manifest passenger not found.",

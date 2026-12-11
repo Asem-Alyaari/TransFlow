@@ -9,6 +9,8 @@ export interface DashboardKpisDto {
   totalTrips: number;
   occupancyRate: number;
   todayRevenue: number;
+  ticketRevenue?: number;
+  cargoRevenue?: number;
   alertsCount: number;
 }
 

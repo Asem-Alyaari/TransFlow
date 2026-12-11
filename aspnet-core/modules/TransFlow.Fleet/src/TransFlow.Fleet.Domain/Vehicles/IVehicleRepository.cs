@@ -13,4 +13,8 @@ public interface IVehicleRepository : IRepository<Vehicle, Guid>
     Task<Vehicle?> FindByPlateNumberAsync(
         string plateNumber,
         CancellationToken cancellationToken = default);
+
+    Task<Vehicle?> FindByVehicleNumberAsync(
+        string vehicleNumber,
+        CancellationToken cancellationToken = default);
 }

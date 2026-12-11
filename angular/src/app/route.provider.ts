@@ -57,6 +57,12 @@ function configureRoutes(
         order: 6,
         layout: eLayoutType.application,
       },
+      {
+        name: '::Menu:CargoGroup',
+        iconClass: 'fas fa-box-open',
+        order: 7,
+        layout: eLayoutType.application,
+      },
     ]);
 
     configState.getOne$('currentUser').subscribe(user => {

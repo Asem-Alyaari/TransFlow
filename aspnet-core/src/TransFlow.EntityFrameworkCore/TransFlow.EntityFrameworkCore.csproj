@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.EntityFrameworkCore\TransFlow.Operations.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.EntityFrameworkCore\TransFlow.Pricing.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Bookings\src\TransFlow.Bookings.EntityFrameworkCore\TransFlow.Bookings.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Cargo\src\TransFlow.Cargo.EntityFrameworkCore\TransFlow.Cargo.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

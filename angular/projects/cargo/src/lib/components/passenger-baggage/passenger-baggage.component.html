@@ -1,0 +1,386 @@
+<div class="space-y-4">
+  <!-- Header -->
+  <div
+    class="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
+        <nz-icon nzType="tag" class="text-blue-600" />
+        <span>{{ 'Cargo::Baggage:Title' | abpLocalization }}</span>
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Cargo::Baggage:Subtitle' | abpLocalization }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Top PNR Lookup & Check-in Card -->
+  <div class="no-print rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div class="flex-1 max-w-sm">
+        <label class="mb-1 block text-xs font-semibold text-slate-600">
+          {{ 'Cargo::Baggage:PnrSearchLabel' | abpLocalization }}
+        </label>
+        <input
+          nz-input
+          [placeholder]="'Cargo::Baggage:PnrSearchPlaceholder' | abpLocalization"
+          [ngModel]="pnrInput()"
+          (ngModelChange)="pnrInput.set($event)"
+          (keyup.enter)="lookupPnr()"
+        />
+      </div>
+      <button
+        nz-button
+        nzType="primary"
+        type="button"
+        [nzLoading]="lookingUp()"
+        (click)="lookupPnr()"
+      >
+        <nz-icon nzType="search" />
+        <span>{{ 'Cargo::Baggage:LookupBtn' | abpLocalization }}</span>
+      </button>
+    </div>
+
+    <nz-spin [nzSpinning]="lookingUp()">
+      @if (lookupResult(); as res) {
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 pt-2">
+          <!-- Booking Summary -->
+          <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 lg:col-span-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-800">
+                {{ 'Cargo::Baggage:BookingSummaryTitle' | abpLocalization }}
+              </span>
+              <code class="rounded bg-white px-2 py-0.5 font-mono text-xs font-bold text-blue-700">
+                {{ res.booking.pnr }}
+              </code>
+            </div>
+
+            <div class="text-sm font-bold text-slate-900">{{ res.booking.primaryPassengerName }}</div>
+            <div class="text-xs text-slate-600">
+              {{ res.booking.outboundTripCode }} • {{ res.booking.outboundRouteName }}
+              ({{ res.booking.outboundTripDate }} {{ res.booking.outboundDepartureTime }})
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <nz-tag nzColor="blue">
+                {{ 'Cargo::Baggage:FareClass' | abpLocalization }}: {{ fareClassLabels[res.booking.fareClass] | abpLocalization }}
+              </nz-tag>
+              <nz-tag nzColor="cyan">
+                {{ 'Cargo::Baggage:PassengerCount' | abpLocalization }}: {{ res.booking.outboundPassengerCount }}
+              </nz-tag>
+            </div>
+
+            <div class="rounded-lg bg-white p-3 text-xs space-y-1 border border-blue-100">
+              <div class="font-bold text-emerald-700">
+                {{
+                  'Cargo::Baggage:FreeAllowance'
+                    | abpLocalization : res.freePiecesAllowed.toString() : res.freeWeightAllowedKg.toString()
+                }}
+              </div>
+              <div class="text-slate-500">
+                {{ 'Cargo::Baggage:MaxPerPiece' | abpLocalization : res.policy.maxWeightPerPieceKg.toString() }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Check-in Form -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-7 space-y-3">
+            <h4 class="m-0 text-sm font-bold text-slate-800">
+              {{ 'Cargo::Baggage:CheckInSectionTitle' | abpLocalization }}
+            </h4>
+
+            @if (isBookingIneligible()) {
+              <nz-alert
+                nzType="error"
+                nzShowIcon
+                [nzMessage]="'Cargo::Baggage:IneligibleBookingWarning' | abpLocalization"
+              />
+            } @else {
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label class="mb-1 block text-xs font-medium text-slate-600">
+                    {{ 'Cargo::Baggage:PieceCount' | abpLocalization }}
+                  </label>
+                  <nz-input-number
+                    class="w-full"
+                    [ngModel]="pieceCount()"
+                    (ngModelChange)="pieceCount.set($event || 1); recalculateExcess()"
+                    [nzMin]="1"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs font-medium text-slate-600">
+                    {{ 'Cargo::Baggage:TotalWeightKg' | abpLocalization }}
+                  </label>
+                  <nz-input-number
+                    class="w-full"
+                    [ngModel]="totalWeightKg()"
+                    (ngModelChange)="totalWeightKg.set($event || 0); recalculateExcess()"
+                    [nzMin]="0.1"
+                    [nzStep]="1"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1 block text-xs font-medium text-slate-600">
+                    {{ 'Cargo::Baggage:Notes' | abpLocalization }}
+                  </label>
+                  <input nz-input [ngModel]="notes()" (ngModelChange)="notes.set($event)" maxlength="500" />
+                </div>
+              </div>
+
+              @if (excessCalc(); as calc) {
+                <div class="grid grid-cols-3 gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs">
+                  <div>
+                    <div class="text-slate-500">{{ 'Cargo::Baggage:ExcessPieces' | abpLocalization }}</div>
+                    <div class="font-bold text-slate-800">{{ calc.excessPiecesCount }}</div>
+                  </div>
+                  <div>
+                    <div class="text-slate-500">{{ 'Cargo::Baggage:ExcessWeight' | abpLocalization }}</div>
+                    <div class="font-bold text-slate-800">{{ calc.excessWeightKg | number : '1.2-2' }}</div>
+                  </div>
+                  <div>
+                    <div class="text-slate-500">{{ 'Cargo::Baggage:ExcessFee' | abpLocalization }}</div>
+                    @if (calc.excessFee > 0) {
+                      <div class="text-sm font-extrabold text-amber-700">
+                        {{ calc.excessFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+                      </div>
+                    } @else {
+                      <div class="font-bold text-emerald-700">
+                        {{ 'Cargo::Baggage:FreeWithinAllowance' | abpLocalization }}
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                @if (calc.excessFee > 0) {
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-slate-600">
+                      {{ 'Cargo::NewParcel:PaymentMethod' | abpLocalization }}
+                    </label>
+                    <nz-radio-group [ngModel]="paymentMethod()" (ngModelChange)="paymentMethod.set($event)">
+                      @for (opt of paymentMethodOptions; track opt.value) {
+                        <label nz-radio-button [nzValue]="opt.value">
+                          {{ opt.labelKey | abpLocalization }}
+                        </label>
+                      }
+                    </nz-radio-group>
+                  </div>
+                }
+              }
+
+              <div class="flex justify-end pt-1">
+                <button
+                  *abpPermission="'Cargo.Baggage.CheckIn'"
+                  nz-button
+                  nzType="primary"
+                  type="button"
+                  [nzLoading]="checkingIn()"
+                  (click)="checkIn()"
+                >
+                  <nz-icon nzType="barcode" />
+                  <span>{{ 'Cargo::Baggage:CheckInBtn' | abpLocalization }}</span>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </nz-spin>
+  </div>
+
+  <!-- Baggage Records Table -->
+  <div class="no-print rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <h3 class="m-0 text-base font-bold text-slate-800">
+        {{ 'Cargo::Baggage:RecordsTitle' | abpLocalization }}
+      </h3>
+
+      <div class="flex flex-1 flex-wrap items-center justify-end gap-3">
+        <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-xs">
+          <input
+            nz-input
+            [placeholder]="'Cargo::Baggage:FilterPlaceholder' | abpLocalization"
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event); onFilterChange()"
+          />
+        </nz-input-group>
+        <ng-template #searchIcon>
+          <nz-icon nzType="search" class="text-slate-400" />
+        </ng-template>
+
+        <nz-select
+          class="w-48"
+          nzAllowClear
+          [nzPlaceHolder]="'Cargo::Parcels:AllStatuses' | abpLocalization"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event); onFilterChange()"
+        >
+          @for (opt of statusOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+          }
+        </nz-select>
+      </div>
+    </div>
+
+    <nz-table
+      #baggageTable
+      nzShowSizeChanger
+      [nzData]="records()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loadingList()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th>{{ 'Cargo::Baggage:ColTag' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColPnr' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColPassenger' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColTrip' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColPiecesWeight' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColExcessFee' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Baggage:ColStatus' | abpLocalization }}</th>
+          <th class="text-center">{{ 'Cargo::Baggage:ColActions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of baggageTable.data; track b.id) {
+          <tr>
+            <td>
+              <code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-800">
+                {{ b.bagTagNumber }}
+              </code>
+            </td>
+            <td class="font-mono text-xs font-semibold text-blue-700">{{ b.pnrSnapshot }}</td>
+            <td class="text-xs font-semibold text-slate-800">{{ b.passengerNameSnapshot }}</td>
+            <td class="text-xs text-slate-600">
+              <div class="font-mono font-semibold">{{ b.tripCodeSnapshot }}</div>
+              <div class="text-[11px] text-slate-400">{{ b.routeNameSnapshot }}</div>
+            </td>
+            <td class="text-xs">
+              {{ b.pieceCount }} {{ 'Cargo::PieceUnit' | abpLocalization }} •
+              {{ b.totalWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}
+            </td>
+            <td class="text-xs font-bold">
+              {{ b.excessFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+            </td>
+            <td>
+              <nz-tag [nzColor]="statusMeta[b.status].color">
+                {{ statusMeta[b.status].labelKey | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex flex-wrap items-center justify-center gap-1">
+                <button
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  (click)="issuedBaggage.set(b); isTagModalOpen.set(true)"
+                >
+                  <nz-icon nzType="printer" />
+                </button>
+
+                @if (b.status === baggageStatus.CheckedIn) {
+                  <button
+                    *abpPermission="'Cargo.Baggage.ManageStatus'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="changeStatus(b, baggageStatus.Loaded)"
+                  >
+                    {{ 'Cargo::Baggage:MarkLoaded' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Baggage.ManageStatus'"
+                    nz-button
+                    nzType="default"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-popconfirm
+                    [nzPopconfirmTitle]="'Cargo::Baggage:CancelConfirm' | abpLocalization"
+                    (nzOnConfirm)="changeStatus(b, baggageStatus.Cancelled)"
+                  >
+                    {{ 'Cargo::Baggage:MarkCancelled' | abpLocalization }}
+                  </button>
+                }
+
+                @if (b.status === baggageStatus.Loaded) {
+                  <button
+                    *abpPermission="'Cargo.Baggage.ManageStatus'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="changeStatus(b, baggageStatus.Delivered)"
+                  >
+                    {{ 'Cargo::Baggage:MarkDelivered' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Baggage.ManageStatus'"
+                    nz-button
+                    nzType="default"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    (click)="changeStatus(b, baggageStatus.Lost)"
+                  >
+                    {{ 'Cargo::Baggage:MarkLost' | abpLocalization }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<!-- Printable Bag Tag Modal -->
+<nz-modal
+  [nzVisible]="isTagModalOpen()"
+  (nzVisibleChange)="isTagModalOpen.set($event)"
+  [nzTitle]="'Cargo::Baggage:TagModalTitle' | abpLocalization"
+  [nzFooter]="tagFooter"
+  (nzOnCancel)="isTagModalOpen.set(false)"
+>
+  <ng-container *nzModalContent>
+    @if (issuedBaggage(); as tag) {
+      <div class="print-bag-tag rounded-xl border-2 border-dashed border-slate-400 bg-white p-5 space-y-3 text-center">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          {{ 'Cargo::Baggage:BagTagNumber' | abpLocalization }}
+        </div>
+        <div class="font-mono text-3xl font-extrabold text-slate-900">{{ tag.bagTagNumber }}</div>
+        <div class="border-t border-slate-200 pt-3 text-start text-xs space-y-1">
+          <div><strong>PNR:</strong> <span class="font-mono">{{ tag.pnrSnapshot }}</span></div>
+          <div><strong>{{ 'Cargo::Baggage:ColPassenger' | abpLocalization }}:</strong> {{ tag.passengerNameSnapshot }}</div>
+          <div><strong>{{ 'Cargo::Baggage:ColTrip' | abpLocalization }}:</strong> <span class="font-mono">{{ tag.tripCodeSnapshot }}</span> — {{ tag.routeNameSnapshot }}</div>
+          <div>
+            <strong>{{ 'Cargo::Baggage:ColPiecesWeight' | abpLocalization }}:</strong>
+            {{ tag.pieceCount }} {{ 'Cargo::PieceUnit' | abpLocalization }} • {{ tag.totalWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}
+          </div>
+          <div>
+            <strong>{{ 'Cargo::Baggage:ColExcessFee' | abpLocalization }}:</strong>
+            {{ tag.excessFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+          </div>
+        </div>
+      </div>
+    }
+  </ng-container>
+  <ng-template #tagFooter>
+    <div class="no-print flex justify-end gap-2">
+      <button nz-button nzType="default" type="button" (click)="isTagModalOpen.set(false)">
+        {{ 'Cargo::Close' | abpLocalization }}
+      </button>
+      <button nz-button nzType="primary" type="button" (click)="printTag()">
+        <nz-icon nzType="printer" />
+        <span>{{ 'Cargo::Baggage:PrintTagBtn' | abpLocalization }}</span>
+      </button>
+    </div>
+  </ng-template>
+</nz-modal>

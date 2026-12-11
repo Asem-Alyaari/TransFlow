@@ -58,6 +58,13 @@
             [nzSuffix]="'::Dashboard:Currency' | abpLocalization"
             [nzValueStyle]="{ color: '#1d4ed8' }"
           />
+          @if ((data.kpis.ticketRevenue ?? 0) > 0 || (data.kpis.cargoRevenue ?? 0) > 0) {
+            <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+              <span>{{ '::Dashboard:TicketRevenueLabel' | abpLocalization : (data.kpis.ticketRevenue ?? 0).toFixed(0) }}</span>
+              <span>•</span>
+              <span>{{ '::Dashboard:CargoRevenueLabel' | abpLocalization : (data.kpis.cargoRevenue ?? 0).toFixed(0) }}</span>
+            </div>
+          }
         </div>
 
         <div

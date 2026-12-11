@@ -153,6 +153,7 @@ export interface PosTripSearchResultDto {
   fareClass: FareClass;
   vehicleModelSnapshot?: string;
   seatLayout: string;
+  seatLayoutJson?: string | null;
   totalSeats: number;
   availableSeatsCount: number;
   unitBasePrice: number;
@@ -178,6 +179,7 @@ export interface PosSeatMapDto {
   fareClass: FareClass;
   vehicleModelSnapshot?: string;
   seatLayout: string;
+  seatLayoutJson?: string | null;
   totalSeats: number;
   availableSeatsCount: number;
   occupiedSeatNumbers: string[];
@@ -347,6 +349,7 @@ export interface AlternativeTripOptionDto {
   totalSeats: number;
   availableSeatsCount: number;
   seatLayout: string;
+  seatLayoutJson?: string | null;
   effectiveSeatPrice: number;
   occupiedSeatNumbers: string[];
   availableSeatNumbers: string[];
@@ -367,6 +370,7 @@ export interface BookingModificationOptionsDto {
   currentOutboundSeats: string[];
   currentTotalSeats: number;
   currentSeatLayout: string;
+  currentSeatLayoutJson?: string | null;
   currentOccupiedSeats: string[];
   currentAvailableSeats: string[];
   alternativeTrips: AlternativeTripOptionDto[];

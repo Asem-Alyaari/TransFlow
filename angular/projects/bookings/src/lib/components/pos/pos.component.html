@@ -262,6 +262,7 @@
               <lib-seat-map
                 [totalSeats]="seatMap.totalSeats"
                 [seatLayout]="seatMap.seatLayout"
+                [seatLayoutJson]="seatMap.seatLayoutJson"
                 [occupiedSeats]="seatMap.occupiedSeatNumbers"
                 [selectedSeats]="selectedOutboundSeats()"
                 (selectedSeatsChange)="onOutboundSeatsChange($event)"
@@ -520,6 +521,7 @@
               <lib-seat-map
                 [totalSeats]="seatMap.totalSeats"
                 [seatLayout]="seatMap.seatLayout"
+                [seatLayoutJson]="seatMap.seatLayoutJson"
                 [occupiedSeats]="seatMap.occupiedSeatNumbers"
                 [selectedSeats]="selectedReturnSeats()"
                 (selectedSeatsChange)="onReturnSeatsChange($event)"

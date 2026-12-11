@@ -15,6 +15,13 @@ export interface DriverDto {
   lastModificationTime?: string;
 }
 
+export interface DriverLookupDto {
+  id: string;
+  name: string;
+  phoneNumber: string;
+  licenseNumber: string;
+}
+
 export interface CreateUpdateDriverDto {
   name: string;
   phoneNumber: string;

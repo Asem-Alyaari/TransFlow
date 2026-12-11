@@ -79,6 +79,8 @@ public static class OperationsDbContextModelCreatingExtensions
             b.Property(x => x.VehicleModelSnapshot).HasMaxLength(128);
             b.Property(x => x.VehiclePlateSnapshot).HasMaxLength(64);
             b.Property(x => x.DriverNameSnapshot).HasMaxLength(128);
+            b.Property(x => x.MaxCargoWeightKg).IsRequired().HasPrecision(10, 2).HasDefaultValue(1500m);
+            b.Property(x => x.BookedCargoWeightKg).IsRequired().HasPrecision(10, 2).HasDefaultValue(0m);
 
             b.HasIndex(x => x.TripCode).IsUnique();
             b.HasIndex(x => new { x.TripDate, x.Status });

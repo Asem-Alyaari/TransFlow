@@ -3,6 +3,7 @@ import { PagedResultDto, RestService } from '@abp/ng.core';
 import type {
   CreateUpdateDriverDto,
   DriverDto,
+  DriverLookupDto,
   GetDriversInput,
   UpdateDriverStatusDto,
 } from '../models/driver.model';
@@ -79,6 +80,19 @@ export class DriverService {
       {
         method: 'DELETE',
         url: `/api/fleet/drivers/${id}`,
+      },
+      { apiName: this.apiName },
+    );
+  }
+
+  getLookup(filter?: string) {
+    return this.restService.request<void, DriverLookupDto[]>(
+      {
+        method: 'GET',
+        url: '/api/fleet/drivers/lookup',
+        params: {
+          filter: filter || undefined,
+        },
       },
       { apiName: this.apiName },
     );

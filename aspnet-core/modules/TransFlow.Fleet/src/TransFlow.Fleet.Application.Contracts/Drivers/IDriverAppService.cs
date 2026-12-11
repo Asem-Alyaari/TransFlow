@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
@@ -18,4 +19,6 @@ public interface IDriverAppService : IApplicationService
     Task<DriverDto> UpdateStatusAsync(Guid id, UpdateDriverStatusDto input);
 
     Task DeleteAsync(Guid id);
+
+    Task<List<DriverLookupDto>> GetLookupAsync(string? filter = null);
 }

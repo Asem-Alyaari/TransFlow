@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using TransFlow.Fleet.Drivers;
+using TransFlow.Fleet.VehicleGroups;
 using TransFlow.Fleet.Vehicles;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
@@ -15,13 +16,16 @@ public class FleetIntegrationService : ApplicationService, IFleetIntegrationServ
 {
     private readonly IRepository<Vehicle, Guid> _vehicleRepository;
     private readonly IRepository<Driver, Guid> _driverRepository;
+    private readonly IRepository<VehicleGroup, Guid> _vehicleGroupRepository;
 
     public FleetIntegrationService(
         IRepository<Vehicle, Guid> vehicleRepository,
-        IRepository<Driver, Guid> driverRepository)
+        IRepository<Driver, Guid> driverRepository,
+        IRepository<VehicleGroup, Guid> vehicleGroupRepository)
     {
         _vehicleRepository = vehicleRepository;
         _driverRepository = driverRepository;
+        _vehicleGroupRepository = vehicleGroupRepository;
     }
 
     public async Task<List<FleetVehicleLookupDto>> GetActiveVehiclesAsync()
@@ -31,15 +35,28 @@ public class FleetIntegrationService : ApplicationService, IFleetIntegrationServ
             .OrderBy(x => x.PlateNumber);
 
         var items = await AsyncExecuter.ToListAsync(query);
+        var groupIds = items
+            .Where(v => v.VehicleGroupId.HasValue)
+            .Select(v => v.VehicleGroupId!.Value)
+            .Distinct()
+            .ToList();
 
-        return items.Select(x => new FleetVehicleLookupDto
+        var groupMap = groupIds.Count == 0
+            ? new Dictionary<Guid, VehicleGroup>()
+            : (await AsyncExecuter.ToListAsync(
+                (await _vehicleGroupRepository.GetQueryableAsync())
+                    .Where(g => groupIds.Contains(g.Id))))
+                .ToDictionary(g => g.Id);
+
+        return items.Select(x =>
         {
-            Id = x.Id,
-            PlateNumber = x.PlateNumber,
-            Type = x.Type,
-            Capacity = x.Capacity,
-            SeatLayout = "Standard 2+2",
-            Status = x.Status,
+            VehicleGroup? group = null;
+            if (x.VehicleGroupId.HasValue)
+            {
+                groupMap.TryGetValue(x.VehicleGroupId.Value, out group);
+            }
+
+            return MapVehicleLookup(x, group);
         }).ToList();
     }
 
@@ -69,15 +86,13 @@ public class FleetIntegrationService : ApplicationService, IFleetIntegrationServ
             return null;
         }
 
-        return new FleetVehicleLookupDto
+        VehicleGroup? group = null;
+        if (vehicle.VehicleGroupId.HasValue)
         {
-            Id = vehicle.Id,
-            PlateNumber = vehicle.PlateNumber,
-            Type = vehicle.Type,
-            Capacity = vehicle.Capacity,
-            SeatLayout = "Standard 2+2",
-            Status = vehicle.Status,
-        };
+            group = await _vehicleGroupRepository.FindAsync(vehicle.VehicleGroupId.Value, includeDetails: false);
+        }
+
+        return MapVehicleLookup(vehicle, group);
     }
 
     public async Task<FleetDriverLookupDto?> FindDriverAsync(Guid id)
@@ -128,6 +143,24 @@ public class FleetIntegrationService : ApplicationService, IFleetIntegrationServ
             OffDutyDrivers = inactiveDrivers,
             OnLeaveDrivers = 0,
             ExpiringLicensesCount = 0,
+        };
+    }
+
+    private static FleetVehicleLookupDto MapVehicleLookup(Vehicle vehicle, VehicleGroup? group)
+    {
+        return new FleetVehicleLookupDto
+        {
+            Id = vehicle.Id,
+            VehicleNumber = vehicle.VehicleNumber,
+            Name = vehicle.Name,
+            PlateNumber = vehicle.PlateNumber,
+            Type = vehicle.Type,
+            Model = vehicle.Model,
+            Capacity = vehicle.Capacity,
+            MaxCargoWeightKg = vehicle.MaxCargoWeightKg,
+            SeatLayout = group?.Name ?? "Standard 2+2",
+            SeatLayoutJson = group?.SeatLayoutJson,
+            Status = vehicle.Status,
         };
     }
 }

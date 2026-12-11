@@ -11,6 +11,7 @@ using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
 using TransFlow.Bookings;
+using TransFlow.Cargo;
 
 namespace TransFlow;
 
@@ -28,6 +29,7 @@ namespace TransFlow;
     [DependsOn(typeof(OperationsApplicationModule))]
     [DependsOn(typeof(PricingApplicationModule))]
     [DependsOn(typeof(BookingsApplicationModule))]
+    [DependsOn(typeof(CargoApplicationModule))]
     public class TransFlowApplicationModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

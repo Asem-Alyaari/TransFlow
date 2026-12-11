@@ -39,6 +39,7 @@ public class PosTripSearchResultDto
     public FareClass FareClass { get; set; }
     public string? VehicleModelSnapshot { get; set; }
     public string SeatLayout { get; set; } = "Standard 2+2";
+    public string? SeatLayoutJson { get; set; }
     public int TotalSeats { get; set; }
     public int AvailableSeatsCount { get; set; }
     public decimal UnitBasePrice { get; set; }
@@ -65,6 +66,7 @@ public class PosSeatMapDto
     public FareClass FareClass { get; set; }
     public string? VehicleModelSnapshot { get; set; }
     public string SeatLayout { get; set; } = "Standard 2+2";
+    public string? SeatLayoutJson { get; set; }
     public int TotalSeats { get; set; }
     public int AvailableSeatsCount { get; set; }
     public List<string> OccupiedSeatNumbers { get; set; } = new();

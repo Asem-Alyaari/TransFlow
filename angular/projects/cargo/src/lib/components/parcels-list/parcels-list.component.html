@@ -1,0 +1,601 @@
+<div class="space-y-4">
+  <!-- Header -->
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
+        <nz-icon nzType="truck" class="text-blue-600" />
+        <span>{{ 'Cargo::Parcels:Title' | abpLocalization }}</span>
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Cargo::Parcels:Subtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <a
+      *abpPermission="'Cargo.Parcels.Create'"
+      routerLink="/operator/cargo/new"
+      nz-button
+      nzType="primary"
+      class="inline-flex items-center gap-1.5"
+    >
+      <nz-icon nzType="plus" />
+      <span>{{ 'Cargo::Parcels:NewShipmentBtn' | abpLocalization }}</span>
+    </a>
+  </div>
+
+  <!-- Filters & Table -->
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+      <nz-input-group [nzPrefix]="searchIcon" class="lg:col-span-2">
+        <input
+          nz-input
+          type="text"
+          [placeholder]="'Cargo::Parcels:SearchPlaceholder' | abpLocalization"
+          [ngModel]="filter()"
+          (ngModelChange)="filter.set($event); onFilterChanged()"
+        />
+      </nz-input-group>
+      <ng-template #searchIcon>
+        <nz-icon nzType="search" class="text-slate-400" />
+      </ng-template>
+
+      <nz-select
+        nzAllowClear
+        [nzPlaceHolder]="'Cargo::Parcels:AllStatuses' | abpLocalization"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="selectedStatus.set($event); onFilterChanged()"
+      >
+        @for (opt of statusOptions; track opt.value) {
+          <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+        }
+      </nz-select>
+
+      <nz-select
+        nzAllowClear
+        nzShowSearch
+        [nzPlaceHolder]="'Cargo::Parcels:AllOrigins' | abpLocalization"
+        [ngModel]="selectedOriginId()"
+        (ngModelChange)="selectedOriginId.set($event); onFilterChanged()"
+      >
+        @for (s of stations(); track s.id) {
+          <nz-option [nzValue]="s.id" [nzLabel]="s.name" />
+        }
+      </nz-select>
+
+      <nz-select
+        nzAllowClear
+        nzShowSearch
+        [nzPlaceHolder]="'Cargo::Parcels:AllDestinations' | abpLocalization"
+        [ngModel]="selectedDestinationId()"
+        (ngModelChange)="selectedDestinationId.set($event); onFilterChanged()"
+      >
+        @for (s of stations(); track s.id) {
+          <nz-option [nzValue]="s.id" [nzLabel]="s.name" />
+        }
+      </nz-select>
+
+      <nz-select
+        nzAllowClear
+        [nzPlaceHolder]="'Cargo::Parcels:AllPaymentTerms' | abpLocalization"
+        [ngModel]="selectedPaymentTerm()"
+        (ngModelChange)="selectedPaymentTerm.set($event); onFilterChanged()"
+      >
+        @for (opt of paymentTermOptions; track opt.value) {
+          <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+        }
+      </nz-select>
+    </div>
+
+    <div class="flex justify-end text-xs font-semibold text-slate-500">
+      {{ 'Cargo::TotalCount' | abpLocalization : totalCount().toString() }}
+    </div>
+
+    <nz-table
+      #parcelsTable
+      nzShowSizeChanger
+      [nzData]="parcels()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="waybillNumber" [nzSortFn]="true">{{ 'Cargo::Parcels:ColWaybill' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Parcels:ColCategory' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Parcels:ColRoute' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Parcels:ColParties' | abpLocalization }}</th>
+          <th nzColumnKey="chargeableWeightKg" [nzSortFn]="true">{{ 'Cargo::Parcels:ColWeight' | abpLocalization }}</th>
+          <th nzColumnKey="totalFee" [nzSortFn]="true">{{ 'Cargo::Parcels:ColTotal' | abpLocalization }}</th>
+          <th>{{ 'Cargo::Parcels:ColTrip' | abpLocalization }}</th>
+          <th nzColumnKey="status" [nzSortFn]="true">{{ 'Cargo::Parcels:ColStatus' | abpLocalization }}</th>
+          <th class="text-center">{{ 'Cargo::Parcels:ColActions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of parcelsTable.data; track item.id) {
+          <tr class="hover:bg-slate-50/70">
+            <td>
+              <code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs font-bold text-slate-800">
+                {{ item.waybillNumber }}
+              </code>
+            </td>
+            <td class="text-xs font-medium text-slate-700">
+              {{ categoryLabels[item.category] | abpLocalization }}
+            </td>
+            <td>
+              <div class="text-xs font-semibold text-slate-800">
+                {{ item.originStationNameSnapshot }} ← {{ item.destinationStationNameSnapshot }}
+              </div>
+              <div class="text-[11px] text-slate-400">
+                {{ item.creationTime | date : 'yyyy-MM-dd HH:mm' }}
+              </div>
+            </td>
+            <td>
+              <div class="text-xs font-semibold text-slate-800">{{ item.senderName }}</div>
+              <div class="text-[11px] text-slate-500">
+                ← {{ item.receiverName }} ({{ item.receiverPhone }})
+              </div>
+            </td>
+            <td class="text-xs font-semibold text-slate-700">
+              {{ item.chargeableWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}
+            </td>
+            <td>
+              <div class="text-xs font-bold text-slate-900">
+                {{ item.totalFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+              </div>
+              <nz-tag [nzColor]="item.isPaid ? 'success' : 'warning'" class="m-0 mt-0.5 text-[10px]">
+                {{ (item.isPaid ? 'Cargo::Paid' : 'Cargo::CollectDue') | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td>
+              @if (item.assignedTripCodeSnapshot) {
+                <span class="font-mono text-xs font-semibold text-blue-700">
+                  {{ item.assignedTripCodeSnapshot }}
+                </span>
+              } @else {
+                <span class="text-xs text-slate-400">
+                  {{ 'Cargo::Parcels:UnassignedTrip' | abpLocalization }}
+                </span>
+              }
+            </td>
+            <td>
+              <nz-tag [nzColor]="statusMeta[item.status].color">
+                {{ statusMeta[item.status].labelKey | abpLocalization }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex flex-wrap items-center justify-center gap-1">
+                <button
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'Cargo::Parcels:ViewDetails' | abpLocalization"
+                  (click)="openDetails(item)"
+                >
+                  <nz-icon nzType="eye" />
+                </button>
+
+                @if (item.status === parcelStatus.ReceivedAtOrigin) {
+                  <button
+                    *abpPermission="'Cargo.Parcels.AssignTrip'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="openAssignModal(item)"
+                  >
+                    {{ 'Cargo::Parcels:AssignTripBtn' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Parcels.Cancel'"
+                    nz-button
+                    nzType="text"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-popconfirm
+                    [nzPopconfirmTitle]="'Cargo::Parcels:CancelConfirm' | abpLocalization"
+                    (nzOnConfirm)="cancelParcel(item)"
+                  >
+                    <nz-icon nzType="close-circle" />
+                  </button>
+                }
+
+                @if (item.status === parcelStatus.AssignedToTrip) {
+                  <button
+                    *abpPermission="'Cargo.Parcels.Receive'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="markInTransit(item)"
+                  >
+                    {{ 'Cargo::Parcels:MarkInTransitBtn' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Parcels.AssignTrip'"
+                    nz-button
+                    nzType="default"
+                    nzSize="small"
+                    type="button"
+                    nz-popconfirm
+                    [nzPopconfirmTitle]="'Cargo::Parcels:UnassignConfirm' | abpLocalization"
+                    (nzOnConfirm)="unassignTrip(item)"
+                  >
+                    {{ 'Cargo::Parcels:UnassignTripBtn' | abpLocalization }}
+                  </button>
+                }
+
+                @if (item.status === parcelStatus.InTransit) {
+                  <button
+                    *abpPermission="'Cargo.Parcels.Receive'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="openArrivedModal(item)"
+                  >
+                    {{ 'Cargo::Parcels:MarkArrivedBtn' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Parcels.Receive'"
+                    nz-button
+                    nzType="text"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-tooltip
+                    [nzTooltipTitle]="'Cargo::Parcels:ReportExceptionBtn' | abpLocalization"
+                    (click)="openExceptionModal(item)"
+                  >
+                    <nz-icon nzType="warning" />
+                  </button>
+                }
+
+                @if (item.status === parcelStatus.ArrivedAtDestination) {
+                  <button
+                    *abpPermission="'Cargo.Parcels.Deliver'"
+                    nz-button
+                    nzType="primary"
+                    nzSize="small"
+                    type="button"
+                    (click)="openDeliverModal(item)"
+                  >
+                    {{ 'Cargo::Parcels:DeliverPodBtn' | abpLocalization }}
+                  </button>
+                  <button
+                    *abpPermission="'Cargo.Parcels.Receive'"
+                    nz-button
+                    nzType="text"
+                    nzDanger
+                    nzSize="small"
+                    type="button"
+                    nz-tooltip
+                    [nzTooltipTitle]="'Cargo::Parcels:ReportExceptionBtn' | abpLocalization"
+                    (click)="openExceptionModal(item)"
+                  >
+                    <nz-icon nzType="warning" />
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<!-- Details & Tracking Drawer -->
+<nz-drawer
+  [nzVisible]="isDrawerOpen()"
+  [nzPlacement]="drawerPlacement"
+  [nzWidth]="540"
+  [nzTitle]="'Cargo::Parcels:DrawerTitle' | abpLocalization"
+  (nzOnClose)="isDrawerOpen.set(false)"
+>
+  <ng-container *nzDrawerContent>
+    <nz-spin [nzSpinning]="loadingDetail()">
+      @if (selectedDetail(); as d) {
+        <div class="space-y-4">
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div>
+              <div class="font-mono text-lg font-extrabold text-slate-900">{{ d.waybillNumber }}</div>
+              <div class="text-xs text-slate-500">
+                {{ d.originStationNameSnapshot }} ← {{ d.destinationStationNameSnapshot }}
+              </div>
+            </div>
+            <div class="text-end">
+              <nz-tag [nzColor]="statusMeta[d.status].color">
+                {{ statusMeta[d.status].labelKey | abpLocalization }}
+              </nz-tag>
+              <div class="mt-1 font-mono text-xs text-blue-700">
+                {{ 'Cargo::NewParcel:DeliveryOtp' | abpLocalization }}: <strong>{{ d.deliveryOtp }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-lg border border-slate-200 p-3">
+              <div class="font-bold text-slate-500">{{ 'Cargo::NewParcel:SenderSection' | abpLocalization }}</div>
+              <div class="mt-1 font-semibold text-slate-800">{{ d.senderName }}</div>
+              <div class="font-mono text-slate-600">{{ d.senderPhone }}</div>
+              <div class="font-mono text-slate-400">{{ d.senderIdNumber }}</div>
+            </div>
+            <div class="rounded-lg border border-slate-200 p-3">
+              <div class="font-bold text-slate-500">{{ 'Cargo::NewParcel:ReceiverSection' | abpLocalization }}</div>
+              <div class="mt-1 font-semibold text-slate-800">{{ d.receiverName }}</div>
+              <div class="font-mono text-slate-600">{{ d.receiverPhone }}</div>
+              @if (d.receiverIdNumber) {
+                <div class="font-mono text-slate-400">{{ d.receiverIdNumber }}</div>
+              }
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3 text-xs space-y-1.5">
+            <div class="font-bold text-slate-700">{{ 'Cargo::Parcels:SpecsTitle' | abpLocalization }}</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>{{ 'Cargo::NewParcel:Category' | abpLocalization }}: <strong>{{ categoryLabels[d.category] | abpLocalization }}</strong></div>
+              <div>{{ 'Cargo::NewParcel:PieceCount' | abpLocalization }}: <strong>{{ d.pieceCount }}</strong></div>
+              <div>{{ 'Cargo::NewParcel:TotalFee' | abpLocalization }}: <strong>{{ d.totalFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</strong></div>
+              <div>{{ 'Cargo::NewParcel:ActualWeightKg' | abpLocalization }}: <strong>{{ d.actualWeightKg }}</strong></div>
+              <div>{{ 'Cargo::NewParcel:VolumetricWeight' | abpLocalization }}: <strong>{{ d.volumetricWeightKg }}</strong></div>
+              <div>{{ 'Cargo::NewParcel:ChargeableWeight' | abpLocalization }}: <strong>{{ d.chargeableWeightKg }}</strong></div>
+            </div>
+            <div class="pt-1 text-slate-600">{{ d.contentDescription }}</div>
+          </div>
+
+          @if (d.status === parcelStatus.Delivered) {
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-xs space-y-1">
+              <div class="font-bold text-emerald-800">{{ 'Cargo::Parcels:PodSummaryTitle' | abpLocalization }}</div>
+              <div>{{ 'Cargo::Parcels:ReceivedByLabel' | abpLocalization }} <strong>{{ d.receivedByName }}</strong></div>
+              <div>{{ 'Cargo::Parcels:ReceivedByIdLabel' | abpLocalization }} <strong class="font-mono">{{ d.receivedByIdNumber }}</strong></div>
+              <div>{{ 'Cargo::Parcels:DeliveredAtLabel' | abpLocalization }} {{ d.deliveredAt | date : 'yyyy-MM-dd HH:mm' }}</div>
+            </div>
+          }
+
+          <div class="space-y-2">
+            <h4 class="m-0 text-sm font-bold text-slate-800">
+              {{ 'Cargo::Parcels:TrackingTimelineTitle' | abpLocalization }}
+            </h4>
+            <div class="space-y-2 border-s-2 border-blue-200 ps-4">
+              @for (evt of d.trackingEvents; track evt.id) {
+                <div class="rounded-lg border border-slate-200 bg-white p-3 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <nz-tag [nzColor]="statusMeta[evt.status].color" class="m-0">
+                      {{ statusMeta[evt.status].labelKey | abpLocalization }}
+                    </nz-tag>
+                    <span class="text-[11px] text-slate-400">
+                      {{ evt.creationTime | date : 'yyyy-MM-dd HH:mm' }}
+                    </span>
+                  </div>
+                  @if (evt.stationNameSnapshot || evt.tripCodeSnapshot) {
+                    <div class="mt-1 font-medium text-slate-700">
+                      {{ evt.stationNameSnapshot }}
+                      @if (evt.tripCodeSnapshot) {
+                        <span class="font-mono text-blue-700"> • {{ evt.tripCodeSnapshot }}</span>
+                      }
+                    </div>
+                  }
+                  @if (evt.notes) {
+                    <div class="mt-1 text-slate-500">{{ evt.notes }}</div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </nz-spin>
+  </ng-container>
+</nz-drawer>
+
+<!-- Assign to Trip Modal -->
+<nz-modal
+  [nzVisible]="isAssignModalOpen()"
+  (nzVisibleChange)="isAssignModalOpen.set($event)"
+  [nzTitle]="'Cargo::Parcels:AssignModalTitle' | abpLocalization"
+  [nzOkLoading]="assigning()"
+  [nzOkDisabled]="!selectedTripId()"
+  [nzOkText]="'Cargo::Save' | abpLocalization"
+  [nzCancelText]="'Cargo::Cancel' | abpLocalization"
+  (nzOnCancel)="isAssignModalOpen.set(false)"
+  (nzOnOk)="confirmAssign()"
+>
+  <ng-container *nzModalContent>
+    <nz-spin [nzSpinning]="loadingTrips()">
+      @if (availableTrips().length === 0 && !loadingTrips()) {
+        <nz-empty [nzNotFoundContent]="'Cargo::Parcels:NoAvailableTrips' | abpLocalization" />
+      } @else {
+        <div class="space-y-3">
+          @for (trip of availableTrips(); track trip.tripId) {
+            @let hasCapacity = !assignTargetParcel() || trip.remainingCargoWeightKg >= assignTargetParcel()!.actualWeightKg;
+            <button
+              type="button"
+              [disabled]="!hasCapacity"
+              (click)="selectedTripId.set(trip.tripId)"
+              class="w-full cursor-pointer rounded-xl border p-3 text-start transition disabled:cursor-not-allowed disabled:opacity-50"
+              [class]="
+                selectedTripId() === trip.tripId
+                  ? 'border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/20'
+                  : 'border-slate-200 bg-white hover:border-blue-300'
+              "
+            >
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold text-slate-900">{{ trip.tripCode }}</span>
+                <span class="text-xs font-semibold text-blue-700">
+                  {{ trip.tripDate }} • {{ trip.departureTime }}
+                </span>
+              </div>
+              <div class="mt-1 text-xs text-slate-600">{{ trip.routeName }}</div>
+              <div class="mt-2">
+                <div class="mb-1 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>
+                    {{
+                      'Cargo::Parcels:RemainingCapacityLabel'
+                        | abpLocalization : trip.remainingCargoWeightKg.toString() : trip.maxCargoWeightKg.toString()
+                    }}
+                  </span>
+                  <span>{{ getTripUsedPercent(trip) }}%</span>
+                </div>
+                <nz-progress
+                  [nzPercent]="getTripUsedPercent(trip)"
+                  [nzShowInfo]="false"
+                  [nzStatus]="getTripUsedPercent(trip) > 85 ? 'exception' : 'active'"
+                  nzSize="small"
+                />
+              </div>
+            </button>
+          }
+
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-600">
+              {{ 'Cargo::Parcels:AssignNotesLabel' | abpLocalization }}
+            </label>
+            <input nz-input [ngModel]="assignNotes()" (ngModelChange)="assignNotes.set($event)" maxlength="500" />
+          </div>
+        </div>
+      }
+    </nz-spin>
+  </ng-container>
+</nz-modal>
+
+<!-- Mark Arrived Modal -->
+<nz-modal
+  [nzVisible]="isArrivedModalOpen()"
+  (nzVisibleChange)="isArrivedModalOpen.set($event)"
+  [nzTitle]="'Cargo::Parcels:ArrivedModalTitle' | abpLocalization"
+  [nzOkLoading]="markingArrived()"
+  [nzOkText]="'Cargo::Save' | abpLocalization"
+  [nzCancelText]="'Cargo::Cancel' | abpLocalization"
+  (nzOnCancel)="isArrivedModalOpen.set(false)"
+  (nzOnOk)="confirmArrived()"
+>
+  <ng-container *nzModalContent>
+    <div class="space-y-3">
+      @if (arrivedTargetParcel(); as p) {
+        <div class="rounded-lg bg-slate-50 p-3 text-xs font-semibold text-slate-700">
+          {{ p.waybillNumber }} — {{ p.originStationNameSnapshot }} ← {{ p.destinationStationNameSnapshot }}
+        </div>
+      }
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ 'Cargo::Parcels:ArrivedNotesLabel' | abpLocalization }}
+        </label>
+        <textarea nz-input rows="3" [ngModel]="arrivedNotes()" (ngModelChange)="arrivedNotes.set($event)" maxlength="500"></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<!-- Deliver POD Modal -->
+<nz-modal
+  [nzVisible]="isDeliverModalOpen()"
+  (nzVisibleChange)="isDeliverModalOpen.set($event)"
+  [nzTitle]="'Cargo::Parcels:DeliverModalTitle' | abpLocalization"
+  [nzOkLoading]="delivering()"
+  [nzOkText]="'Cargo::Parcels:ConfirmDeliverBtn' | abpLocalization"
+  [nzCancelText]="'Cargo::Cancel' | abpLocalization"
+  (nzOnCancel)="isDeliverModalOpen.set(false)"
+  (nzOnOk)="confirmDeliver()"
+>
+  <ng-container *nzModalContent>
+    @if (deliverTargetParcel(); as p) {
+      <div class="space-y-3">
+        @if (p.paymentTerm === paymentTermEnum.CollectAtDestination && !p.isPaid) {
+          <nz-alert
+            nzType="warning"
+            nzShowIcon
+            [nzMessage]="'Cargo::Parcels:CollectDueBanner' | abpLocalization : p.totalFee.toFixed(2)"
+          />
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-600">
+              {{ 'Cargo::NewParcel:PaymentMethod' | abpLocalization }} <span class="text-rose-500">*</span>
+            </label>
+            <nz-radio-group [ngModel]="deliverPaymentMethod()" (ngModelChange)="deliverPaymentMethod.set($event)">
+              @for (opt of paymentMethodOptions; track opt.value) {
+                <label nz-radio-button [nzValue]="opt.value">
+                  {{ opt.labelKey | abpLocalization }}
+                </label>
+              }
+            </nz-radio-group>
+          </div>
+        }
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-600">
+            {{ 'Cargo::Parcels:ReceivedByNameInput' | abpLocalization }} <span class="text-rose-500">*</span>
+          </label>
+          <input nz-input [ngModel]="receivedByName()" (ngModelChange)="receivedByName.set($event)" maxlength="128" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-600">
+            {{ 'Cargo::Parcels:ReceivedByIdInput' | abpLocalization }} <span class="text-rose-500">*</span>
+          </label>
+          <input nz-input [ngModel]="receivedByIdNumber()" (ngModelChange)="receivedByIdNumber.set($event)" maxlength="64" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-600">
+            {{ 'Cargo::Parcels:DeliveryOtpInput' | abpLocalization }}
+          </label>
+          <input
+            nz-input
+            [placeholder]="'Cargo::Parcels:DeliveryOtpHint' | abpLocalization"
+            [ngModel]="deliveryOtp()"
+            (ngModelChange)="deliveryOtp.set($event)"
+            maxlength="8"
+          />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-slate-600">
+            {{ 'Cargo::Parcels:DeliveryNotesInput' | abpLocalization }}
+          </label>
+          <textarea nz-input rows="2" [ngModel]="deliveryNotes()" (ngModelChange)="deliveryNotes.set($event)" maxlength="500"></textarea>
+        </div>
+      </div>
+    }
+  </ng-container>
+</nz-modal>
+
+<!-- Report Exception Modal -->
+<nz-modal
+  [nzVisible]="isExceptionModalOpen()"
+  (nzVisibleChange)="isExceptionModalOpen.set($event)"
+  [nzTitle]="'Cargo::Parcels:ExceptionModalTitle' | abpLocalization"
+  [nzOkLoading]="reportingException()"
+  [nzOkText]="'Cargo::Save' | abpLocalization"
+  [nzCancelText]="'Cargo::Cancel' | abpLocalization"
+  (nzOnCancel)="isExceptionModalOpen.set(false)"
+  (nzOnOk)="confirmException()"
+>
+  <ng-container *nzModalContent>
+    <div class="space-y-3">
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ 'Cargo::Parcels:ExceptionStatusLabel' | abpLocalization }}
+        </label>
+        <nz-select class="w-full" [ngModel]="exceptionStatus()" (ngModelChange)="exceptionStatus.set($event)">
+          @for (opt of getExceptionStatusOptions(exceptionTargetParcel()); track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+          }
+        </nz-select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium text-slate-600">
+          {{ 'Cargo::Parcels:ExceptionNotesLabel' | abpLocalization }} <span class="text-rose-500">*</span>
+        </label>
+        <textarea nz-input rows="3" [ngModel]="exceptionNotes()" (ngModelChange)="exceptionNotes.set($event)" maxlength="500"></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\modules\TransFlow.Operations\src\TransFlow.Operations.HttpApi\TransFlow.Operations.HttpApi.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Pricing\src\TransFlow.Pricing.HttpApi\TransFlow.Pricing.HttpApi.csproj" />
     <ProjectReference Include="..\..\modules\TransFlow.Bookings\src\TransFlow.Bookings.HttpApi\TransFlow.Bookings.HttpApi.csproj" />
+    <ProjectReference Include="..\..\modules\TransFlow.Cargo\src\TransFlow.Cargo.HttpApi\TransFlow.Cargo.HttpApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

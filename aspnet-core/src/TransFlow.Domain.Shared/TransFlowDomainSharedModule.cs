@@ -16,6 +16,7 @@ using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
 using TransFlow.Bookings;
+using TransFlow.Cargo;
 
 namespace TransFlow;
 
@@ -33,6 +34,7 @@ namespace TransFlow;
     [DependsOn(typeof(OperationsDomainSharedModule))]
     [DependsOn(typeof(PricingDomainSharedModule))]
     [DependsOn(typeof(BookingsDomainSharedModule))]
+    [DependsOn(typeof(CargoDomainSharedModule))]
     public class TransFlowDomainSharedModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

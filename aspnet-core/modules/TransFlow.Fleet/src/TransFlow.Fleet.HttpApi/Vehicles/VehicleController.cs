@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using TransFlow.Fleet.Drivers;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 
@@ -56,5 +58,12 @@ public class VehicleController : FleetController, IVehicleAppService
     public Task DeleteAsync(Guid id)
     {
         return _vehicleAppService.DeleteAsync(id);
+    }
+
+    [HttpGet]
+    [Route("drivers-lookup")]
+    public Task<List<DriverLookupDto>> SearchDriversLookupAsync([FromQuery] string? filter = null)
+    {
+        return _vehicleAppService.SearchDriversLookupAsync(filter);
     }
 }

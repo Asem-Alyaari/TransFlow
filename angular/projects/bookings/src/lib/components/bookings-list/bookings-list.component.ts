@@ -138,6 +138,7 @@ export class BookingsListComponent implements OnInit {
       totalSeats: opts.currentTotalSeats,
       availableSeatsCount: opts.currentAvailableSeats.length,
       seatLayout: opts.currentSeatLayout,
+      seatLayoutJson: opts.currentSeatLayoutJson,
       effectiveSeatPrice: 0,
       occupiedSeatNumbers: opts.currentOccupiedSeats,
       availableSeatNumbers: opts.currentAvailableSeats,

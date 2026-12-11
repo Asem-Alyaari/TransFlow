@@ -54,6 +54,7 @@ public class TripManager : DomainService
         string? vehicleModel = null;
         string? vehiclePlate = null;
         int totalSeats = GetDefaultSeatsForFareClass(fareClass);
+        decimal maxCargoWeightKg = 1500m;
 
         if (vehicleId.HasValue)
         {
@@ -65,6 +66,7 @@ public class TripManager : DomainService
             vehicleModel = vehicle.Type;
             vehiclePlate = vehicle.PlateNumber;
             totalSeats = (int)Math.Floor(vehicle.Capacity);
+            maxCargoWeightKg = vehicle.MaxCargoWeightKg > 0 ? vehicle.MaxCargoWeightKg : 1500m;
         }
 
         string? driverName = null;
@@ -92,7 +94,8 @@ public class TripManager : DomainService
             vehicleModel,
             vehiclePlate,
             driverId,
-            driverName);
+            driverName,
+            maxCargoWeightKg);
 
         // Populate stop times from route stops
         var departureDateTime = tripDate.ToDateTime(departureTime);
@@ -168,7 +171,12 @@ public class TripManager : DomainService
             throw new BusinessException(OperationsErrorCodes.VehicleNotFoundOrInactive);
         }
 
-        trip.AssignVehicle(vehicle.Id, vehicle.PlateNumber, vehicle.Type, (int)Math.Floor(vehicle.Capacity));
+        trip.AssignVehicle(
+            vehicle.Id,
+            vehicle.PlateNumber,
+            vehicle.Type,
+            (int)Math.Floor(vehicle.Capacity),
+            vehicle.MaxCargoWeightKg > 0 ? vehicle.MaxCargoWeightKg : null);
         return await _tripRepository.UpdateAsync(trip);
     }
 

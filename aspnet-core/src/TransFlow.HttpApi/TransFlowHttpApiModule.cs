@@ -12,6 +12,7 @@ using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
 using TransFlow.Bookings;
+using TransFlow.Cargo;
 
 namespace TransFlow;
 
@@ -28,6 +29,7 @@ namespace TransFlow;
     [DependsOn(typeof(OperationsHttpApiModule))]
     [DependsOn(typeof(PricingHttpApiModule))]
     [DependsOn(typeof(BookingsHttpApiModule))]
+    [DependsOn(typeof(CargoHttpApiModule))]
     public class TransFlowHttpApiModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

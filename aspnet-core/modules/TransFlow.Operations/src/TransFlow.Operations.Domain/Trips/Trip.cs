@@ -24,6 +24,8 @@ public class Trip : FullAuditedAggregateRoot<Guid>
 
     public int TotalSeats { get; private set; }
     public int BookedSeats { get; private set; }
+    public decimal MaxCargoWeightKg { get; private set; } = 1500m;
+    public decimal BookedCargoWeightKg { get; private set; }
     public TripStatus Status { get; private set; }
 
     public DateTime? ActualDepartureTime { get; private set; }
@@ -51,7 +53,8 @@ public class Trip : FullAuditedAggregateRoot<Guid>
         string? vehicleModelSnapshot = null,
         string? vehiclePlateSnapshot = null,
         Guid? driverId = null,
-        string? driverNameSnapshot = null)
+        string? driverNameSnapshot = null,
+        decimal maxCargoWeightKg = 1500m)
         : base(id)
     {
         SetTripCode(tripCode);
@@ -61,6 +64,8 @@ public class Trip : FullAuditedAggregateRoot<Guid>
         FareClass = fareClass;
         TotalSeats = Math.Max(1, totalSeats);
         BookedSeats = 0;
+        MaxCargoWeightKg = maxCargoWeightKg > 0 ? decimal.Round(maxCargoWeightKg, 2, MidpointRounding.AwayFromZero) : 1500m;
+        BookedCargoWeightKg = 0m;
         Status = TripStatus.Scheduled;
 
         VehicleId = vehicleId;
@@ -117,7 +122,7 @@ public class Trip : FullAuditedAggregateRoot<Guid>
         Status = TripStatus.Cancelled;
     }
 
-    public void AssignVehicle(Guid vehicleId, string plate, string model, int capacity)
+    public void AssignVehicle(Guid vehicleId, string plate, string model, int capacity, decimal? maxCargoWeightKg = null)
     {
         if (capacity < BookedSeats)
         {
@@ -126,10 +131,57 @@ public class Trip : FullAuditedAggregateRoot<Guid>
                 .WithData("BookedSeats", BookedSeats);
         }
 
+        if (maxCargoWeightKg.HasValue)
+        {
+            var normalizedCargoCap = decimal.Round(maxCargoWeightKg.Value, 2, MidpointRounding.AwayFromZero);
+            if (normalizedCargoCap < BookedCargoWeightKg)
+            {
+                throw new BusinessException(OperationsErrorCodes.TripCargoCapacityExceeded)
+                    .WithData("TripCode", TripCode)
+                    .WithData("MaxCargoWeightKg", normalizedCargoCap)
+                    .WithData("BookedCargoWeightKg", BookedCargoWeightKg)
+                    .WithData("RequestedWeightKg", BookedCargoWeightKg)
+                    .WithData("RemainingCargoWeightKg", Math.Max(0m, MaxCargoWeightKg - BookedCargoWeightKg));
+            }
+            MaxCargoWeightKg = normalizedCargoCap > 0 ? normalizedCargoCap : 1500m;
+        }
+
         VehicleId = vehicleId;
         VehiclePlateSnapshot = plate;
         VehicleModelSnapshot = model;
         TotalSeats = capacity;
+    }
+
+    public void ReserveCargoWeight(decimal weightKg)
+    {
+        if (weightKg <= 0m)
+        {
+            throw new BusinessException(OperationsErrorCodes.InvalidCargoWeight);
+        }
+
+        var normalized = decimal.Round(weightKg, 2, MidpointRounding.AwayFromZero);
+        if (BookedCargoWeightKg + normalized > MaxCargoWeightKg)
+        {
+            throw new BusinessException(OperationsErrorCodes.TripCargoCapacityExceeded)
+                .WithData("TripCode", TripCode)
+                .WithData("MaxCargoWeightKg", MaxCargoWeightKg)
+                .WithData("BookedCargoWeightKg", BookedCargoWeightKg)
+                .WithData("RequestedWeightKg", normalized)
+                .WithData("RemainingCargoWeightKg", Math.Max(0m, MaxCargoWeightKg - BookedCargoWeightKg));
+        }
+
+        BookedCargoWeightKg = decimal.Round(BookedCargoWeightKg + normalized, 2, MidpointRounding.AwayFromZero);
+    }
+
+    public void ReleaseCargoWeight(decimal weightKg)
+    {
+        if (weightKg <= 0m)
+        {
+            return;
+        }
+
+        var normalized = decimal.Round(weightKg, 2, MidpointRounding.AwayFromZero);
+        BookedCargoWeightKg = Math.Max(0m, decimal.Round(BookedCargoWeightKg - normalized, 2, MidpointRounding.AwayFromZero));
     }
 
     public void AssignDriver(Guid driverId, string name)

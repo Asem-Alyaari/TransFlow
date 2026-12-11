@@ -14,7 +14,10 @@ using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 using TransFlow.Fleet.Drivers;
 using TransFlow.Fleet.EntityFrameworkCore;
+using TransFlow.Fleet.VehicleGroups;
 using TransFlow.Fleet.Vehicles;
+using TransFlow.Fleet.VehicleServices;
+using TransFlow.Fleet.VehicleTypes;
 using TransFlow.Operations.EntityFrameworkCore;
 using TransFlow.Operations.Routes;
 using TransFlow.Operations.Stations;
@@ -26,6 +29,10 @@ using TransFlow.Pricing.Seasons;
 using TransFlow.Bookings.Bookings;
 using TransFlow.Bookings.EntityFrameworkCore;
 using TransFlow.Bookings.Rentals;
+using TransFlow.Cargo.Baggage;
+using TransFlow.Cargo.EntityFrameworkCore;
+using TransFlow.Cargo.Parcels;
+using TransFlow.Cargo.Tariffs;
 
 namespace TransFlow.EntityFrameworkCore;
 
@@ -35,6 +42,7 @@ namespace TransFlow.EntityFrameworkCore;
 [ReplaceDbContext(typeof(IOperationsDbContext))]
 [ReplaceDbContext(typeof(IPricingDbContext))]
 [ReplaceDbContext(typeof(IBookingsDbContext))]
+[ReplaceDbContext(typeof(ICargoDbContext))]
 [ConnectionStringName("Default")]
 public class TransFlowDbContext :
     AbpDbContext<TransFlowDbContext>,
@@ -43,7 +51,8 @@ public class TransFlowDbContext :
     IFleetDbContext,
     IOperationsDbContext,
     IPricingDbContext,
-    IBookingsDbContext
+    IBookingsDbContext,
+    ICargoDbContext
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
@@ -76,6 +85,10 @@ public class TransFlowDbContext :
     // Fleet
     public DbSet<Vehicle> Vehicles { get; set; }
     public DbSet<Driver> Drivers { get; set; }
+    public DbSet<VehicleType> VehicleTypes { get; set; }
+    public DbSet<VehicleService> VehicleServices { get; set; }
+    public DbSet<VehicleGroup> VehicleGroups { get; set; }
+    public DbSet<VehicleGroupService> VehicleGroupServices { get; set; }
 
     // Operations
     public DbSet<Station> Stations { get; set; }
@@ -100,6 +113,13 @@ public class TransFlowDbContext :
     public DbSet<RentalRequest> RentalRequests { get; set; }
     public DbSet<RentalRequestStop> RentalRequestStops { get; set; }
     public DbSet<RentalQuote> RentalQuotes { get; set; }
+
+    // Cargo
+    public DbSet<BaggagePolicy> BaggagePolicies { get; set; }
+    public DbSet<ParcelTariff> ParcelTariffs { get; set; }
+    public DbSet<PassengerBaggage> PassengerBaggages { get; set; }
+    public DbSet<ParcelShipment> ParcelShipments { get; set; }
+    public DbSet<ParcelTrackingEvent> ParcelTrackingEvents { get; set; }
 
     #endregion
 
@@ -136,5 +156,6 @@ public class TransFlowDbContext :
         builder.ConfigureOperations();
         builder.ConfigurePricing();
         builder.ConfigureBookings();
+        builder.ConfigureCargo();
         }
 }

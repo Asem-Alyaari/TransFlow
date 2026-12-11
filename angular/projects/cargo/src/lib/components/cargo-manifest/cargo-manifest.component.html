@@ -1,0 +1,210 @@
+<div class="space-y-4">
+  <!-- Header & Trip Selector -->
+  <div
+    class="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
+        <nz-icon nzType="container" class="text-blue-600" />
+        <span>{{ 'Cargo::Manifest:Title' | abpLocalization }}</span>
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Cargo::Manifest:Subtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <nz-select
+        class="w-80"
+        nzShowSearch
+        [nzPlaceHolder]="'Cargo::Manifest:SelectTrip' | abpLocalization"
+        [ngModel]="selectedTripId()"
+        (ngModelChange)="onTripSelected($event)"
+      >
+        @for (t of tripsLookup(); track t.id) {
+          <nz-option
+            [nzValue]="t.id"
+            [nzLabel]="t.tripCode + ' | ' + t.routeName + ' (' + t.tripDate + ' ' + t.departureTime + ') - ' + getTripStatusLabel(t.status)"
+          />
+        }
+      </nz-select>
+
+      <button
+        *abpPermission="'Cargo.Manifest.Print'"
+        nz-button
+        nzType="default"
+        type="button"
+        [disabled]="!manifest()"
+        class="inline-flex items-center gap-1.5"
+        (click)="printManifest()"
+      >
+        <nz-icon nzType="printer" />
+        <span>{{ 'Cargo::Manifest:PrintBtn' | abpLocalization }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (manifest(); as data) {
+    <div class="print-only-header mb-4 border-b-2 border-slate-800 pb-4">
+      <h1 class="text-2xl font-bold">{{ 'Cargo::Manifest:PrintTitle' | abpLocalization }}</h1>
+      <div class="mt-2 grid grid-cols-3 gap-4 text-sm">
+        <div>{{ data.tripCode }} — {{ data.routeName }}</div>
+        <div>{{ data.tripDate }} • {{ data.departureTime }}</div>
+        <div>{{ data.vehiclePlateSnapshot || '---' }} • {{ data.driverNameSnapshot || '---' }}</div>
+      </div>
+    </div>
+  }
+
+  <nz-spin [nzSpinning]="loading()">
+    @if (manifest(); as data) {
+      <!-- Capacity Progress -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span class="font-bold text-slate-800">
+            {{ 'Cargo::Manifest:CapacityLabel' | abpLocalization }}
+          </span>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="text-slate-700">
+              {{
+                'Cargo::Manifest:BookedOfMax'
+                  | abpLocalization : data.bookedCargoWeightKg.toFixed(1) : data.maxCargoWeightKg.toFixed(1)
+              }}
+            </span>
+            <nz-tag [nzColor]="data.utilizationPercent > 85 ? 'error' : 'blue'">
+              {{ 'Cargo::Manifest:RemainingWeight' | abpLocalization : data.remainingCargoWeightKg.toFixed(1) }}
+            </nz-tag>
+          </div>
+        </div>
+        <nz-progress
+          [nzPercent]="data.utilizationPercent"
+          [nzStatus]="data.utilizationPercent > 85 ? 'exception' : 'active'"
+        />
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs text-slate-500">{{ 'Cargo::Manifest:KpiParcelsCount' | abpLocalization }}</div>
+          <div class="mt-1 text-xl font-extrabold text-slate-900">{{ data.parcels.length }}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs text-slate-500">{{ 'Cargo::Manifest:KpiBaggageCount' | abpLocalization }}</div>
+          <div class="mt-1 text-xl font-extrabold text-slate-900">{{ data.baggages.length }}</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="text-xs text-slate-500">{{ 'Cargo::Manifest:KpiTotalPieces' | abpLocalization }}</div>
+          <div class="mt-1 text-xl font-extrabold text-blue-700">{{ data.totalPiecesCount }}</div>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-sm">
+          <div class="text-xs text-emerald-700">{{ 'Cargo::Manifest:KpiPrepaidTotal' | abpLocalization }}</div>
+          <div class="mt-1 text-lg font-extrabold text-emerald-800">
+            {{ data.totalPrepaidAmount | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-sm">
+          <div class="text-xs text-amber-700">{{ 'Cargo::Manifest:KpiCollectTotal' | abpLocalization }}</div>
+          <div class="mt-1 text-lg font-extrabold text-amber-800">
+            {{ data.totalCollectAtDestinationAmount | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+          </div>
+        </div>
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 shadow-sm">
+          <div class="text-xs text-indigo-700">{{ 'Cargo::Manifest:KpiBaggageFees' | abpLocalization }}</div>
+          <div class="mt-1 text-lg font-extrabold text-indigo-800">
+            {{ data.totalBaggageFees | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Parcels Table -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <h3 class="m-0 text-base font-bold text-slate-800">
+          {{ 'Cargo::Manifest:ParcelsSectionTitle' | abpLocalization }}
+        </h3>
+        @if (data.parcels.length === 0) {
+          <nz-empty [nzNotFoundContent]="'Cargo::Manifest:EmptyParcels' | abpLocalization" />
+        } @else {
+          <nz-table #manifestParcels [nzData]="data.parcels" [nzFrontPagination]="false" [nzShowPagination]="false" nzSize="small">
+            <thead>
+              <tr>
+                <th>{{ 'Cargo::Parcels:ColWaybill' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Parcels:ColCategory' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Parcels:ColRoute' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Parcels:ColParties' | abpLocalization }}</th>
+                <th>{{ 'Cargo::NewParcel:PieceCount' | abpLocalization }}</th>
+                <th>{{ 'Cargo::NewParcel:ActualWeightKg' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Parcels:ColTotal' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Parcels:ColStatus' | abpLocalization }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of manifestParcels.data; track p.id) {
+                <tr>
+                  <td class="font-mono text-xs font-bold">{{ p.waybillNumber }}</td>
+                  <td class="text-xs">{{ categoryLabels[p.category] | abpLocalization }}</td>
+                  <td class="text-xs">{{ p.originStationNameSnapshot }} ← {{ p.destinationStationNameSnapshot }}</td>
+                  <td class="text-xs">{{ p.receiverName }} ({{ p.receiverPhone }})</td>
+                  <td class="text-xs">{{ p.pieceCount }}</td>
+                  <td class="text-xs">{{ p.actualWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}</td>
+                  <td class="text-xs font-semibold">
+                    {{ p.totalFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+                    <nz-tag [nzColor]="p.isPaid ? 'success' : 'warning'" class="ms-1 text-[10px]">
+                      {{ (p.isPaid ? 'Cargo::Paid' : 'Cargo::CollectDue') | abpLocalization }}
+                    </nz-tag>
+                  </td>
+                  <td>
+                    <nz-tag [nzColor]="parcelStatusMeta[p.status].color">
+                      {{ parcelStatusMeta[p.status].labelKey | abpLocalization }}
+                    </nz-tag>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
+      </div>
+
+      <!-- Baggages Table -->
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+        <h3 class="m-0 text-base font-bold text-slate-800">
+          {{ 'Cargo::Manifest:BaggagesSectionTitle' | abpLocalization }}
+        </h3>
+        @if (data.baggages.length === 0) {
+          <nz-empty [nzNotFoundContent]="'Cargo::Manifest:EmptyBaggages' | abpLocalization" />
+        } @else {
+          <nz-table #manifestBaggages [nzData]="data.baggages" [nzFrontPagination]="false" [nzShowPagination]="false" nzSize="small">
+            <thead>
+              <tr>
+                <th>{{ 'Cargo::Baggage:ColTag' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Baggage:ColPnr' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Baggage:ColPassenger' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Baggage:ColPiecesWeight' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Baggage:ColExcessFee' | abpLocalization }}</th>
+                <th>{{ 'Cargo::Baggage:ColStatus' | abpLocalization }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of manifestBaggages.data; track b.id) {
+                <tr>
+                  <td class="font-mono text-xs font-bold">{{ b.bagTagNumber }}</td>
+                  <td class="font-mono text-xs">{{ b.pnrSnapshot }}</td>
+                  <td class="text-xs font-semibold">{{ b.passengerNameSnapshot }}</td>
+                  <td class="text-xs">{{ b.pieceCount }} / {{ b.totalWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}</td>
+                  <td class="text-xs font-semibold">{{ b.excessFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</td>
+                  <td>
+                    <nz-tag [nzColor]="baggageStatusMeta[b.status].color">
+                      {{ baggageStatusMeta[b.status].labelKey | abpLocalization }}
+                    </nz-tag>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
+      </div>
+    } @else if (!loading()) {
+      <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <nz-empty [nzNotFoundContent]="'Cargo::Manifest:SelectTripPrompt' | abpLocalization" />
+      </div>
+    }
+  </nz-spin>
+</div>

@@ -22,6 +22,30 @@ public class FleetPermissions
         public const string Delete = Default + ".Delete";
     }
 
+    public static class VehicleTypes
+    {
+        public const string Default = GroupName + ".VehicleTypes";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+    }
+
+    public static class VehicleServices
+    {
+        public const string Default = GroupName + ".VehicleServices";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+    }
+
+    public static class VehicleGroups
+    {
+        public const string Default = GroupName + ".VehicleGroups";
+        public const string Create = Default + ".Create";
+        public const string Edit = Default + ".Edit";
+        public const string Delete = Default + ".Delete";
+    }
+
     public static string[] GetAll()
     {
         return ReflectionHelper.GetPublicConstantsRecursively(typeof(FleetPermissions));

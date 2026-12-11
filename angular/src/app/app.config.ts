@@ -14,9 +14,12 @@ import { NzConfigService } from 'ng-zorro-antd/core/config';
 import { ar_EG, en_US, NzI18nService, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import {
+  AppstoreOutline,
   ArrowLeftOutline,
   ArrowRightOutline,
+  BarcodeOutline,
   BellOutline,
+  BorderOuterOutline,
   CalendarOutline,
   CarOutline,
   CheckCircleFill,
@@ -24,6 +27,7 @@ import {
   ClockCircleOutline,
   CloseCircleFill,
   CloseCircleOutline,
+  ContainerOutline,
   CopyOutline,
   CreditCardOutline,
   DashboardOutline,
@@ -35,6 +39,7 @@ import {
   ExclamationCircleOutline,
   EyeOutline,
   FileTextOutline,
+  InboxOutline,
   InfoCircleFill,
   InfoCircleOutline,
   PlayCircleOutline,
@@ -44,16 +49,22 @@ import {
   ReloadOutline,
   SafetyCertificateOutline,
   SearchOutline,
+  SettingOutline,
   ShoppingCartOutline,
   StopOutline,
   SwapOutline,
   SyncOutline,
+  TagOutline,
+  TagsOutline,
   TeamOutline,
+  TruckOutline,
+  UnorderedListOutline,
   UserOutline,
   WalletOutline,
   WarningOutline,
 } from '@ant-design/icons-angular/icons';
 import { provideBookingsConfig } from '@trans-flow/bookings/config';
+import { provideCargoConfig } from '@trans-flow/cargo/config';
 import { provideFleetConfig } from '@trans-flow/fleet/config';
 import { provideOperationsConfig } from '@trans-flow/operations/config';
 import { providePricingConfig } from '@trans-flow/pricing/config';
@@ -79,6 +90,9 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideNzI18n(en_US),
     provideNzIcons([
+      AppstoreOutline,
+      BorderOuterOutline,
+      TagsOutline,
       PlusOutline,
       SearchOutline,
       EditOutline,
@@ -117,8 +131,16 @@ export const appConfig: ApplicationConfig = {
       ShoppingCartOutline,
       SyncOutline,
       WalletOutline,
+      BarcodeOutline,
+      ContainerOutline,
+      InboxOutline,
+      SettingOutline,
+      TagOutline,
+      TruckOutline,
+      UnorderedListOutline,
     ]),
     provideBookingsConfig(),
+    provideCargoConfig(),
     provideFleetConfig(),
     provideOperationsConfig(),
     providePricingConfig(),

@@ -56,6 +56,8 @@
     "Operations:Trip:0003": "السائق غير موجود أو غير نشط",
     "Operations:Trip:0004": "سعة المركبة المختارة أقل من عدد المقاعد المحجوزة حالياً",
     "Operations:Trip:0005": "الرحلة غير موجودة",
+    "Operations:Trip:0006": "حمولة الشحن المطلوبة ({RequestedWeightKg} كجم) تتجاوز السعة المتبقية للرحلة {TripCode} ({RemainingCargoWeightKg} كجم متاح من أصل {MaxCargoWeightKg} كجم).",
+    "Operations:Trip:0007": "وزن الشحنة يجب أن يكون أكبر من صفر.",
     "Operations:Dispatch:0001": "يمكن الإبلاغ عن المشاكل للرحلات الجارية فقط",
     "Operations:Dispatch:0002": "المشكلة غير موجودة",
     "Operations:Manifest:0001": "الراكب غير موجود في الكشف",

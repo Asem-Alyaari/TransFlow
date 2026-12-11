@@ -20,6 +20,8 @@ public static class OperationsErrorCodes
     public const string DriverNotFoundOrInactive = "Operations:Trip:0003";
     public const string VehicleCapacityInsufficientForBookings = "Operations:Trip:0004";
     public const string TripNotFound = "Operations:Trip:0005";
+    public const string TripCargoCapacityExceeded = "Operations:Trip:0006";
+    public const string InvalidCargoWeight = "Operations:Trip:0007";
 
     public const string IssueCanOnlyBeReportedForRunningTrip = "Operations:Dispatch:0001";
     public const string IssueNotFound = "Operations:Dispatch:0002";

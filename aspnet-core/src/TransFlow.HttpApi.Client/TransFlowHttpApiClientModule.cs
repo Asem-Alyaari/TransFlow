@@ -11,6 +11,7 @@ using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
 using TransFlow.Bookings;
+using TransFlow.Cargo;
 
 namespace TransFlow;
 
@@ -27,6 +28,7 @@ namespace TransFlow;
     [DependsOn(typeof(OperationsHttpApiClientModule))]
     [DependsOn(typeof(PricingHttpApiClientModule))]
     [DependsOn(typeof(BookingsHttpApiClientModule))]
+    [DependsOn(typeof(CargoHttpApiClientModule))]
     public class TransFlowHttpApiClientModule : AbpModule
 {
     public const string RemoteServiceName = "Default";

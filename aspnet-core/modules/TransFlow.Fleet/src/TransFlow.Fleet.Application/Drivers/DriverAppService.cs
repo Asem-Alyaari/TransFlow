@@ -12,7 +12,7 @@ namespace TransFlow.Fleet.Drivers;
 /// <summary>
 /// Application service for managing <see cref="Driver"/> records.
 /// </summary>
-[Authorize(FleetPermissions.Drivers.Default)]
+[Authorize]
 public class DriverAppService : FleetAppService, IDriverAppService
 {
     private readonly IDriverRepository _driverRepository;
@@ -26,12 +26,14 @@ public class DriverAppService : FleetAppService, IDriverAppService
         _driverManager = driverManager;
     }
 
+    [Authorize(FleetPermissions.Drivers.Default)]
     public async Task<DriverDto> GetAsync(Guid id)
     {
         var driver = await _driverRepository.GetAsync(id);
         return ObjectMapper.Map<Driver, DriverDto>(driver);
     }
 
+    [Authorize(FleetPermissions.Drivers.Default)]
     public async Task<PagedResultDto<DriverDto>> GetListAsync(GetDriversInput input)
     {
         var queryable = await _driverRepository.GetQueryableAsync();
@@ -109,5 +111,25 @@ public class DriverAppService : FleetAppService, IDriverAppService
     public async Task DeleteAsync(Guid id)
     {
         await _driverRepository.DeleteAsync(id);
+    }
+
+    public async Task<List<DriverLookupDto>> GetLookupAsync(string? filter = null)
+    {
+        var query = (await _driverRepository.GetQueryableAsync())
+            .Where(x => x.Status == DriverStatus.Active);
+
+        if (!string.IsNullOrWhiteSpace(filter))
+        {
+            var term = filter.Trim();
+            query = query.Where(x =>
+                x.Name.Contains(term) ||
+                x.PhoneNumber.Contains(term) ||
+                x.LicenseNumber.Contains(term));
+        }
+
+        var items = await AsyncExecuter.ToListAsync(
+            query.OrderBy(x => x.Name).Take(50));
+
+        return ObjectMapper.Map<List<Driver>, List<DriverLookupDto>>(items);
     }
 }

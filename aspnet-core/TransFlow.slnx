@@ -9,6 +9,15 @@
     <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.HttpApi.Client/TransFlow.Bookings.HttpApi.Client.csproj" />
     <Project Path="modules/TransFlow.Bookings/src/TransFlow.Bookings.HttpApi/TransFlow.Bookings.HttpApi.csproj" />
   </Folder>
+  <Folder Name="/modules/TransFlow.Cargo/">
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.Application.Contracts/TransFlow.Cargo.Application.Contracts.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.Application/TransFlow.Cargo.Application.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.Domain.Shared/TransFlow.Cargo.Domain.Shared.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.Domain/TransFlow.Cargo.Domain.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.EntityFrameworkCore/TransFlow.Cargo.EntityFrameworkCore.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.HttpApi.Client/TransFlow.Cargo.HttpApi.Client.csproj" />
+    <Project Path="modules/TransFlow.Cargo/src/TransFlow.Cargo.HttpApi/TransFlow.Cargo.HttpApi.csproj" />
+  </Folder>
   <Folder Name="/modules/TransFlow.Fleet/">
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application.Contracts/TransFlow.Fleet.Application.Contracts.csproj" />
     <Project Path="modules/TransFlow.Fleet/src/TransFlow.Fleet.Application/TransFlow.Fleet.Application.csproj" />

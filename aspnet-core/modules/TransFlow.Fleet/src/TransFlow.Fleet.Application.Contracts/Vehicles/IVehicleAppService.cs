@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using TransFlow.Fleet.Drivers;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 
@@ -18,4 +20,6 @@ public interface IVehicleAppService : IApplicationService
     Task<VehicleDto> UpdateStatusAsync(Guid id, UpdateVehicleStatusDto input);
 
     Task DeleteAsync(Guid id);
+
+    Task<List<DriverLookupDto>> SearchDriversLookupAsync(string? filter = null);
 }

@@ -1,8 +1,15 @@
+using System;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TransFlow.Bookings.Data;
+using TransFlow.Cargo.Data;
 using TransFlow.MultiTenancy;
+using TransFlow.Operations.Data;
+using TransFlow.Pricing.Data;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.BackgroundJobs;
+using Volo.Abp.Data;
 using Volo.Abp.Emailing;
 using Volo.Abp.FeatureManagement;
 using Volo.Abp.Identity;
@@ -18,6 +25,7 @@ using TransFlow.Fleet;
 using TransFlow.Operations;
 using TransFlow.Pricing;
 using TransFlow.Bookings;
+using TransFlow.Cargo;
 
 namespace TransFlow;
 
@@ -38,6 +46,7 @@ namespace TransFlow;
     [DependsOn(typeof(OperationsDomainModule))]
     [DependsOn(typeof(PricingDomainModule))]
     [DependsOn(typeof(BookingsDomainModule))]
+    [DependsOn(typeof(CargoDomainModule))]
     public class TransFlowDomainModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
@@ -68,6 +77,19 @@ namespace TransFlow;
         {
             options.IsEnabled = MultiTenancyConsts.IsEnabled;
         });
+
+        context.Services.AddOptions<AbpDataSeedOptions>()
+            .PostConfigure<IServiceProvider>((options, serviceProvider) =>
+            {
+                var configuration = serviceProvider.GetService<IConfiguration>();
+                if (!(configuration?.GetValue<bool>("DataSeeding:EnableModuleSeedData") ?? false))
+                {
+                    options.Contributors.Remove(typeof(OperationsDataSeedContributor));
+                    options.Contributors.Remove(typeof(PricingDataSeedContributor));
+                    options.Contributors.Remove(typeof(BookingsDataSeedContributor));
+                    options.Contributors.Remove(typeof(CargoDataSeedContributor));
+                }
+            });
 
 #if DEBUG
         context.Services.Replace(ServiceDescriptor.Singleton<IEmailSender, NullEmailSender>());

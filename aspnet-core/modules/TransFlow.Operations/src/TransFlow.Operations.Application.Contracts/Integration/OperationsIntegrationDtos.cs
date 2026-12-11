@@ -25,6 +25,8 @@ public class TripSegmentSeatAvailabilityDto
 {
     public Guid TripId { get; set; }
     public int TotalSeats { get; set; }
+    public string SeatLayout { get; set; } = "Standard 2+2";
+    public string? SeatLayoutJson { get; set; }
     public List<string> OccupiedSeatNumbers { get; set; } = new();
     public List<string> AvailableSeatNumbers { get; set; } = new();
 }
@@ -72,6 +74,7 @@ public class TripSegmentInfoDto
     public string? VehicleModelSnapshot { get; set; }
     public string? VehiclePlateSnapshot { get; set; }
     public string SeatLayout { get; set; } = "Standard 2+2";
+    public string? SeatLayoutJson { get; set; }
     public List<string> OccupiedSeatNumbers { get; set; } = new();
     public List<string> AvailableSeatNumbers { get; set; } = new();
 }
@@ -152,4 +155,51 @@ public class OperationsDashboardIssueDto
     public TripIssueType Type { get; set; }
     public string Description { get; set; } = string.Empty;
     public DateTime CreationTime { get; set; }
+}
+
+public class AvailableTripForCargoDto
+{
+    public Guid TripId { get; set; }
+    public string TripCode { get; set; } = string.Empty;
+    public Guid RouteId { get; set; }
+    public string RouteName { get; set; } = string.Empty;
+    public DateOnly TripDate { get; set; }
+    public TimeOnly DepartureTime { get; set; }
+    public TimeOnly? ArrivalTime { get; set; }
+    public FareClass FareClass { get; set; }
+    public TripStatus Status { get; set; }
+    public string? VehiclePlateSnapshot { get; set; }
+    public string? DriverNameSnapshot { get; set; }
+    public decimal MaxCargoWeightKg { get; set; }
+    public decimal BookedCargoWeightKg { get; set; }
+    public decimal RemainingCargoWeightKg { get; set; }
+}
+
+public class TripCargoCapacityDto
+{
+    public Guid TripId { get; set; }
+    public string TripCode { get; set; } = string.Empty;
+    public Guid RouteId { get; set; }
+    public string RouteName { get; set; } = string.Empty;
+    public DateOnly TripDate { get; set; }
+    public TimeOnly DepartureTime { get; set; }
+    public FareClass FareClass { get; set; }
+    public TripStatus Status { get; set; }
+    public string? VehiclePlateSnapshot { get; set; }
+    public string? DriverNameSnapshot { get; set; }
+    public decimal MaxCargoWeightKg { get; set; }
+    public decimal BookedCargoWeightKg { get; set; }
+    public decimal RemainingCargoWeightKg { get; set; }
+}
+
+public class OperationsTripLookupDto
+{
+    public Guid Id { get; set; }
+    public string TripCode { get; set; } = string.Empty;
+    public string RouteName { get; set; } = string.Empty;
+    public DateOnly TripDate { get; set; }
+    public TimeOnly DepartureTime { get; set; }
+    public TripStatus Status { get; set; }
+    public decimal MaxCargoWeightKg { get; set; }
+    public decimal BookedCargoWeightKg { get; set; }
 }

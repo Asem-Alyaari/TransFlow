@@ -1,0 +1,451 @@
+<div class="space-y-4">
+  <!-- Header -->
+  <div
+    class="no-print flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 flex items-center gap-2 text-xl font-bold text-slate-800">
+        <nz-icon nzType="inbox" class="text-blue-600" />
+        <span>{{ 'Cargo::NewParcel:Title' | abpLocalization }}</span>
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ 'Cargo::NewParcel:Subtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <a
+      *abpPermission="'Cargo.Parcels'"
+      routerLink="/operator/cargo/parcels"
+      nz-button
+      nzType="default"
+      class="inline-flex items-center gap-1.5"
+    >
+      <nz-icon nzType="unordered-list" />
+      <span>{{ 'Cargo::NewParcel:GoToList' | abpLocalization }}</span>
+    </a>
+  </div>
+
+  @if (createdParcel(); as parcel) {
+    <!-- Printable Waybill & Barcode Sticker Card -->
+    <div class="print-waybill-sheet mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-dashed border-slate-300 pb-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            {{ 'Cargo::NewParcel:WaybillTitle' | abpLocalization }}
+          </div>
+          <div class="mt-1 font-mono text-2xl font-extrabold text-slate-900">
+            {{ parcel.waybillNumber }}
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5">
+          <div class="barcode-stripes h-10 w-44 rounded border border-slate-300"></div>
+          <div class="flex items-center gap-2">
+            <nz-tag [nzColor]="parcel.isPaid ? 'success' : 'warning'" class="m-0 font-semibold">
+              {{ (parcel.isPaid ? 'Cargo::Paid' : 'Cargo::CollectDue') | abpLocalization }}
+            </nz-tag>
+            <nz-tag [nzColor]="statusMeta[parcel.status].color" class="m-0">
+              {{ statusMeta[parcel.status].labelKey | abpLocalization }}
+            </nz-tag>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-3">
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:OriginStation' | abpLocalization }}</div>
+          <div class="mt-0.5 font-bold text-slate-800">{{ parcel.originStationNameSnapshot }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:DestinationStation' | abpLocalization }}</div>
+          <div class="mt-0.5 font-bold text-slate-800">{{ parcel.destinationStationNameSnapshot }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:DeliveryOtp' | abpLocalization }}</div>
+          <div class="mt-0.5 font-mono text-lg font-extrabold text-blue-700">{{ parcel.deliveryOtp }}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 p-4">
+          <div class="mb-2 text-xs font-bold text-slate-500">
+            {{ 'Cargo::NewParcel:SenderSection' | abpLocalization }}
+          </div>
+          <div class="font-bold text-slate-800">{{ parcel.senderName }}</div>
+          <div class="mt-1 font-mono text-xs text-slate-600">{{ parcel.senderPhone }}</div>
+          <div class="mt-0.5 font-mono text-xs text-slate-500">{{ parcel.senderIdNumber }}</div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 p-4">
+          <div class="mb-2 text-xs font-bold text-slate-500">
+            {{ 'Cargo::NewParcel:ReceiverSection' | abpLocalization }}
+          </div>
+          <div class="font-bold text-slate-800">{{ parcel.receiverName }}</div>
+          <div class="mt-1 font-mono text-xs text-slate-600">{{ parcel.receiverPhone }}</div>
+          @if (parcel.receiverIdNumber) {
+            <div class="mt-0.5 font-mono text-xs text-slate-500">{{ parcel.receiverIdNumber }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-4">
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:Category' | abpLocalization }}</div>
+          <div class="font-semibold text-slate-800">{{ categoryLabels[parcel.category] | abpLocalization }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:PieceCount' | abpLocalization }}</div>
+          <div class="font-semibold text-slate-800">{{ parcel.pieceCount }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:ChargeableWeight' | abpLocalization }}</div>
+          <div class="font-semibold text-slate-800">
+            {{ parcel.chargeableWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}
+          </div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">{{ 'Cargo::NewParcel:TotalFee' | abpLocalization }}</div>
+          <div class="text-base font-extrabold text-emerald-700">
+            {{ parcel.totalFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-lg bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+        <strong>{{ 'Cargo::NewParcel:ContentDescription' | abpLocalization }}:</strong>
+        {{ parcel.contentDescription }}
+      </div>
+
+      <div class="no-print flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-4">
+        <button nz-button nzType="default" type="button" (click)="startNew()">
+          <nz-icon nzType="plus" />
+          <span>{{ 'Cargo::NewParcel:CreateAnother' | abpLocalization }}</span>
+        </button>
+        <button nz-button nzType="primary" type="button" (click)="printWaybill()">
+          <nz-icon nzType="printer" />
+          <span>{{ 'Cargo::NewParcel:PrintWaybill' | abpLocalization }}</span>
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- Form Column -->
+      <div class="space-y-4 lg:col-span-8">
+        <!-- Sender & Receiver -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+              <nz-icon nzType="user" class="text-blue-600" />
+              <span>{{ 'Cargo::NewParcel:SenderSection' | abpLocalization }}</span>
+            </h3>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:SenderName' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <input nz-input [ngModel]="senderName()" (ngModelChange)="senderName.set($event)" maxlength="128" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:SenderPhone' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <input nz-input [ngModel]="senderPhone()" (ngModelChange)="senderPhone.set($event)" maxlength="32" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:SenderId' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <input nz-input [ngModel]="senderIdNumber()" (ngModelChange)="senderIdNumber.set($event)" maxlength="64" />
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+              <nz-icon nzType="team" class="text-emerald-600" />
+              <span>{{ 'Cargo::NewParcel:ReceiverSection' | abpLocalization }}</span>
+            </h3>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:ReceiverName' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <input nz-input [ngModel]="receiverName()" (ngModelChange)="receiverName.set($event)" maxlength="128" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:ReceiverPhone' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <input nz-input [ngModel]="receiverPhone()" (ngModelChange)="receiverPhone.set($event)" maxlength="32" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:ReceiverIdOptional' | abpLocalization }}
+              </label>
+              <input nz-input [ngModel]="receiverIdNumber()" (ngModelChange)="receiverIdNumber.set($event)" maxlength="64" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Route & Specs -->
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+            <nz-icon nzType="container" class="text-indigo-600" />
+            <span>{{ 'Cargo::NewParcel:RouteAndSpecsSection' | abpLocalization }}</span>
+          </h3>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:OriginStation' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <nz-select
+                class="w-full"
+                nzShowSearch
+                [nzLoading]="loadingStations()"
+                [nzPlaceHolder]="'Cargo::NewParcel:SelectStation' | abpLocalization"
+                [ngModel]="originStationId()"
+                (ngModelChange)="originStationId.set($event)"
+              >
+                @for (s of stations(); track s.id) {
+                  <nz-option [nzValue]="s.id" [nzLabel]="s.name + ' (' + s.city + ')'" />
+                }
+              </nz-select>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:DestinationStation' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <nz-select
+                class="w-full"
+                nzShowSearch
+                [nzLoading]="loadingStations()"
+                [nzPlaceHolder]="'Cargo::NewParcel:SelectStation' | abpLocalization"
+                [ngModel]="destinationStationId()"
+                (ngModelChange)="destinationStationId.set($event)"
+              >
+                @for (s of stations(); track s.id) {
+                  <nz-option [nzValue]="s.id" [nzLabel]="s.name + ' (' + s.city + ')'" />
+                }
+              </nz-select>
+            </div>
+          </div>
+
+          @if (sameStationSelected()) {
+            <nz-alert
+              nzType="error"
+              nzShowIcon
+              [nzMessage]="'Cargo::NewParcel:SameStationError' | abpLocalization"
+            />
+          }
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:Category' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <nz-select
+                class="w-full"
+                [ngModel]="category()"
+                (ngModelChange)="category.set($event); onPricingFieldChanged()"
+              >
+                @for (opt of categoryOptions; track opt.value) {
+                  <nz-option [nzValue]="opt.value" [nzLabel]="opt.labelKey | abpLocalization" />
+                }
+              </nz-select>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:PieceCount' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="pieceCount()"
+                (ngModelChange)="pieceCount.set($event || 1)"
+                [nzMin]="1"
+                [nzStep]="1"
+              />
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:ActualWeightKg' | abpLocalization }} <span class="text-rose-500">*</span>
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="actualWeightKg()"
+                (ngModelChange)="actualWeightKg.set($event || 0); onPricingFieldChanged()"
+                [nzMin]="0.01"
+                [nzStep]="0.5"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">
+                {{ 'Cargo::NewParcel:LengthCm' | abpLocalization }}
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="lengthCm()"
+                (ngModelChange)="lengthCm.set($event); onPricingFieldChanged()"
+                [nzMin]="0"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">
+                {{ 'Cargo::NewParcel:WidthCm' | abpLocalization }}
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="widthCm()"
+                (ngModelChange)="widthCm.set($event); onPricingFieldChanged()"
+                [nzMin]="0"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">
+                {{ 'Cargo::NewParcel:HeightCm' | abpLocalization }}
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="heightCm()"
+                (ngModelChange)="heightCm.set($event); onPricingFieldChanged()"
+                [nzMin]="0"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">
+                {{ 'Cargo::NewParcel:DeclaredValue' | abpLocalization }}
+              </label>
+              <nz-input-number
+                class="w-full"
+                [ngModel]="declaredValue()"
+                (ngModelChange)="declaredValue.set($event || 0); onPricingFieldChanged()"
+                [nzMin]="0"
+                [nzStep]="100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-600">
+              {{ 'Cargo::NewParcel:ContentDescription' | abpLocalization }} <span class="text-rose-500">*</span>
+            </label>
+            <textarea
+              nz-input
+              rows="2"
+              maxlength="500"
+              [placeholder]="'Cargo::NewParcel:ContentPlaceholder' | abpLocalization"
+              [ngModel]="contentDescription()"
+              (ngModelChange)="contentDescription.set($event)"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+          <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+            <nz-icon nzType="wallet" class="text-amber-600" />
+            <span>{{ 'Cargo::NewParcel:PaymentSection' | abpLocalization }}</span>
+          </h3>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">
+                {{ 'Cargo::NewParcel:PaymentTerm' | abpLocalization }}
+              </label>
+              <nz-radio-group [ngModel]="paymentTerm()" (ngModelChange)="paymentTerm.set($event)">
+                <label nz-radio-button [nzValue]="paymentTermEnum.Prepaid">
+                  {{ paymentTermLabels[paymentTermEnum.Prepaid] | abpLocalization }}
+                </label>
+                <label nz-radio-button [nzValue]="paymentTermEnum.CollectAtDestination">
+                  {{ paymentTermLabels[paymentTermEnum.CollectAtDestination] | abpLocalization }}
+                </label>
+              </nz-radio-group>
+            </div>
+
+            @if (paymentTerm() === paymentTermEnum.Prepaid) {
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-slate-600">
+                  {{ 'Cargo::NewParcel:PaymentMethod' | abpLocalization }}
+                </label>
+                <nz-radio-group [ngModel]="paymentMethod()" (ngModelChange)="paymentMethod.set($event)">
+                  @for (opt of paymentMethodOptions; track opt.value) {
+                    <label nz-radio-button [nzValue]="opt.value">
+                      {{ opt.labelKey | abpLocalization }}
+                    </label>
+                  }
+                </nz-radio-group>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Price Summary Panel -->
+      <div class="lg:col-span-4">
+        <div class="sticky top-4 rounded-xl border border-blue-200 bg-white p-5 shadow-sm space-y-4">
+          <h3 class="m-0 flex items-center gap-2 text-base font-bold text-slate-800">
+            <nz-icon nzType="dollar" class="text-blue-600" />
+            <span>{{ 'Cargo::NewParcel:SummaryTitle' | abpLocalization }}</span>
+          </h3>
+
+          <nz-spin [nzSpinning]="estimating()">
+            @if (priceEstimate(); as est) {
+              <div class="space-y-2.5 text-sm">
+                <div class="flex items-center justify-between text-slate-600">
+                  <span>{{ 'Cargo::NewParcel:ActualWeightKg' | abpLocalization }}</span>
+                  <span class="font-semibold">{{ est.actualWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-600">
+                  <span>{{ 'Cargo::NewParcel:VolumetricWeight' | abpLocalization }}</span>
+                  <span class="font-semibold">{{ est.volumetricWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 font-semibold text-slate-800">
+                  <span>{{ 'Cargo::NewParcel:ChargeableWeight' | abpLocalization }}</span>
+                  <span>{{ est.chargeableWeightKg | number : '1.2-2' }} {{ 'Cargo::KgUnit' | abpLocalization }}</span>
+                </div>
+
+                <div class="border-t border-slate-100 pt-2.5 space-y-2">
+                  <div class="flex items-center justify-between text-slate-600">
+                    <span>{{ 'Cargo::NewParcel:ShippingFee' | abpLocalization }}</span>
+                    <span>{{ est.shippingFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-slate-600">
+                    <span>{{ 'Cargo::NewParcel:FragileFee' | abpLocalization }}</span>
+                    <span>{{ est.fragileFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-slate-600">
+                    <span>{{ 'Cargo::NewParcel:InsuranceFee' | abpLocalization }}</span>
+                    <span>{{ est.insuranceFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between rounded-xl bg-blue-50 px-4 py-3 text-base font-extrabold text-blue-800">
+                  <span>{{ 'Cargo::NewParcel:TotalFee' | abpLocalization }}</span>
+                  <span>{{ est.totalFee | number : '1.2-2' }} {{ 'Cargo::Currency' | abpLocalization }}</span>
+                </div>
+              </div>
+            }
+          </nz-spin>
+
+          <button
+            *abpPermission="'Cargo.Parcels.Create'"
+            nz-button
+            nzType="primary"
+            nzSize="large"
+            nzBlock
+            type="button"
+            [nzLoading]="submitting()"
+            [disabled]="sameStationSelected()"
+            (click)="submit()"
+          >
+            <nz-icon nzType="barcode" />
+            <span>{{ 'Cargo::NewParcel:SubmitBtn' | abpLocalization }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

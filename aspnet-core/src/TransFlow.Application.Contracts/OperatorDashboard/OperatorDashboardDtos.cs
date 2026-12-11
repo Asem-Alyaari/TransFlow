@@ -20,6 +20,8 @@ public class DashboardKpisDto
     public int TotalTrips { get; set; }
     public decimal OccupancyRate { get; set; }
     public decimal TodayRevenue { get; set; }
+    public decimal TicketRevenue { get; set; }
+    public decimal CargoRevenue { get; set; }
     public int AlertsCount { get; set; }
 }
 
