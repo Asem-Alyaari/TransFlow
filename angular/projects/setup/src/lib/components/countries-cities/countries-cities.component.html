@@ -1,0 +1,317 @@
+<div class="space-y-4">
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ '::Setup:CountriesAndCitiesTitle' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ '::Setup:CountriesAndCitiesSubtitle' | abpLocalization }}
+      </p>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <nz-tabs>
+      <nz-tab [nzTitle]="'::Setup:TabCountries' | abpLocalization">
+        <div class="pt-2">
+          <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+              <nz-input-group [nzPrefix]="countrySearchIcon" class="w-full sm:max-w-xs">
+                <input
+                  nz-input
+                  type="text"
+                  [value]="countriesFilter()"
+                  [placeholder]="'::Setup:BtnSearch' | abpLocalization"
+                  (input)="onCountriesSearchChange($any($event.target).value)"
+                />
+              </nz-input-group>
+              <ng-template #countrySearchIcon>
+                <nz-icon nzType="search" class="text-slate-400" />
+              </ng-template>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                nz-button
+                type="button"
+                class="inline-flex items-center gap-1.5"
+                (click)="loadCountriesCatalog()"
+              >
+                <nz-icon nzType="reload" />
+                <span>{{ '::Setup:LoadStandardCatalog' | abpLocalization }}</span>
+              </button>
+
+              <button
+                *abpPermission="'TransFlow.CountriesAndCities.Manage'"
+                nz-button
+                nzType="primary"
+                type="button"
+                class="inline-flex items-center gap-1.5"
+                (click)="openCreateCountryModal()"
+              >
+                <nz-icon nzType="plus" />
+                <span>{{ '::Setup:AddCustomCountry' | abpLocalization }}</span>
+              </button>
+            </div>
+          </div>
+
+          <nz-table
+            #countriesTable
+            nzShowSizeChanger
+            [nzPageSizeOptions]="[10, 50, 100]"
+            [nzData]="countries()"
+            [nzFrontPagination]="false"
+            [nzLoading]="countriesLoading()"
+            [nzTotal]="countriesTotalCount()"
+            [nzPageIndex]="countriesPageIndex()"
+            [nzPageSize]="countriesPageSize()"
+            (nzQueryParams)="onCountriesQueryParamsChange($event)"
+          >
+            <thead>
+              <tr>
+                <th nzColumnKey="name" [nzSortFn]="true">{{ '::Setup:ColName' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColForeignName' | abpLocalization }}</th>
+                <th nzColumnKey="standardCode" [nzSortFn]="true">
+                  {{ '::Setup:ColStandardCode' | abpLocalization }}
+                </th>
+                <th nzColumnKey="code" [nzSortFn]="true">{{ '::Setup:ColCode' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColPhoneCode' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColCurrency' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColIsActive' | abpLocalization }}</th>
+                <th class="w-32 text-center">{{ '::Setup:Actions' | abpLocalization }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (country of countriesTable.data; track country.id) {
+                <tr class="transition-colors hover:bg-slate-50/80">
+                  <td class="font-semibold text-slate-800">{{ country.name }}</td>
+                  <td class="text-slate-600">{{ country.foreignName || '--' }}</td>
+                  <td class="font-mono text-xs font-semibold text-slate-600">
+                    {{ country.standardCode }}
+                  </td>
+                  <td>
+                    <span
+                      class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold text-slate-800"
+                    >
+                      {{ country.code }}
+                    </span>
+                  </td>
+                  <td class="font-mono text-xs text-slate-600">{{ country.phoneCode }}</td>
+                  <td class="text-slate-600">{{ country.currencyName || '--' }}</td>
+                  <td>
+                    <nz-tag [nzColor]="country.isActive ? 'success' : 'error'">
+                      {{
+                        (country.isActive ? '::Setup:FilterActive' : '::Setup:FilterInactive')
+                          | abpLocalization
+                      }}
+                    </nz-tag>
+                  </td>
+                  <td class="text-center">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        *abpPermission="'TransFlow.CountriesAndCities.Manage'"
+                        nz-button
+                        nzType="text"
+                        nzSize="small"
+                        type="button"
+                        nz-tooltip
+                        [nzTooltipTitle]="'::Setup:BtnEdit' | abpLocalization"
+                        (click)="openEditCountryModal(country)"
+                      >
+                        <nz-icon nzType="edit" />
+                      </button>
+
+                      <button
+                        *abpPermission="'TransFlow.CountriesAndCities.Delete'"
+                        nz-button
+                        nzType="text"
+                        nzDanger
+                        nzSize="small"
+                        type="button"
+                        nz-popconfirm
+                        [nzPopconfirmTitle]="'::Setup:DeleteConfirm' | abpLocalization: country.name"
+                        [nzOkText]="'::Setup:BtnDelete' | abpLocalization"
+                        [nzCancelText]="'::Setup:BtnCancel' | abpLocalization"
+                        nz-tooltip
+                        [nzTooltipTitle]="'::Setup:BtnDelete' | abpLocalization"
+                        (nzOnConfirm)="deleteCountry(country)"
+                      >
+                        <nz-icon nzType="delete" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </div>
+      </nz-tab>
+
+      <nz-tab [nzTitle]="'::Setup:TabCities' | abpLocalization">
+        <div class="pt-2">
+          <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+              <nz-input-group [nzPrefix]="citySearchIcon" class="w-full sm:max-w-xs">
+                <input
+                  nz-input
+                  type="text"
+                  [value]="citiesFilter()"
+                  [placeholder]="'::Setup:BtnSearch' | abpLocalization"
+                  (input)="onCitiesSearchChange($any($event.target).value)"
+                />
+              </nz-input-group>
+              <ng-template #citySearchIcon>
+                <nz-icon nzType="search" class="text-slate-400" />
+              </ng-template>
+
+              <nz-select
+                class="w-full sm:w-56"
+                nzAllowClear
+                [nzPlaceHolder]="'::Setup:SelectCountry' | abpLocalization"
+                [ngModel]="selectedCountryId()"
+                (ngModelChange)="onCountryFilterChange($event)"
+              >
+                @for (country of countries(); track country.id) {
+                  <nz-option [nzValue]="country.id" [nzLabel]="country.name" />
+                }
+              </nz-select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                nz-button
+                type="button"
+                class="inline-flex items-center gap-1.5"
+                (click)="loadCitiesCatalog()"
+              >
+                <nz-icon nzType="reload" />
+                <span>{{ '::Setup:LoadStandardCatalog' | abpLocalization }}</span>
+              </button>
+
+              <button
+                *abpPermission="'TransFlow.CountriesAndCities.Manage'"
+                nz-button
+                nzType="primary"
+                type="button"
+                class="inline-flex items-center gap-1.5"
+                (click)="openCreateCityModal()"
+              >
+                <nz-icon nzType="plus" />
+                <span>{{ '::Setup:AddCity' | abpLocalization }}</span>
+              </button>
+            </div>
+          </div>
+
+          <nz-table
+            #citiesTable
+            nzShowSizeChanger
+            [nzPageSizeOptions]="[10, 50, 100]"
+            [nzData]="cities()"
+            [nzFrontPagination]="false"
+            [nzLoading]="citiesLoading()"
+            [nzTotal]="citiesTotalCount()"
+            [nzPageIndex]="citiesPageIndex()"
+            [nzPageSize]="citiesPageSize()"
+            (nzQueryParams)="onCitiesQueryParamsChange($event)"
+          >
+            <thead>
+              <tr>
+                <th nzColumnKey="name" [nzSortFn]="true">{{ '::Setup:ColName' | abpLocalization }}</th>
+                <th>{{ '::Setup:SelectCountry' | abpLocalization }}</th>
+                <th nzColumnKey="code" [nzSortFn]="true">{{ '::Setup:ColCode' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColPhoneAreaCode' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColLocation' | abpLocalization }}</th>
+                <th>{{ '::Setup:ColIsActive' | abpLocalization }}</th>
+                <th class="w-32 text-center">{{ '::Setup:Actions' | abpLocalization }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (city of citiesTable.data; track city.id) {
+                <tr class="transition-colors hover:bg-slate-50/80">
+                  <td class="font-semibold text-slate-800">{{ city.name }}</td>
+                  <td class="text-slate-600">{{ city.countryName }}</td>
+                  <td>
+                    <span
+                      class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold text-slate-800"
+                    >
+                      {{ city.code }}
+                    </span>
+                  </td>
+                  <td class="font-mono text-xs text-slate-600">{{ city.phoneAreaCode || '--' }}</td>
+                  <td class="text-xs text-slate-500">
+                    @if (city.latitude != null && city.longitude != null) {
+                      <span class="font-mono">
+                        {{ city.latitude | number: '1.4-4' }}, {{ city.longitude | number: '1.4-4' }}
+                      </span>
+                    } @else {
+                      --
+                    }
+                  </td>
+                  <td>
+                    <nz-tag [nzColor]="city.isActive ? 'success' : 'error'">
+                      {{
+                        (city.isActive ? '::Setup:FilterActive' : '::Setup:FilterInactive')
+                          | abpLocalization
+                      }}
+                    </nz-tag>
+                  </td>
+                  <td class="text-center">
+                    <div class="inline-flex items-center gap-1">
+                      <button
+                        *abpPermission="'TransFlow.CountriesAndCities.Manage'"
+                        nz-button
+                        nzType="text"
+                        nzSize="small"
+                        type="button"
+                        nz-tooltip
+                        [nzTooltipTitle]="'::Setup:BtnEdit' | abpLocalization"
+                        (click)="openEditCityModal(city)"
+                      >
+                        <nz-icon nzType="edit" />
+                      </button>
+
+                      <button
+                        *abpPermission="'TransFlow.CountriesAndCities.Delete'"
+                        nz-button
+                        nzType="text"
+                        nzDanger
+                        nzSize="small"
+                        type="button"
+                        nz-popconfirm
+                        [nzPopconfirmTitle]="'::Setup:DeleteConfirm' | abpLocalization: city.name"
+                        [nzOkText]="'::Setup:BtnDelete' | abpLocalization"
+                        [nzCancelText]="'::Setup:BtnCancel' | abpLocalization"
+                        nz-tooltip
+                        [nzTooltipTitle]="'::Setup:BtnDelete' | abpLocalization"
+                        (nzOnConfirm)="deleteCity(city)"
+                      >
+                        <nz-icon nzType="delete" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        </div>
+      </nz-tab>
+    </nz-tabs>
+  </div>
+</div>
+
+<lib-country-form-modal
+  [visible]="isCountryModalOpen()"
+  [editingItem]="editingCountry()"
+  (visibleChange)="isCountryModalOpen.set($event)"
+  (saved)="onCountryModalSaved()"
+/>
+
+<lib-city-form-modal
+  [visible]="isCityModalOpen()"
+  [editingItem]="editingCity()"
+  [countries]="countries()"
+  (visibleChange)="isCityModalOpen.set($event)"
+  (saved)="onCityModalSaved()"
+/>

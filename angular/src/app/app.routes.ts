@@ -27,6 +27,10 @@ export const appRoutes: Routes = [
       import('@abp/ng.setting-management').then(m => m.createRoutes()),
   },
   {
+    path: 'setup',
+    loadChildren: () => import('@trans-flow/setup').then(m => m.setupRoutes),
+  },
+  {
     path: 'fleet',
     loadChildren: () => import('@trans-flow/fleet').then(m => m.fleetRoutes),
   },

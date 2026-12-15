@@ -1,0 +1,93 @@
+<nz-modal
+  nzDraggable
+  [nzWidth]="760"
+  [nzVisible]="visible()"
+  (nzVisibleChange)="visibleChange.emit($event)"
+  [nzTitle]="(editingItem() ? '::Setup:EditCity' : '::Setup:AddCity') | abpLocalization"
+  [nzOkLoading]="isSaving()"
+  [nzOkText]="'::Setup:BtnSave' | abpLocalization"
+  [nzCancelText]="'::Setup:BtnCancel' | abpLocalization"
+  (nzOnCancel)="close()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-4 pt-1">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label nzRequired>{{ '::Setup:SelectCountry' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="countryId" [nzDisabled]="!!editingItem()">
+              @for (country of countries(); track country.id) {
+                <nz-option [nzValue]="country.id" [nzLabel]="country.name" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label nzRequired>{{ '::Setup:ColName' | abpLocalization }}</nz-form-label>
+          <nz-form-control [nzErrorTip]="'::Setup:NameRequired' | abpLocalization">
+            <input nz-input formControlName="name" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColForeignName' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="foreignName" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColStandardCode' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="standardCode" maxlength="8" class="uppercase" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <nz-form-item class="mb-0">
+          <nz-form-label nzRequired>{{ '::Setup:ColCode' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="code" maxlength="32" class="uppercase" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColPhoneAreaCode' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="phoneAreaCode" maxlength="8" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColIsActive' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <div class="flex h-8 items-center">
+              <nz-switch formControlName="isActive" />
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColLatitude' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <nz-input-number class="w-full" formControlName="latitude" [nzMin]="-90" [nzMax]="90" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColLongitude' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <nz-input-number class="w-full" formControlName="longitude" [nzMin]="-180" [nzMax]="180" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </form>
+  </ng-container>
+</nz-modal>

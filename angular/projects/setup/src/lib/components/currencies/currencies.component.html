@@ -1,0 +1,163 @@
+<div class="space-y-4">
+  <div
+    class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div>
+      <h2 class="m-0 text-xl font-bold text-slate-800">
+        {{ '::Setup:CurrenciesTitle' | abpLocalization }}
+      </h2>
+      <p class="mt-1 mb-0 text-sm text-slate-500">
+        {{ '::Setup:CurrenciesSubtitle' | abpLocalization }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        *abpPermission="'TransFlow.Currencies.Manage'"
+        nz-button
+        type="button"
+        class="inline-flex items-center gap-1.5"
+        (click)="loadStandardCatalog()"
+      >
+        <nz-icon nzType="reload" />
+        <span>{{ '::Setup:LoadStandardCatalog' | abpLocalization }}</span>
+      </button>
+
+      <button
+        *abpPermission="'TransFlow.Currencies.Manage'"
+        nz-button
+        nzType="primary"
+        type="button"
+        class="inline-flex items-center gap-1.5"
+        (click)="openCreateModal()"
+      >
+        <nz-icon nzType="plus" />
+        <span>{{ '::Setup:AddCustomCurrency' | abpLocalization }}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+        <nz-input-group [nzPrefix]="searchIcon" class="w-full sm:max-w-xs">
+          <input
+            nz-input
+            type="text"
+            [value]="filter()"
+            [placeholder]="'::Setup:BtnSearch' | abpLocalization"
+            (input)="onSearchChange($any($event.target).value)"
+          />
+        </nz-input-group>
+        <ng-template #searchIcon>
+          <nz-icon nzType="search" class="text-slate-400" />
+        </ng-template>
+      </div>
+
+      <span class="text-xs font-medium text-slate-500">
+        {{ '::Setup:FilterAll' | abpLocalization }}: {{ totalCount() }}
+      </span>
+    </div>
+
+    <nz-table
+      #currenciesTable
+      nzShowSizeChanger
+      [nzPageSizeOptions]="[10, 50, 100]"
+      [nzData]="currencies()"
+      [nzFrontPagination]="false"
+      [nzLoading]="loading()"
+      [nzTotal]="totalCount()"
+      [nzPageIndex]="pageIndex()"
+      [nzPageSize]="pageSize()"
+      (nzQueryParams)="onQueryParamsChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzColumnKey="code" [nzSortFn]="true">{{ '::Setup:ColCode' | abpLocalization }}</th>
+          <th nzColumnKey="standardCode" [nzSortFn]="true">
+            {{ '::Setup:ColStandardCode' | abpLocalization }}
+          </th>
+          <th nzColumnKey="name" [nzSortFn]="true">{{ '::Setup:ColName' | abpLocalization }}</th>
+          <th>{{ '::Setup:ColForeignName' | abpLocalization }}</th>
+          <th>{{ '::Setup:ColExchangeRate' | abpLocalization }}</th>
+          <th>{{ '::Setup:ColMinExchangeRate' | abpLocalization }}</th>
+          <th>{{ '::Setup:ColMaxExchangeRate' | abpLocalization }}</th>
+          <th>{{ '::Setup:ColIsActive' | abpLocalization }}</th>
+          <th class="w-32 text-center">{{ '::Setup:Actions' | abpLocalization }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (currency of currenciesTable.data; track currency.id) {
+          <tr class="transition-colors hover:bg-slate-50/80">
+            <td>
+              <span
+                class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-bold text-slate-800"
+              >
+                {{ currency.code }}
+              </span>
+            </td>
+            <td class="font-mono text-xs font-semibold text-slate-600">
+              {{ currency.standardCode }}
+            </td>
+            <td class="font-semibold text-slate-800">{{ currency.name }}</td>
+            <td class="text-slate-600">{{ currency.foreignName || '--' }}</td>
+            <td class="font-semibold text-emerald-700">
+              {{ currency.exchangeRate | number: '1.2-4' }}
+            </td>
+            <td class="text-slate-600">{{ currency.minExchangeRate | number: '1.2-4' }}</td>
+            <td class="text-slate-600">{{ currency.maxExchangeRate | number: '1.2-4' }}</td>
+            <td>
+              <nz-tag [nzColor]="currency.isActive ? 'success' : 'error'">
+                {{
+                  (currency.isActive ? '::Setup:FilterActive' : '::Setup:FilterInactive')
+                    | abpLocalization
+                }}
+              </nz-tag>
+            </td>
+            <td class="text-center">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  *abpPermission="'TransFlow.Currencies.Manage'"
+                  nz-button
+                  nzType="text"
+                  nzSize="small"
+                  type="button"
+                  nz-tooltip
+                  [nzTooltipTitle]="'::Setup:BtnEdit' | abpLocalization"
+                  (click)="openEditModal(currency)"
+                >
+                  <nz-icon nzType="edit" />
+                </button>
+
+                <button
+                  *abpPermission="'TransFlow.Currencies.Delete'"
+                  nz-button
+                  nzType="text"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'::Setup:DeleteConfirm' | abpLocalization: currency.name"
+                  [nzOkText]="'::Setup:BtnDelete' | abpLocalization"
+                  [nzCancelText]="'::Setup:BtnCancel' | abpLocalization"
+                  nz-tooltip
+                  [nzTooltipTitle]="'::Setup:BtnDelete' | abpLocalization"
+                  (nzOnConfirm)="delete(currency)"
+                >
+                  <nz-icon nzType="delete" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </div>
+</div>
+
+<lib-currency-form-modal
+  [visible]="isModalOpen()"
+  [editingItem]="editingItem()"
+  (visibleChange)="isModalOpen.set($event)"
+  (saved)="onModalSaved()"
+/>

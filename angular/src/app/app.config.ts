@@ -68,6 +68,7 @@ import { provideCargoConfig } from '@trans-flow/cargo/config';
 import { provideFleetConfig } from '@trans-flow/fleet/config';
 import { provideOperationsConfig } from '@trans-flow/operations/config';
 import { providePricingConfig } from '@trans-flow/pricing/config';
+import { provideSetupConfig } from '@trans-flow/setup/config';
 
 import { appRoutes } from './app.routes';
 import { APP_ROUTE_PROVIDER } from './route.provider';
@@ -144,6 +145,7 @@ export const appConfig: ApplicationConfig = {
     provideFleetConfig(),
     provideOperationsConfig(),
     providePricingConfig(),
+    provideSetupConfig(),
     APP_ROUTE_PROVIDER,
     provideAbpCore(
       withOptions({

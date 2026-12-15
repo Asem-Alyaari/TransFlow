@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using Riok.Mapperly.Abstractions;
+using TransFlow.Setup.Currencies;
+using TransFlow.Setup.PricingTiers;
 using Volo.Abp.Mapperly;
 
 namespace TransFlow;
@@ -6,7 +9,11 @@ namespace TransFlow;
 [Mapper]
 public partial class TransFlowApplicationMappers
 {
-    /* You can configure your Mapperly mapping configuration here.
-     * Alternatively, you can split your mapping configurations
-     * into multiple mapper classes for a better organization. */
+    public partial PricingTierDto MapToDto(PricingTier source);
+
+    public partial List<PricingTierDto> MapToDtoList(List<PricingTier> source);
+
+    public partial CurrencyDto MapToDto(Currency source);
+
+    public partial List<CurrencyDto> MapToDtoList(List<Currency> source);
 }

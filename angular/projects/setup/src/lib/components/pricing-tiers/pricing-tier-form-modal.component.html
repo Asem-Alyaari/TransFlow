@@ -1,0 +1,52 @@
+<nz-modal
+  nzDraggable
+  [nzWidth]="560"
+  [nzVisible]="visible()"
+  (nzVisibleChange)="visibleChange.emit($event)"
+  [nzTitle]="
+    (editingItem() ? '::Setup:EditPricingTier' : '::Setup:NewPricingTier') | abpLocalization
+  "
+  [nzOkLoading]="isSaving()"
+  [nzOkText]="'::Setup:BtnSave' | abpLocalization"
+  [nzCancelText]="'::Setup:BtnCancel' | abpLocalization"
+  (nzOnCancel)="close()"
+  (nzOnOk)="save()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" class="space-y-4 pt-1">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <nz-form-item class="mb-0">
+          <nz-form-label nzRequired>{{ '::Setup:ColName' | abpLocalization }}</nz-form-label>
+          <nz-form-control [nzErrorTip]="'::Setup:NameRequired' | abpLocalization">
+            <input nz-input formControlName="name" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="mb-0">
+          <nz-form-label>{{ '::Setup:ColForeignName' | abpLocalization }}</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="foreignName" maxlength="128" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      @if (!editingItem()) {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <nz-switch formControlName="isCurrent" />
+            <span class="text-sm font-medium text-slate-700">
+              {{ '::Setup:ColIsCurrent' | abpLocalization }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <nz-switch formControlName="isActive" />
+            <span class="text-sm font-medium text-slate-700">
+              {{ '::Setup:ColIsActive' | abpLocalization }}
+            </span>
+          </div>
+        </div>
+      }
+    </form>
+  </ng-container>
+</nz-modal>

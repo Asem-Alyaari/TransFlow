@@ -55,6 +55,7 @@
     "@typescript-eslint/parser": "7.16.0",
     "eslint": "^8.0.0",
     "jsdom": "^27.1.0",
+    "ng-packagr": "^22.0.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",

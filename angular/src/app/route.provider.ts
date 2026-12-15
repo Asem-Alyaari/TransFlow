@@ -63,6 +63,12 @@ function configureRoutes(
         order: 7,
         layout: eLayoutType.application,
       },
+      {
+        name: '::Menu:SetupGroup',
+        iconClass: 'fas fa-cogs',
+        order: 8,
+        layout: eLayoutType.application,
+      },
     ]);
 
     configState.getOne$('currentUser').subscribe(user => {

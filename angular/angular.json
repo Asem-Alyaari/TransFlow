@@ -391,6 +391,41 @@
           }
         }
       }
+    },
+    "setup": {
+      "projectType": "library",
+      "root": "projects/setup",
+      "sourceRoot": "projects/setup/src",
+      "prefix": "abp",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/setup/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/setup/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/setup/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/setup/**/*.ts",
+              "projects/setup/**/*.html"
+            ]
+          }
+        }
+      }
     }
   },
   "schematics": {

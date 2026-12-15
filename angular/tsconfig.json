@@ -47,6 +47,12 @@
       ],
       "@trans-flow/cargo/config": [
         "./projects/cargo/config/src/public-api.ts"
+      ],
+      "@trans-flow/setup": [
+        "./projects/setup/src/public-api.ts"
+      ],
+      "@trans-flow/setup/config": [
+        "./projects/setup/config/src/public-api.ts"
       ]
     },
     "useDefineForClassFields": false

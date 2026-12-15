@@ -33,6 +33,10 @@ export const environment = {
     Cargo: {
       rootNamespace: 'TransFlow.Cargo',
     },
+    TransFlow: {
+      url: 'https://localhost:44357',
+      rootNamespace: 'TransFlow',
+    },
     default: {
       url: 'https://localhost:44357',
       rootNamespace: 'TransFlow',

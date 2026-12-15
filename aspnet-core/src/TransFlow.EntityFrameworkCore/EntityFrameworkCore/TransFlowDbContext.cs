@@ -33,6 +33,9 @@ using TransFlow.Cargo.Baggage;
 using TransFlow.Cargo.EntityFrameworkCore;
 using TransFlow.Cargo.Parcels;
 using TransFlow.Cargo.Tariffs;
+using TransFlow.Setup.Currencies;
+using TransFlow.Setup.GeoSetup;
+using TransFlow.Setup.PricingTiers;
 
 namespace TransFlow.EntityFrameworkCore;
 
@@ -121,6 +124,12 @@ public class TransFlowDbContext :
     public DbSet<ParcelShipment> ParcelShipments { get; set; }
     public DbSet<ParcelTrackingEvent> ParcelTrackingEvents { get; set; }
 
+    // Setup (Host-level Master Data)
+    public DbSet<PricingTier> PricingTiers { get; set; }
+    public DbSet<Currency> Currencies { get; set; }
+    public DbSet<Country> Countries { get; set; }
+    public DbSet<City> Cities { get; set; }
+
     #endregion
 
     public TransFlowDbContext(DbContextOptions<TransFlowDbContext> options)
@@ -157,5 +166,6 @@ public class TransFlowDbContext :
         builder.ConfigurePricing();
         builder.ConfigureBookings();
         builder.ConfigureCargo();
+        builder.ConfigureSetup();
         }
 }
