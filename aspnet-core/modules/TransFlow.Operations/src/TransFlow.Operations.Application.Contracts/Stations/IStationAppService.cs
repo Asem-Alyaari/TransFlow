@@ -15,4 +15,6 @@ public interface IStationAppService : IApplicationService
     Task<StationDto> ToggleActiveAsync(Guid id);
     Task DeleteAsync(Guid id);
     Task<List<StationLookupDto>> GetLookupAsync();
+    Task<List<StationCountryLookupDto>> GetCountriesLookupAsync();
+    Task<List<StationCityLookupDto>> GetCitiesLookupAsync(Guid? countryId);
 }

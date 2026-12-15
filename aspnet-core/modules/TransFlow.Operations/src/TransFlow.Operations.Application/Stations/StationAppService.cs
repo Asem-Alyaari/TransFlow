@@ -18,15 +18,18 @@ public class StationAppService : OperationsAppService, IStationAppService
     private readonly IRepository<Station, Guid> _stationRepository;
     private readonly IRepository<RouteStop, Guid> _routeStopRepository;
     private readonly StationManager _stationManager;
+    private readonly IStationGeoLookup _stationGeoLookup;
 
     public StationAppService(
         IRepository<Station, Guid> stationRepository,
         IRepository<RouteStop, Guid> routeStopRepository,
-        StationManager stationManager)
+        StationManager stationManager,
+        IStationGeoLookup stationGeoLookup)
     {
         _stationRepository = stationRepository;
         _routeStopRepository = routeStopRepository;
         _stationManager = stationManager;
+        _stationGeoLookup = stationGeoLookup;
     }
 
     public async Task<PagedResultDto<StationDto>> GetListAsync(GetStationsInput input)
@@ -96,14 +99,14 @@ public class StationAppService : OperationsAppService, IStationAppService
     [Authorize(OperationsPermissions.Stations.Create)]
     public async Task<StationDto> CreateAsync(CreateUpdateStationDto input)
     {
-        var station = await _stationManager.CreateAsync(input.Code, input.Name, input.City, input.IsActive);
+        var station = await _stationManager.CreateAsync(input.Code, input.Name, input.CountryId, input.CityId, input.ForeignName, input.IsActive);
         return MapToDto(station, 0);
     }
 
     [Authorize(OperationsPermissions.Stations.Edit)]
     public async Task<StationDto> UpdateAsync(Guid id, CreateUpdateStationDto input)
     {
-        var station = await _stationManager.UpdateAsync(id, input.Code, input.Name, input.City, input.IsActive);
+        var station = await _stationManager.UpdateAsync(id, input.Code, input.Name, input.CountryId, input.CityId, input.ForeignName, input.IsActive);
         var usedCount = await GetUsedInRoutesCountAsync(id);
         return MapToDto(station, usedCount);
     }
@@ -140,6 +143,29 @@ public class StationAppService : OperationsAppService, IStationAppService
         }).ToList();
     }
 
+    public async Task<List<StationCountryLookupDto>> GetCountriesLookupAsync()
+    {
+        var items = await _stationGeoLookup.GetActiveCountriesAsync();
+        return items.Select(x => new StationCountryLookupDto
+        {
+            Id = x.Id,
+            Name = x.Name,
+            Code = x.Code,
+        }).ToList();
+    }
+
+    public async Task<List<StationCityLookupDto>> GetCitiesLookupAsync(Guid? countryId)
+    {
+        var items = await _stationGeoLookup.GetActiveCitiesAsync(countryId);
+        return items.Select(x => new StationCityLookupDto
+        {
+            Id = x.Id,
+            CountryId = x.CountryId,
+            Name = x.Name,
+            Code = x.Code,
+        }).ToList();
+    }
+
     private async Task<int> GetUsedInRoutesCountAsync(Guid stationId)
     {
         var routeIds = await AsyncExecuter.ToListAsync(
@@ -157,6 +183,9 @@ public class StationAppService : OperationsAppService, IStationAppService
         Code = s.Code,
         Name = s.Name,
         City = s.City,
+        CountryId = s.CountryId,
+        CityId = s.CityId,
+        ForeignName = s.ForeignName,
         IsActive = s.IsActive,
         UsedInRoutesCount = usedInRoutesCount,
         CreationTime = s.CreationTime,

@@ -6,7 +6,9 @@ using TransFlow.Bookings.Data;
 using TransFlow.Cargo.Data;
 using TransFlow.MultiTenancy;
 using TransFlow.Operations.Data;
+using TransFlow.Operations.Stations;
 using TransFlow.Pricing.Data;
+using TransFlow.Setup.GeoSetup;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.BackgroundJobs;
 using Volo.Abp.Data;
@@ -77,6 +79,8 @@ namespace TransFlow;
         {
             options.IsEnabled = MultiTenancyConsts.IsEnabled;
         });
+
+        context.Services.AddTransient<IStationGeoLookup, StationGeoLookup>();
 
         context.Services.AddOptions<AbpDataSeedOptions>()
             .PostConfigure<IServiceProvider>((options, serviceProvider) =>

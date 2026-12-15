@@ -25,10 +25,13 @@ public static class OperationsDbContextModelCreatingExtensions
             b.Property(x => x.Code).IsRequired().HasMaxLength(32);
             b.Property(x => x.Name).IsRequired().HasMaxLength(128);
             b.Property(x => x.City).IsRequired().HasMaxLength(128);
+            b.Property(x => x.ForeignName).HasMaxLength(128);
             b.Property(x => x.IsActive).IsRequired().HasDefaultValue(true);
 
             b.HasIndex(x => x.Code).IsUnique();
             b.HasIndex(x => x.City);
+            b.HasIndex(x => x.CountryId);
+            b.HasIndex(x => x.CityId);
             b.HasIndex(x => x.IsActive);
         });
 

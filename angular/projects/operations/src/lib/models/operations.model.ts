@@ -28,20 +28,41 @@ export interface StationLookupDto {
   city: string;
 }
 
+export interface StationCountryLookupDto {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface StationCityLookupDto {
+  id: string;
+  countryId: string;
+  name: string;
+  code: string;
+}
+
 export interface StationDto {
   id: string;
   code: string;
   name: string;
   city: string;
+  countryId?: string;
+  cityId?: string;
+  foreignName?: string;
   isActive: boolean;
   usedInRoutesCount: number;
   creationTime: string;
+  creatorId?: string;
+  lastModificationTime?: string;
+  lastModifierId?: string;
 }
 
 export interface CreateUpdateStationDto {
   code: string;
   name: string;
-  city: string;
+  foreignName?: string;
+  countryId: string;
+  cityId: string;
   isActive: boolean;
 }
 

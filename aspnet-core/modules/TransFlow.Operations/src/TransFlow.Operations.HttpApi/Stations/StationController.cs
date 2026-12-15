@@ -51,4 +51,14 @@ public class StationController : OperationsController, IStationAppService
     [Route("lookup")]
     public Task<List<StationLookupDto>> GetLookupAsync()
         => _stationAppService.GetLookupAsync();
+
+    [HttpGet]
+    [Route("geo/countries")]
+    public Task<List<StationCountryLookupDto>> GetCountriesLookupAsync()
+        => _stationAppService.GetCountriesLookupAsync();
+
+    [HttpGet]
+    [Route("geo/cities")]
+    public Task<List<StationCityLookupDto>> GetCitiesLookupAsync(Guid? countryId)
+        => _stationAppService.GetCitiesLookupAsync(countryId);
 }

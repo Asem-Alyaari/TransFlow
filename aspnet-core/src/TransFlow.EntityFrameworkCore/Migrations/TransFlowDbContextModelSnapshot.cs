@@ -1795,6 +1795,9 @@ namespace TransFlow.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
+                    b.Property<Guid?>("CityId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -1806,6 +1809,9 @@ namespace TransFlow.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<Guid?>("CountryId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2")
@@ -1827,6 +1833,10 @@ namespace TransFlow.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("ExtraProperties");
+
+                    b.Property<string>("ForeignName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -1856,8 +1866,12 @@ namespace TransFlow.Migrations
 
                     b.HasIndex("City");
 
+                    b.HasIndex("CityId");
+
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("CountryId");
 
                     b.HasIndex("IsActive");
 
@@ -5136,9 +5150,7 @@ namespace TransFlow.Migrations
 
                             b1.ToTable("AbpUserPasskeys");
 
-                            b1
-                                .ToJson("Data")
-                                .HasColumnType("nvarchar(max)");
+                            b1.ToJson("Data");
 
                             b1.WithOwner()
                                 .HasForeignKey("IdentityUserPasskeyCredentialId");

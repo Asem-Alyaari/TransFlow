@@ -5,6 +5,8 @@ import {
   GetStationsInput,
   StationDto,
   StationLookupDto,
+  StationCountryLookupDto,
+  StationCityLookupDto,
 } from '../models/operations.model';
 
 @Injectable({
@@ -89,6 +91,27 @@ export class StationService {
       {
         method: 'GET',
         url: '/api/operations/stations/lookup',
+      },
+      { apiName: this.apiName },
+    );
+  }
+
+  getCountriesLookup() {
+    return this.restService.request<void, StationCountryLookupDto[]>(
+      {
+        method: 'GET',
+        url: '/api/operations/stations/geo/countries',
+      },
+      { apiName: this.apiName },
+    );
+  }
+
+  getCitiesLookup(countryId?: string) {
+    return this.restService.request<void, StationCityLookupDto[]>(
+      {
+        method: 'GET',
+        url: '/api/operations/stations/geo/cities',
+        params: countryId ? { countryId } : undefined,
       },
       { apiName: this.apiName },
     );

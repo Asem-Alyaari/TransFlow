@@ -142,6 +142,7 @@ public class SetupDataSeedContributor : IDataSeedContributor, ITransientDependen
         var currencies = await _currencyRepository.GetListAsync();
         var yerCurrency = currencies.Find(c => c.Code == "YER");
         var sarCurrency = currencies.Find(c => c.Code == "SAR");
+        var usdCurrency = currencies.Find(c => c.Code == "USD");
 
         var countries = new[]
         {
@@ -167,12 +168,24 @@ public class SetupDataSeedContributor : IDataSeedContributor, ITransientDependen
                 "سعودي",
                 "Saudi",
                 true),
+            new Country(
+                _guidGenerator.Create(),
+                "مصر",
+                "Egypt",
+                "EGY",
+                "EG",
+                "20",
+                usdCurrency?.Id,
+                "مصري",
+                "Egyptian",
+                true),
         };
 
         await _countryRepository.InsertManyAsync(countries);
 
         var yemen = countries[0];
         var saudiArabia = countries[1];
+        var egypt = countries[2];
 
         var cities = new[]
         {
@@ -232,6 +245,73 @@ public class SetupDataSeedContributor : IDataSeedContributor, ITransientDependen
                 "012",
                 21.5433m,
                 39.1728m,
+                true),
+            // Egypt cities
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "القاهرة",
+                "Cairo",
+                "CAI",
+                "CAI",
+                "02",
+                30.0444m,
+                31.2357m,
+                true),
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "طنطا",
+                "Tanta",
+                "TNT",
+                "TNT",
+                "040",
+                30.7885m,
+                31.0019m,
+                true),
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "الإسكندرية",
+                "Alexandria",
+                "ALX",
+                "ALX",
+                "03",
+                31.2001m,
+                29.9187m,
+                true),
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "السويس",
+                "Suez",
+                "SUZ",
+                "SUZ",
+                "062",
+                29.9737m,
+                32.5263m,
+                true),
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "الغردقة",
+                "Hurghada",
+                "HRG",
+                "HRG",
+                "065",
+                27.2579m,
+                33.8116m,
+                true),
+            new City(
+                _guidGenerator.Create(),
+                egypt.Id,
+                "شرم الشيخ",
+                "Sharm El Sheikh",
+                "SSH",
+                "SSH",
+                "069",
+                27.9158m,
+                34.3293m,
                 true),
         };
 

@@ -55,29 +55,29 @@ public class OperationsDataSeedContributor : IDataSeedContributor, ITransientDep
             return;
         }
 
-        // 1. Seed Stations
+        // 1. Seed Stations (without geo references - users can update via UI)
         var cairo = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "CAI-RAM", "محطة رمسيس الرئيسية", "القاهرة", true),
+            new Station(_guidGenerator.Create(), "CAI-RAM", "محطة رمسيس الرئيسية", "القاهرة", true, null, null, "Ramses Main Station"),
             autoSave: true);
 
         var tanta = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "TNT-CEN", "محطة طنطا الإقليمية", "طنطا", true),
+            new Station(_guidGenerator.Create(), "TNT-CEN", "محطة طنطا الإقليمية", "طنطا", true, null, null, "Tanta Regional Station"),
             autoSave: true);
 
         var alex = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "ALX-MBK", "محطة محرم بك", "الإسكندرية", true),
+            new Station(_guidGenerator.Create(), "ALX-MBK", "محطة محرم بك", "الإسكندرية", true, null, null, "Mahram Bek Station"),
             autoSave: true);
 
         var suez = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "SUZ-CEN", "محطة السويس الرئيسية", "السويس", true),
+            new Station(_guidGenerator.Create(), "SUZ-CEN", "محطة السويس الرئيسية", "السويس", true, null, null, "Suez Main Station"),
             autoSave: true);
 
         var hurghada = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "HRG-CEN", "المحطة المركزية بالغردقة", "الغردقة", true),
+            new Station(_guidGenerator.Create(), "HRG-CEN", "المحطة المركزية بالغردقة", "الغردقة", true, null, null, "Hurghada Central Station"),
             autoSave: true);
 
         var sharm = await _stationRepository.InsertAsync(
-            new Station(_guidGenerator.Create(), "SSH-NAM", "محطة خليج نعمة", "شرم الشيخ", true),
+            new Station(_guidGenerator.Create(), "SSH-NAM", "محطة خليج نعمة", "شرم الشيخ", true, null, null, "Naama Bay Station"),
             autoSave: true);
 
         // 2. Seed 3 Active Routes
